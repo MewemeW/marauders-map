@@ -1,15 +1,15 @@
 {
-  "objects": 22,
-  "meshes": 16,
-  "triangles": 21262,
-  "instances": 972,
-  "batches": 15,
+  "objects": 27,
+  "meshes": 21,
+  "triangles": 25322,
+  "instances": 1129,
+  "batches": 19,
   "duplicates": 0,
   "invalid": [],
   "heavy": [],
   "uncached": [],
-  "geometries": 11,
-  "materials": 9,
+  "geometries": 16,
+  "materials": 12,
   "textures": [
     {
       "name": "parchment",
@@ -24,7 +24,19 @@
       "mips": true
     },
     {
+      "name": "underleaf",
+      "width": 512,
+      "height": 256,
+      "mips": true
+    },
+    {
       "name": "lancet",
+      "width": 256,
+      "height": 512,
+      "mips": true
+    },
+    {
+      "name": "lamps-lancet",
       "width": 256,
       "height": 512,
       "mips": true
@@ -37,6 +49,12 @@
     },
     {
       "name": "portal",
+      "width": 256,
+      "height": 512,
+      "mips": true
+    },
+    {
+      "name": "lamps-portal",
       "width": 256,
       "height": 512,
       "mips": true
@@ -60,32 +78,66 @@
       "mips": true
     }
   ],
-  "bufferBytes": 416608,
+  "bufferBytes": 435348,
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2 Pro, Unspecified Version)",
-  "drawCalls": 16,
-  "loadMs": 2017,
-  "frameMs": 4.2,
-  "p95Ms": 5.4,
-  "fps": 60,
+  "drawCalls": 21,
+  "loadMs": 1024,
+  "frameMs": 4.4,
+  "p95Ms": 6.5,
+  "fps": 60.01,
   "maxTexture": 16384,
-  "gpuEstimateMB": 97.51,
-  "heapMB": 11.34,
-  "hash": "88f0e89fe7c9351f",
+  "gpuEstimateMB": 99.53,
+  "heapMB": 12.31,
+  "hash": "c941aede2244f8af",
   "viewport": {
     "width": 1280,
     "height": 800
   },
   "chrome": "159.0.8154.112",
-  "projectMB": 0.58,
-  "htmlBytes": 545542,
+  "projectMB": 0.59,
+  "htmlBytes": 548879,
   "deviceMB": 16384,
-  "rssMB": 612.39,
-  "freeMB": 60854.08,
+  "rssMB": 682.8,
+  "freeMB": 60816.01,
   "requiredMB": 79.63,
   "dependenciesMB": 75,
-  "cacheMB": 0.52,
+  "cacheMB": 19.41,
   "errors": [],
-  "warnings": [],
-  "delta": {},
-  "compared": null
+  "warnings": [
+    "objects 22 → 27",
+    "meshes 16 → 21",
+    "batches 15 → 19",
+    "geometries 11 → 16",
+    "materials 9 → 12",
+    "drawCalls 16 → 21",
+    "cacheMB 0.52 → 19.41"
+  ],
+  "delta": {
+    "objects": 5,
+    "meshes": 5,
+    "triangles": 4060,
+    "instances": 157,
+    "batches": 4,
+    "duplicates": 0,
+    "geometries": 5,
+    "materials": 3,
+    "bufferBytes": 18740,
+    "drawCalls": 5,
+    "loadMs": -993,
+    "frameMs": 0.2,
+    "p95Ms": 1.1,
+    "fps": 0.01,
+    "maxTexture": 0,
+    "gpuEstimateMB": 2.02,
+    "heapMB": 0.97,
+    "projectMB": 0.01,
+    "htmlBytes": 3337,
+    "deviceMB": 0,
+    "rssMB": 70.41,
+    "freeMB": -38.07,
+    "requiredMB": 0,
+    "dependenciesMB": 0,
+    "cacheMB": 18.89
+  },
+  "compared": "88f0e89fe7c9351f"
 }

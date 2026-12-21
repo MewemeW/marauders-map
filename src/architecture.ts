@@ -3,13 +3,14 @@ export function architecture(b,prints,folds){
  const {shape,add,box,block,paper}=b
  const {wall,entry,roof,banner}=prints
  const gold='#e2aa57',trim='#ffedc2',brown='#925737'
+ const roofFace=shape('slate face',()=>cut([[-.5,-.5],[.5,-.5],[.5,.5],[-.5,.5]],.045))
  const facet=shape('roof fold',()=>cut([[-.5,0],[.5,0],[0,1]],.025))
  const flag=shape('swallowtail',()=>cut([[0,0],[1,.1],[.7,.53],[1,1],[0,1]]))
  const fold=(x,z,t)=>folds.create(x,.04,z,t)
  function tower(x,z,r,h,spire,n=8,t=.65,door=false,maroon=false){
    const a=PI/n, side=2*r*Math.tan(a), slope=r*1.21
    const top=.055+h
-   const base=fold(x,z,t)
+   const base=fold(x,z,t);base.radius=r; base.kind='tower'
    const panelTint=maroon?'#cb986f':'#fff8e7'
    for(let i=0;i<n;i++){
      const ang=2*i*a,s=Math.sin(ang),c=Math.cos(ang)
@@ -20,7 +21,7 @@ export function architecture(b,prints,folds){
      for(const [y,d,clr] of [[.115,.135,brown],[.19,.07,trim],[top-.09,.14,brown],[top-.023,.065,trim]] as const){
        block(clr,px,y,pz,side+.054,d,.105,ang,0,0,base)
      }
-     add(facet,roof,maroon?'#d09268':null,x+slope*s,top,z+slope*c,side*1.22,Math.hypot(spire,slope),1,ang,-Math.atan2(slope,spire),0,base)
+     add(facet,maroon?b.ink('copper',()=>({map:roof.map,color:0xff9054})):roof,null,x+slope*s,top,z+slope*c,side*1.22,Math.hypot(spire,slope),1,ang,-Math.atan2(slope,spire),0,base)
    }
    block(gold,x,top+spire+.06,z,.039,.32,.039,0,0,0,base)
    block(gold,x,top+spire+.22,z,.09,.09,.09,0,0,PI/4,base)
@@ -40,7 +41,7 @@ export function architecture(b,prints,folds){
    block(trim,x,top-.1,z,w+.11,.17,d+.15,0,0,0,a)
    for(const k of [1,-1]){
      const rise=d*.65,deep=d*.63
-     add(box,roof,null,x,top+rise/2,z+k*deep/2,w+.3,Math.hypot(rise,deep),.07,k<0?PI:0,-Math.atan2(deep,rise),0,a)
+     add(roofFace,roof,null,x,top+rise/2,z+k*deep/2,w+.3,Math.hypot(rise,deep),1,k<0?PI:0,-Math.atan2(deep,rise),0,a)
      add(facet,paper,trim,x+k*w/2,top,z,d,rise,1,k*PI/2,0,0,a)
    }
    block(gold,x,top+d*.65,z,w+.34,.056,.06,0,0,0,a)

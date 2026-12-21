@@ -63,12 +63,14 @@ function draw(c,w,h){
  }
 }
 export function grounds(scene,b,folds){
- const map=texture('parchment',2048,2048,draw,27)
+ const map=texture('parchment',2048,2048,draw,18)
  const sheet=new T.Shape([[-16,-16],[16,-16],[16,16],[-16,16]].map(([x,y])=>new T.Vector2(x,y)))
  sheet.holes.push(new T.Path([[1.61,-4.79],[1.61,-3.45],[4.07,-3.45],[4.07,-4.79]].map(([x,y])=>new T.Vector2(x,y))))
  const page=new T.ShapeGeometry(sheet),uv=page.attributes.uv
  for(let i=0;i<uv.count;i++)uv.setXY(i,.5+uv.getX(i)/32,.5+uv.getY(i)/32)
  const plane=new T.Mesh(page,b.ink('folio',()=>({map})))
+ const outer=new T.Mesh(new T.PlaneGeometry(138,138),b.ink('edge',()=>({color:0xf1d9a7})))
+ outer.rotation.x=-PI/2;outer.position.y=-1.1;scene.add(outer)
  plane.rotation.x=-PI/2;plane.receiveShadow=true;scene.add(plane)
  const water=texture('river',128,2048,(c,w,h)=>{
    const r=random(512)
@@ -110,5 +112,13 @@ export function grounds(scene,b,folds){
  b.block('#9b6935',x,.11,z,2.54,.034,1.42,0,0,0,lid)
  b.block('#d6b477',x,.134,z,2.43,.022,1.32,0,0,0,lid)
  for(let s of [-1,1])b.block('#97512b',x+s*.88,.15,z,.09,.018,1.36,0,0,0,lid)
+ const sign=texture('underleaf',512,256,(c,w,h)=>{
+   c.fillStyle='#e3c897';c.fillRect(0,0,w,h)
+   c.strokeStyle=c.fillStyle='#713e24';c.lineWidth=2;c.strokeRect(13,13,486,230);c.strokeRect(19,19,474,218)
+   c.textAlign='center';c.font='22px Georgia';c.fillText('✧     P A S S A G E    I     ✧',256,64)
+   c.font='bold 46px Songti SC';c.fillText('城堡下的密道',256,141)
+   c.font='italic 24px Georgia';c.fillText('Sub terra • vestigia',256,198)
+ },20)
+ b.add(b.shape('inset',()=>new T.PlaneGeometry(1,1)),b.ink('inscription',()=>({map:sign})),null,x,.09,z,2.47,1.35,1,0,PI/2,PI,lid)
  b.block('#8e3620',x,.169,z,.39,.045,.39,PI*.25,0,0,lid)
 }

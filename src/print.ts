@@ -56,10 +56,10 @@ export function printAssets({ink}){
  })
  const roof=panel('shingles',(c,w,h)=>{
    c.fillStyle='#354556';c.fillRect(0,0,w,h)
-   for(let y=512;y>=-24;y-=24)for(let x=0;x<=w+24;x+=32){
-     c.beginPath();c.arc(x-(y%48?16:0),y,17,0,PI);c.lineTo(x-(y%48?16:0)-17,y-24);c.lineTo(x-(y%48?16:0)+17,y-24);c.closePath()
+   for(let y=512;y>=-48;y-=44)for(let x=0;x<=w+56;x+=64){
+     c.beginPath();c.arc(x-(y%88?32:0),y,33,0,PI);c.lineTo(x-(y%88?32:0)-33,y-44);c.lineTo(x-(y%88?32:0)+33,y-44);c.closePath()
      c.fillStyle=['#405464','#475b70','#38495a','#516674'][Math.floor(rand()*4)]
-     c.fill();c.lineWidth=2;c.strokeStyle='#9da8a3';c.stroke()
+     c.fill();c.lineWidth=2;c.strokeStyle='#849093';c.stroke()
    }
    c.fillStyle='#c59458';c.fillRect(0,503,256,9)
  })

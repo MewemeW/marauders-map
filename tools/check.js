@@ -60,10 +60,16 @@ try{
    const baseline=json('report.json')
    const comparable=baseline.renderer===r.renderer&&baseline.chrome===r.chrome&&JSON.stringify(baseline.viewport)===JSON.stringify(viewport)
    const prev=comparable?baseline:{}
-   const images=['全景','密道','手机']
+   const images=['全景','密道','手机','白昼','月夜','跟拍']
    await page.evaluate(()=>window.atlas.seek(4))
    await page.screenshot({path:'.cache/全景.png'})
+   for(const [m,file] of [['day','白昼'],['moon','月夜'],['dusk',null]]){
+     await page.evaluate(m=>{window.atlas.style(m);window.atlas.seek(4)},m)
+     if(file)await page.screenshot({path:'.cache/'+file+'.png'})
+   }
    await page.locator('#follow').click()
+   await page.evaluate(()=>window.atlas.seek(5.5))
+   await page.screenshot({path:'.cache/跟拍.png'})
    if(!await page.evaluate(()=>window.atlas.following))errors.push('Follow unavailable')
    await page.locator('#secret').click()
    await page.evaluate(()=>window.atlas.seek(9))

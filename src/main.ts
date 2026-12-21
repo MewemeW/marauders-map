@@ -11,9 +11,9 @@ const {camera}=cam,canvas=renderer.domElement
 const key='paper-atlas.opened.v1'
 let seen=false
 try{seen=!!localStorage.getItem(key)}catch{}
-let time=test||seen?4:0,opening=!test&&!seen,mode='home',amount=0,paused=false,enabled=false,mood='dusk',redraw=true
+let time=test||seen?5.7:0,opening=!test&&!seen,mode='home',amount=0,paused=false,enabled=false,mood='dusk',redraw=true
 let last=0,point=new T.Vector3()
-const pinned=[[-4.9,.12,1.24],[4.7,3.35,-5.46],[5.8,.1,2.82],[2.88,.1,4.12]]
+const pinned=[[-6.92,.12,3.11],[4.21,3.51,-5.82],[5.05,.1,2.91],[2.88,.1,4.12]]
 const labels=[...$('names').children] as HTMLElement[]
 function mark(){
  for(const id of ['home','follow','secret'])$(id).setAttribute('aria-pressed',String(mode===id))
@@ -35,18 +35,19 @@ function place(el,v,off=0){
  el.style.left=((1+u.x)*innerWidth/2)+'px';el.style.top=((1-u.y)*innerHeight/2+off)+'px'
 }
 function draw(snap=false,force=false){
+ document.body.dataset.mode=mode
  const dest=mode==='secret'?1:0
  amount=snap?dest:T.MathUtils.lerp(amount,dest,.17)
  if(Math.abs(amount-dest)<.001)amount=dest
- const f=update(time,amount)
+ const f=update(time,amount,mode==='follow',camera.position)
  if(enabled&&f.changed&&!snap)audio.play()
  point=f.point
  const moving=cam.aim(mode,point,snap)
  if(!force&&!redraw&&!moving&&!f.changed&&!f.dirty)return
  paint(scene,camera,f.dirty)
- labels.forEach((el,i)=>{el.hidden=opening||mode!=='home';if(!el.hidden)place(el,new T.Vector3(...pinned[i]))})
+ labels.forEach((el,i)=>{el.hidden=opening||mode!=='home'||(innerWidth<700&&i!==1&&i!==3);if(!el.hidden)place(el,new T.Vector3(...pinned[i]))})
  $('ink').hidden=opening||mode!=='home'
- if(!$('ink').hidden)place($('ink'),point,-(innerWidth<700?22:34))
+ if(!$('ink').hidden)place($('ink'),point,-(innerWidth<700?23:33))
  redraw=moving
 }
 function go(dest){
