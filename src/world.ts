@@ -15,10 +15,10 @@ export function world(){
  woods(b,hinges)
  b.assemble()
  const step=footsteps(scene,b),illuminate=light(scene,b)
- function update(t,secret,follow,cam){
+ function update(t,secret,follow,cam,hour){
    const state=step(t,secret>.7)
    const dirty=hinges.update(t,secret,follow?state.point:null,cam)
-   if(dirty)b.update()
+   if(buildings.clock(hour)||dirty)b.update()
    return {...state,dirty}
  }
  return {scene,update,illuminate}

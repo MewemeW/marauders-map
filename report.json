@@ -1,15 +1,15 @@
 {
-  "objects": 29,
-  "meshes": 23,
-  "triangles": 25866,
-  "instances": 1165,
-  "batches": 21,
+  "objects": 37,
+  "meshes": 29,
+  "triangles": 38762,
+  "instances": 2221,
+  "batches": 27,
   "duplicates": 0,
   "invalid": [],
   "heavy": [],
   "uncached": [],
-  "geometries": 17,
-  "materials": 13,
+  "geometries": 19,
+  "materials": 17,
   "textures": [
     {
       "name": "parchment",
@@ -30,19 +30,13 @@
       "mips": true
     },
     {
-      "name": "lancet",
+      "name": "tracery",
       "width": 256,
       "height": 512,
       "mips": true
     },
     {
-      "name": "lamps-lancet",
-      "width": 256,
-      "height": 512,
-      "mips": true
-    },
-    {
-      "name": "colour block lancet",
+      "name": "lamps-tracery",
       "width": 256,
       "height": 512,
       "mips": true
@@ -54,7 +48,25 @@
       "mips": true
     },
     {
-      "name": "colour block shingles",
+      "name": "dormer",
+      "width": 256,
+      "height": 512,
+      "mips": true
+    },
+    {
+      "name": "lamps-dormer",
+      "width": 256,
+      "height": 512,
+      "mips": true
+    },
+    {
+      "name": "lancet",
+      "width": 256,
+      "height": 512,
+      "mips": true
+    },
+    {
+      "name": "lamps-lancet",
       "width": 256,
       "height": 512,
       "mips": true
@@ -72,31 +84,31 @@
       "mips": true
     },
     {
-      "name": "colour block portal",
-      "width": 256,
-      "height": 512,
-      "mips": true
-    },
-    {
       "name": "pennant",
       "width": 256,
       "height": 512,
       "mips": true
     },
     {
-      "name": "colour block copper",
-      "width": 256,
-      "height": 512,
+      "name": "rose",
+      "width": 384,
+      "height": 384,
+      "mips": true
+    },
+    {
+      "name": "lamps-rose",
+      "width": 384,
+      "height": 384,
+      "mips": true
+    },
+    {
+      "name": "dial",
+      "width": 384,
+      "height": 384,
       "mips": true
     },
     {
       "name": "pine",
-      "width": 256,
-      "height": 512,
-      "mips": true
-    },
-    {
-      "name": "colour block woodcut",
       "width": 256,
       "height": 512,
       "mips": true
@@ -108,68 +120,78 @@
       "mips": true
     }
   ],
-  "bufferBytes": 441924,
+  "bufferBytes": 541764,
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2 Pro, Unspecified Version)",
-  "drawCalls": 23,
-  "loadMs": 957,
-  "frameMs": 4.4,
-  "p95Ms": 6.5,
+  "drawCalls": 30,
+  "loadMs": 1930,
+  "cycleMs": 6.1,
+  "cycleFps": 60,
+  "frameMs": 4.6,
+  "p95Ms": 7.8,
   "fps": 60,
-  "openingMs": 5.6,
+  "openingMs": 7,
   "openingFps": 60.01,
-  "followMs": 4.4,
-  "followFps": 60,
+  "followMs": 7.4,
+  "followFps": 60.01,
   "maxTexture": 16384,
-  "gpuEstimateMB": 102.87,
-  "heapMB": 12.18,
-  "hash": "481c08aaeceeaf27",
+  "gpuEstimateMB": 108.45,
+  "heapMB": 7.89,
+  "hash": "ae3c1943228c0919",
   "viewport": {
     "width": 1280,
     "height": 800
   },
   "chrome": "159.0.8154.112",
-  "projectMB": 0.6,
-  "htmlBytes": 551761,
+  "projectMB": 0.62,
+  "htmlBytes": 559700,
   "deviceMB": 16384,
-  "rssMB": 638.28,
-  "freeMB": 60784.55,
+  "rssMB": 649.86,
+  "freeMB": 63326.33,
   "requiredMB": 142.13,
   "dependenciesMB": 75,
-  "cacheMB": 23.79,
+  "cacheMB": 24.65,
   "errors": [],
   "warnings": [
-    "loadMs 674 → 957"
+    "objects 29 → 37",
+    "meshes 23 → 29",
+    "triangles 25866 → 38762",
+    "batches 21 → 27",
+    "materials 13 → 17",
+    "bufferBytes 441924 → 541764",
+    "drawCalls 23 → 30",
+    "loadMs 957 → 1930",
+    "followMs 4.4 → 7.4"
   ],
   "delta": {
-    "objects": 1,
-    "meshes": 1,
-    "triangles": 304,
-    "instances": 16,
-    "batches": 1,
+    "objects": 8,
+    "meshes": 6,
+    "triangles": 12896,
+    "instances": 1056,
+    "batches": 6,
     "duplicates": 0,
-    "geometries": 1,
-    "materials": 0,
-    "bufferBytes": 5056,
-    "drawCalls": 1,
-    "loadMs": 283,
-    "frameMs": -1.1,
-    "p95Ms": -0.3,
+    "geometries": 2,
+    "materials": 4,
+    "bufferBytes": 99840,
+    "drawCalls": 7,
+    "loadMs": 973,
+    "frameMs": 0.2,
+    "p95Ms": 1.3,
     "fps": 0,
-    "openingMs": 0.4,
-    "openingFps": 0.01,
-    "followMs": 0.5,
-    "followFps": -0.01,
+    "openingMs": 1.4,
+    "openingFps": 0,
+    "followMs": 3,
+    "followFps": 0.01,
     "maxTexture": 0,
-    "gpuEstimateMB": 2.51,
-    "heapMB": 1.16,
-    "projectMB": 0.01,
-    "htmlBytes": 1116,
+    "gpuEstimateMB": 5.58,
+    "heapMB": -4.29,
+    "projectMB": 0.02,
+    "htmlBytes": 7939,
     "deviceMB": 0,
-    "rssMB": 11.76,
-    "freeMB": -0.55,
+    "rssMB": 11.58,
+    "freeMB": 2541.78,
     "requiredMB": 0,
     "dependenciesMB": 0,
-    "cacheMB": -3
+    "cacheMB": 0.86
   },
-  "compared": "9e62aa853168994e"
+  "compared": "481c08aaeceeaf27"
 }

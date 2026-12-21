@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {presets,advance,clockFace} from './time.js'
 import {world} from './world'
 import {lens} from './camera'
 import {render} from './render'
@@ -24,11 +25,22 @@ function mark(){
  $('sound').textContent=enabled?'声音开':'声音关'
  $('hint').textContent=mode==='secret'?'纸页下方 · 地下石阶':mode==='follow'?'跟随夜游者 · 点全景返回':innerWidth<700?'滑动旋转 · 双指缩放 · 点脚印跟随':'拖动旋转 · 滚轮缩放 · 点脚印跟随'
 }
-function style(name){
- mood=name;grade(name);illuminate(name,renderer)
- for(const el of document.querySelectorAll<HTMLButtonElement>('[data-m]'))el.setAttribute('aria-pressed',String(el.dataset.m===mood))
+let hour=18,auto=true,sunStamp=-1
+function sunlight(force=false){
+ const minute=Math.floor(hour*60)
+ if(!force&&sunStamp===minute)return
+ sunStamp=minute
+ const key=illuminate(hour,renderer)
+ if(key!==mood||force){mood=key;grade(key)}
+ $('time').textContent=clockFace(hour)
+ $('cycle').setAttribute('aria-pressed',String(auto))
+ for(const el of document.querySelectorAll<HTMLButtonElement>('[data-m]'))el.setAttribute('aria-pressed',String(!auto&&el.dataset.m===mood))
  redraw=true
 }
+function style(name){
+ hour=presets[name];auto=false;sunlight(true)
+}
+$('cycle').onclick=()=>{auto=!auto;sunlight(true)}
 for(const el of document.querySelectorAll<HTMLButtonElement>('[data-m]'))el.onclick=()=>style(el.dataset.m)
 function place(el,v,off=0){
  const u=v.clone().project(camera)
@@ -39,7 +51,7 @@ function draw(snap=false,force=false){
  const dest=mode==='secret'?1:0
  amount=snap?dest:T.MathUtils.lerp(amount,dest,.17)
  if(Math.abs(amount-dest)<.001)amount=dest
- const f=update(time,amount,mode==='follow',camera.position)
+ const f=update(time,amount,mode==='follow',camera.position,hour)
  if(enabled&&f.changed&&!snap)audio.play()
  point=f.point
  const moving=cam.aim(mode,point,snap)
@@ -101,11 +113,16 @@ canvas.onpointerup=e=>{
 }
 canvas.onwheel=e=>{e.preventDefault();cam.magnify(Math.exp(-e.deltaY*.001));redraw=true}
 window.onresize=()=>{size();mark();draw(true,true)}
-style(mood);mark();draw(true,true)
+sunlight(true);mark();draw(true,true)
 if(!test)try{localStorage.setItem(key,'1')}catch{}
 let lastStep=-1
 function loop(t){
- if(!paused&&last)time+=Math.min(.08,(t-last)/1000)
+ if(!paused&&last){
+   const dt=Math.min(.08,(t-last)/1000)
+   time+=dt
+   hour=advance(hour,dt,auto&&!opening)
+   sunlight()
+ }
  if(opening&&time>=3){opening=false;mark();redraw=true}
  last=t;if(redraw||opening||(!paused&&mode==='follow')||(!paused&&Math.floor(time*3.12)!==lastStep)||amount!==(mode==='secret'?1:0)){draw();lastStep=Math.floor(time*3.12)}
  requestAnimationFrame(loop)
@@ -116,12 +133,13 @@ if(test){
  const flush=()=>gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,pixel)
  flush()
  const loadMs=Math.round(performance.now())
- async function benchmark(startAt,step,follow=false){
+ async function benchmark(startAt,step,follow=false,solar=false){
     const samples=[],intervals=[]
     let stamp=0
     for(let i=0;i<36;i++){
       const t=await new Promise<number>(resolve=>requestAnimationFrame(resolve))
       const start=performance.now()
+      if(solar){hour=advance(hour,.05,true);sunlight()}
       time=startAt+i*step;draw(!follow,true);flush()
       if(i>=6){samples.push(performance.now()-start);intervals.push(t-stamp)}
       stamp=t
@@ -136,6 +154,7 @@ if(test){
    style('day');seek(4);style('dusk');seek(4)
    const r=inspect(scene),ext=gl.getExtension('WEBGL_debug_renderer_info')
    const stable=await benchmark(4,.05)
+   const cycle=await benchmark(4,.05,false,true);style('dusk')
    const openingSample=await benchmark(0,.075)
    go('follow')
    const chase=await benchmark(3,.12,true)
@@ -145,9 +164,9 @@ if(test){
    if(!renderer.info.render.calls||!renderer.info.render.triangles)r.invalid.push('Empty frame')
    const tex=r.textures.reduce((v,t)=>v+t.width*t.height*4*(t.mips?4/3:1),0)
    const mb=x=>+(x/1048576).toFixed(2)
-   const gpuEstimateMB=mb(r.bufferBytes+tex+2048**2*8+canvas.width*canvas.height*8*(1+gl.getParameter(gl.SAMPLES)))
+   const gpuEstimateMB=mb(r.bufferBytes+tex+2048**2*8+canvas.width*canvas.height*(8*5+4))
    return {...r,renderer:ext?gl.getParameter(ext.UNMASKED_RENDERER_WEBGL):'WebGL',drawCalls:renderer.info.render.calls,loadMs,
-     frameMs:stable.median,p95Ms:stable.p95,fps:stable.fps,openingMs:openingSample.median,openingFps:openingSample.fps,followMs:chase.median,followFps:chase.fps,
+     cycleMs:cycle.median,cycleFps:cycle.fps,frameMs:stable.median,p95Ms:stable.p95,fps:stable.fps,openingMs:openingSample.median,openingFps:openingSample.fps,followMs:chase.median,followFps:chase.fps,
      maxTexture:gl.getParameter(gl.MAX_TEXTURE_SIZE),gpuEstimateMB,heapMB:mb(performance.memory.usedJSHeapSize)}
  }}
 }
