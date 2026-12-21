@@ -1,0 +1,74 @@
+import * as T from 'three'
+export const PI=Math.PI
+export function random(seed=91){return ()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)}
+export function texture(name,w,h,paint,grain=12){
+ const c=document.createElement('canvas');c.width=w;c.height=h
+ const g=c.getContext('2d',{willReadFrequently:true})!
+ paint(g,w,h)
+ if(grain){
+   const im=g.getImageData(0,0,w,h), a=im.data,rand=random()
+   for(let i=0;i<a.length;i+=4){
+    const n=(rand()+rand()-1)*grain
+    a[i]+=n;a[i+1]+=n;a[i+2]+=n
+   }
+   g.putImageData(im,0,0)
+ }
+ const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.name=name;t.anisotropy=4
+ return t
+}
+export function cut(points:number[][],thickness=.024){
+ const xs=points.map(p=>p[0]),ys=points.map(p=>p[1])
+ const a=Math.min(...xs),b=Math.min(...ys),w=Math.max(...xs)-a,h=Math.max(...ys)-b
+ const shape=new T.Shape(points.map(([x,y])=>new T.Vector2(x,y)))
+ const g=new T.ExtrudeGeometry(shape,{depth:thickness,bevelEnabled:false})
+ g.translate(0,0,-thickness/2)
+ const {position,uv,normal}=g.attributes
+ for(let i=0;i<position.count;i++){
+   const front=Math.abs(normal.getZ(i))>.9
+   uv.setXY(i,front?(position.getX(i)-a)/w:0,front?(position.getY(i)-b)/h:0)
+ }
+ g.clearGroups()
+ return g
+}
+export function bank(scene:T.Scene){
+ const geo=new Map(),mat=new Map(),sets=new Map(),white=new T.Color('white')
+ const box=new T.BoxGeometry(1,1,1)
+ function shape(id,f){if(!geo.has(id)){let g=f();g.name=id;geo.set(id,g)}return geo.get(id)}
+ function ink(id,fn){
+   if(!mat.has(id)){
+     const m=new T.MeshStandardMaterial({roughness:1,...fn()})
+     m.name=id;mat.set(id,m)
+   }
+   return mat.get(id)
+ }
+ const paper=ink('card',()=>({}))
+ function add(g,m,color,x,y,z,w,h,d,ry=0,rx=0,rz=0,hinge=null){
+   const k=g.uuid+m.uuid
+   if(!sets.has(k))sets.set(k,{g,m,items:[]})
+   const local=new T.Matrix4().compose(new T.Vector3(x,y,z),new T.Quaternion().setFromEuler(new T.Euler(rx,ry,rz,'YXZ')),new T.Vector3(w,h,d))
+   sets.get(k).items.push({local,color:color===null?white:new T.Color(color),hinge})
+ }
+ function block(color,x,y,z,w,h,d,ry=0,rx=0,rz=0,hinge=null){add(box,paper,color,x,y,z,w,h,d,ry,rx,rz,hinge)}
+ const dynamic=[],tmp=new T.Matrix4()
+ function assemble(){
+   for(const {g,m,items} of sets.values()){
+     const mesh=new T.InstancedMesh(g,m,items.length)
+     mesh.name=g.name+' '+m.name;mesh.castShadow=mesh.receiveShadow=true
+     items.forEach(({local,color,hinge},i)=>{
+       mesh.setMatrixAt(i,local);mesh.setColorAt(i,color)
+       if(hinge)dynamic.push({mesh,i,local,hinge})
+     })
+     mesh.frustumCulled=false
+     scene.add(mesh)
+   }
+   sets.clear()
+ }
+ function update(){
+   for(const {mesh,i,local,hinge} of dynamic){
+     if(!hinge.dirty)continue
+     mesh.setMatrixAt(i,tmp.multiplyMatrices(hinge.matrix,local))
+     mesh.instanceMatrix.needsUpdate=true
+   }
+ }
+ return {shape,ink,add,block,paper,box,assemble,update}
+}

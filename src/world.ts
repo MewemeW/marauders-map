@@ -1,0 +1,24 @@
+import * as T from 'three'
+import {bank} from './bank'
+import {architecture} from './architecture'
+import {printAssets} from './print'
+import {woods} from './woods'
+import {grounds} from './grounds'
+import {folds} from './motion'
+import {footsteps} from './footprints'
+import {light} from './light'
+export function world(){
+ const scene=new T.Scene(),b=bank(scene),hinges=folds()
+ const buildings=architecture(b,printAssets(b),hinges)
+ grounds(scene,b,hinges)
+ buildings.castle();buildings.hut()
+ woods(b,hinges)
+ b.assemble()
+ const step=footsteps(scene,b),illuminate=light(scene,b)
+ function update(t,secret){
+   const dirty=hinges.update(t,secret)
+   if(dirty)b.update()
+   return {...step(t,secret>.7),dirty}
+ }
+ return {scene,update,illuminate}
+}

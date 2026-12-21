@@ -1,0 +1,91 @@
+{
+  "objects": 22,
+  "meshes": 16,
+  "triangles": 21262,
+  "instances": 972,
+  "batches": 15,
+  "duplicates": 0,
+  "invalid": [],
+  "heavy": [],
+  "uncached": [],
+  "geometries": 11,
+  "materials": 9,
+  "textures": [
+    {
+      "name": "parchment",
+      "width": 2048,
+      "height": 2048,
+      "mips": true
+    },
+    {
+      "name": "river",
+      "width": 128,
+      "height": 2048,
+      "mips": true
+    },
+    {
+      "name": "lancet",
+      "width": 256,
+      "height": 512,
+      "mips": true
+    },
+    {
+      "name": "shingles",
+      "width": 256,
+      "height": 512,
+      "mips": true
+    },
+    {
+      "name": "portal",
+      "width": 256,
+      "height": 512,
+      "mips": true
+    },
+    {
+      "name": "pennant",
+      "width": 256,
+      "height": 512,
+      "mips": true
+    },
+    {
+      "name": "pine",
+      "width": 256,
+      "height": 512,
+      "mips": true
+    },
+    {
+      "name": "black ink",
+      "width": 128,
+      "height": 80,
+      "mips": true
+    }
+  ],
+  "bufferBytes": 416608,
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2 Pro, Unspecified Version)",
+  "drawCalls": 16,
+  "loadMs": 2017,
+  "frameMs": 4.2,
+  "p95Ms": 5.4,
+  "fps": 60,
+  "maxTexture": 16384,
+  "gpuEstimateMB": 97.51,
+  "heapMB": 11.34,
+  "hash": "88f0e89fe7c9351f",
+  "viewport": {
+    "width": 1280,
+    "height": 800
+  },
+  "chrome": "159.0.8154.112",
+  "projectMB": 0.58,
+  "htmlBytes": 545542,
+  "deviceMB": 16384,
+  "rssMB": 612.39,
+  "freeMB": 60854.08,
+  "requiredMB": 79.63,
+  "dependenciesMB": 75,
+  "cacheMB": 0.52,
+  "errors": [],
+  "warnings": [],
+  "delta": {},
+  "compared": null
+}
