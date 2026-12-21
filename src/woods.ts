@@ -21,19 +21,61 @@ export function woods(b,folds){
    for(const [x,y] of foliage)c.lineTo((x/.51+1)*128,(1-y)*512)
    c.closePath();c.lineWidth=7;c.strokeStyle='#fff0be';c.stroke()
  },33)}))
+ const tier=shape('pleated bough',()=>cut([[0,1],[-.23,.7],[-.22,.58],[-.43,.26],[-.37,.29],[-.51,.08],[-.29,.13],[-.35,0],[0,.14],[.29,0],[.26,.11],[.51,.04],[.36,.32],[.42,.28],[.22,.65],[.26,.62]],.034))
+ const pineInk=ink('pine tips',()=>({map:texture('sprig print',192,192,(c,w,h)=>{
+   c.fillStyle='#ffffec';c.fillRect(0,0,w,h);c.fillStyle='#b6c3ab';c.fillRect(96,0,96,h)
+   c.fillStyle='#fff4b7';c.fillRect(94,0,4,h)
+   for(let j=0;j<12;j++){
+     c.strokeStyle=j%3?'#ffffe896':'#385f5399';c.lineWidth=j%3?2:5
+     c.beginPath();c.moveTo(0,93+j*11);c.lineTo(96,j*11+6);c.lineTo(192,93+j*11);c.stroke()
+   }
+ },44)}))
+ const crown=shape('torn oak',()=>cut(Array.from({length:32},(_,j)=>{
+    const t=j*PI/16,d=.46+.04*Math.cos(t*7)+.02*Math.sin(t*11)
+    return [Math.sin(t)*d,.5+Math.cos(t)*d]
+ }),.05))
+ const bark=shape('oak branches',()=>cut([[-.06,0],[-.03,.35],[-.32,.68],[-.026,.46],[-.1,.79],[0,.61],[.02,1],[.05,.57],[.31,.81],[.03,.44],[.073,0]],.052))
+ const gild=ink('leaf print',()=>({map:texture('oak ink',256,256,(c,w,h)=>{
+    c.fillStyle='#fff5d7';c.fillRect(0,0,w,h)
+    c.fillStyle='#d7b797';c.fillRect(128,0,128,h)
+    const q=random(512)
+    for(let k=0;k<120;k++){
+      c.fillStyle=['#ffd37aab','#80331d6a','#fffbe1aa'][k%3]
+      c.beginPath();c.ellipse(q()*256,q()*256,3,10,q()*PI,0,PI*2);c.fill()
+    }
+ },29)}))
+ function oak(x,z,h,i){
+    const base=folds.create(x,.06,z,1.21+random01()*.8)
+    base.kind='tree';base.radius=.37*h
+    const palette=[['#c65b25','#f59836','#ffbf46'],['#9c3223','#ce4921','#f4802f'],['#93953e','#c1af44','#f7cf65']][i%3]
+    for(let k=0;k<3;k++){
+      const a=k*PI/3
+      add(crown,gild,palette[k],x,.16+h*(.29+k*.059),z,.69*h,.7*h,1,a,0,0,base)
+      add(bark,b.paper,'#644127',x+.084*Math.sin(a),.1,z+.084*Math.cos(a),h*.71,h*.89,1,a,0,0,base)
+    }
+    for(const s of [-1,1])add(crown,gild,palette[s+1],x+.184*h*s,.14+.49*h,z+.108*h,h*.37,h*.45,1,-s*.24,0,s*.19,base)
+ }
  function pine(x,z,h){
-    const w=h*(.41+random01()*.17),a=random01()*.76-.43
-    const tone=['#477769','#42644b','#294c45','#588473','#749269','#3d7061'][Math.floor(random01()*6)]
+    const w=h*(.41+random01()*.15),a=random01()*.92-.49
+    const palette=[['#284943','#38615a','#5e8878','#9ba26b'],['#1e3c3e','#37565b','#55817b','#7ba490'],['#334936','#53683b','#7d8b53','#b4aa5d'],['#23534b','#3c7364','#62917a','#92bb8b']][Math.floor(random01()*4)]
     for(let k of [0,1]){
       const axis=k?'z':'x',hinge=folds.create(x,.04,z,1.22+random01()*.84,k?1.51:-1.51,axis)
       hinge.kind='tree';hinge.radius=.53*w
-      add(tree,leaf,tone,x,.057,z,w,h,1,a*.16+k*PI/2,0,0,hinge)
+      const yaw=a+k*PI/2
+      add(tree,leaf,palette[0],x,.087,z,w*.83,h*.94,1,yaw,0,0,hinge)
+      for(let j=0;j<3;j++){
+        const off=(k?-.03:.03)*(j+1)
+        add(tier,pineInk,palette[j+1],x+off*Math.sin(yaw),.084+h*(.18+j*.21),z+off*Math.cos(yaw),w*(1-j*.213),h*(.48-j*.026),1,yaw,k?.068:-.068,0,hinge)
+      }
     }
  }
  for(let j=0;j<4;j++)for(let i=0;i<7;i++){
-   const x=1.22+i*1.12+random01()*.68,z=-6.6+j*1.28+random01()*.52
-   pine(x,z,1.36+random01()*1.72+(3-j)*.295)
+   const x=1.14+i*1.2+random01()*.59,z=-6.25+j*1.26+random01()*.62
+   const h=1.2+random01()*1.84+(3-j)*.24
+   if([3,7,12,16,20,24].includes(i+j*7))oak(x,z,h*.85,i+j)
+   else pine(x,z,h)
  }
+ for(const [x,z,h,i] of [[-7.64,1.18,2.23,0],[-6.09,1.15,1.27,2],[1.84,-.24,1.65,1],[6.94,1.41,2.07,0],[7.15,4.11,1.53,1],[8.31,-1.4,2.53,2]])oak(x,z,h,i)
  const sprig=shape('folded ferns',()=>cut([[-.5,0],[-.76,.67],[-.32,.38],[-.24,1],[.02,.27],[.51,.94],[.38,.29],[.76,.53],[.42,0]],.021))
  const mushroom=shape('cap',()=>cut([[-.5,0],[-.38,.56],[-.2,.9],[0,1],[.23,.85],[.42,.51],[.5,0]],.02))
  for(const [u,v] of [[6.78,.68],[1.51,.36],[-6.9,1.4],[-7.7,2.57],[6.7,4.27],[-2.5,.28],[3.4,.54],[7.65,-1.66],[1,-2.64],[2.36,-1.1],[5.21,1.22],[6.27,1.55],[-3.26,1.15]]){

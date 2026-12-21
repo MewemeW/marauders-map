@@ -58,7 +58,7 @@ export function macro(renderer){
      halo+=max(c.r-.78,0.)*smoothstep(.21,.52,c.g)*max(0.,c.r-c.b)*vec3(.47,.23,.06);
      offset=mat2(.5,.866,-.866,.5)*offset;
    }
-   col=col*(1.-vec3(.88,.97,1.)*ao)*exposure+halo;
+   col=col*(1.-vec3(.88,.97,1.)*ao)*exposure+halo*.58*smoothstep(.05,.28,col.r);
    vec3 result=pow(max(vec3(0.),col),vec3(.45455));
    float grain=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))-.5;
    result+=grain*.035;

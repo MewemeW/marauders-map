@@ -43,7 +43,7 @@ export function light(scene,b){
    if(Math.abs(hour-lastSun)>.045){
      sun.position.set(...m.sun);renderer.shadowMap.needsUpdate=true;lastSun=hour
    }
-   for(const l of lanterns)l.intensity=(l.position.z>4?.17:l.position.z>2?.45:1)*m.lamps*1.45
+   for(const l of lanterns)l.intensity=(l.position.z>4?.17:l.position.z>2?.187:1)*m.lamps*1.45
    mix(b.ink('folio').color,10);mix(b.ink('stream').color,11)
    mix(b.ink('shingles').color,12);mix(b.ink('woodcut').color,13)
    b.ink('lantern').emissiveIntensity=m.lamps*1.8

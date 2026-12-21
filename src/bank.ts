@@ -23,10 +23,13 @@ export function cut(points:number[][],thickness=.024){
  const g=new T.ExtrudeGeometry(shape,{depth:thickness,bevelEnabled:false})
  g.translate(0,0,-thickness/2)
  const {position,uv,normal}=g.attributes
+ const edge=new Float32Array(position.count)
  for(let i=0;i<position.count;i++){
    const front=Math.abs(normal.getZ(i))>.9
+   edge[i]=front?0:1
    uv.setXY(i,front?(position.getX(i)-a)/w:0,front?(position.getY(i)-b)/h:0)
  }
+ g.setAttribute('cutRim',new T.BufferAttribute(edge,1))
  g.clearGroups()
  return g
 }
@@ -41,6 +44,7 @@ export function bank(scene:T.Scene){
    }
    return mat.get(id)
  }
+ box.setAttribute('cutRim',new T.BufferAttribute(new Float32Array(box.attributes.position.count),1))
  const paper=ink('card',()=>({}))
  function add(g,m,color,x,y,z,w,h,d,ry=0,rx=0,rz=0,hinge=null){
    const k=g.uuid+m.uuid
@@ -52,6 +56,13 @@ export function bank(scene:T.Scene){
  const dynamic=[],tmp=new T.Matrix4()
  function assemble(){
    for(const {g,m,items} of sets.values()){
+     if(g.hasAttribute('cutRim')&&!m.userData.edged){
+       m.userData.edged=true
+       m.onBeforeCompile=program=>{
+         program.vertexShader='attribute float cutRim; varying float rim;\n'+program.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nrim = cutRim;')
+         program.fragmentShader='varying float rim;\n'+program.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\ndiffuseColor.rgb=mix(diffuseColor.rgb,vec3(.96,.75,.46),rim*.85);')
+       }
+     }
      const mesh=new T.InstancedMesh(g,m,items.length)
      mesh.name=g.name+' '+m.name;mesh.castShadow=mesh.receiveShadow=true
      items.forEach(({local,color,hinge},i)=>{

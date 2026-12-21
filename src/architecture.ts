@@ -45,7 +45,7 @@ export function architecture(b,prints,folds){
    }
    block(gold,x,top+spire+.06,z,.039,.32,.039,0,0,0,base)
    block(gold,x,top+spire+.22,z,.09,.09,.09,0,0,PI/4,base)
-   if(spire>1.65){
+   if(spire>2.2){
      block(brown,x,top+spire+.24,z,.026,.58,.026,0,0,0,base)
      add(flag,paper,'#a53424',x,top+spire+.24,z,.6,.25,.7,-.1,0,0,base)
    }

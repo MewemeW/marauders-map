@@ -2,6 +2,7 @@ import * as T from 'three'
 import {bank} from './bank'
 import {architecture} from './architecture'
 import {printAssets} from './print'
+import {landscape} from './landscape'
 import {woods} from './woods'
 import {grounds} from './grounds'
 import {folds} from './motion'
@@ -12,6 +13,7 @@ export function world(){
  const buildings=architecture(b,printAssets(b),hinges)
  grounds(scene,b,hinges)
  buildings.castle();buildings.hut()
+ landscape(b,hinges)
  woods(b,hinges)
  b.assemble()
  const step=footsteps(scene,b),illuminate=light(scene,b)
