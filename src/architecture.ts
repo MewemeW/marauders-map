@@ -56,6 +56,18 @@ export function architecture(b,prints,folds){
    hall(-4.85,-.64,3.53,1.69,1.35,.24,true)
    tower(-6.61,-.06,.54,2.22,1.36,8,.44)
    tower(-3.1,-.1,.46,2.02,1.45,8,.55)
+   // Twin pairs of paper lancets cut through the covered passage.
+   const edge=shape('gothic arcade',()=>cut([[-.5,0],[-.37,0],[-.37,.56],[-.29,.69],[0,.87],[.29,.69],[.37,.56],[.37,0],[.5,0],[.5,1],[-.5,1]],.064))
+   const arcade=fold(-4.85,.23,.49)
+   for(const side of [-1,1]){
+     for(const n of [0,1]){
+       const x=-4.85+side*(.67+n*.47)
+       add(edge,paper,'#eacb95',x,.057,.443,.465,1.14,1,0,0,0,arcade)
+       block('#ae7b4a',x,1.19,.31,.475,.06,.385,0,0,0,arcade)
+       block('#516072',x,1.29,.29,.485,.055,.45,0,.48,0,arcade)
+       block('#dfb576',x,.086,.28,.475,.075,.39,0,0,0,arcade)
+     }
+   }
    for(let i=0;i<4;i++)tower(-5.98+i*.74,-.85,.171,2.39,.63,6,.48+i*.095)
  }
  function hut(){

@@ -14,7 +14,7 @@ function draw(c,w,h){
    if(fill){c.closePath();c.fillStyle=fill;c.fill()}
    c.lineWidth=width;c.strokeStyle=stroke;c.stroke()
  }
- for(let i=0;i<1300;i++){
+ for(let i=0;i<910;i++){
    let x=r()*32-16,y=r()*32-16
    const grad=c.createRadialGradient(x,y,0,x,y,.14+r()*1.8)
    grad.addColorStop(0,i%3?'#88551915':'#ffffea37');grad.addColorStop(1,'transparent')
@@ -92,9 +92,16 @@ export function grounds(scene,b,folds){
  const arch= b.shape('bridge arch',()=>cut([[-1.475,0],[-1.475,.11],[-.96,.34],[0,.513],[.96,.34],[1.475,.11],[1.475,0],[1,0],[.7,.178],[.34,.246],[0,.26],[-.34,.246],[-.7,.178],[-1,0]],.09))
  const hinge=folds.create(-1.02,0,1.52,.91)
  for(const z of [1.53,2.47])b.add(arch,b.paper,'#ab7749',-1.025,0,z,1,1,1,0,0,0,hinge)
+ for(let end of [left+.08,right-.08])for(let z of [1.5,2.5]){
+   b.block('#865535',end,.28,z,.078,.53,.08,0,0,0,hinge)
+   b.block('#533a24',end,.52,z,.14,.048,.138,0,0,0,hinge)
+   b.add(b.box,b.ink('lantern',()=>({emissive:0xffaf3e,emissiveIntensity:1.32})),null,end,.646,z,.094,.21,.093,0,0,0,hinge)
+   b.block('#65462c',end,.765,z,.16,.05,.16,0,0,0,hinge)
+   b.block('#b78139',end,.836,z,.069,.097,.069,0,0,0,hinge)
+ }
  for(let i=0;i<20;i++){
    const x=left+(i+.5)*(right-left)/20,y=roadY(x),a=Math.atan(.42*Math.cos((i+.5)/20*PI))
-   b.block(i%3?'#f3d8ab':'#ebc38d',x,y-.056,2,.161,.085,1,0,0,a,hinge)
+   b.block(i%3?'#f4e3c3':'#dbc6ac',x,y-.056,2,.161,.085,1,0,0,a,hinge)
    for(const z of [1.52,2.48]){
      b.block('#815033',x,y+.185,z,.17,.044,.049,0,0,a,hinge)
      if(i%2===0)b.block('#b28756',x,y+.064,z,.047,.294,.062,0,0,0,hinge)
@@ -119,6 +126,6 @@ export function grounds(scene,b,folds){
    c.font='bold 46px Songti SC';c.fillText('城堡下的密道',256,141)
    c.font='italic 24px Georgia';c.fillText('Sub terra • vestigia',256,198)
  },20)
- b.add(b.shape('inset',()=>new T.PlaneGeometry(1,1)),b.ink('inscription',()=>({map:sign})),null,x,.09,z,2.47,1.35,1,0,PI/2,PI,lid)
+ b.add(b.shape('inset',()=>new T.PlaneGeometry(1,1)),b.ink('inscription',()=>({map:sign})),null,x,.09,z,2.47,1.35,1,0,PI/2,0,lid)
  b.block('#8e3620',x,.169,z,.39,.045,.39,PI*.25,0,0,lid)
 }

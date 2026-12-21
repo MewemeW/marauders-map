@@ -17,6 +17,9 @@ export function woods(b,folds){
      }
    }
    c.fillStyle='#e9d39e';c.fillRect(126,0,3,466)
+   c.beginPath()
+   for(const [x,y] of foliage)c.lineTo((x/.51+1)*128,(1-y)*512)
+   c.closePath();c.lineWidth=7;c.strokeStyle='#fff0be';c.stroke()
  },33)}))
  function pine(x,z,h){
     const w=h*(.41+random01()*.17),a=random01()*.76-.43

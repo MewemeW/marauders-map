@@ -12,7 +12,7 @@ const size=f=>fs.statSync(f).isDirectory()?fs.readdirSync(f).reduce((a,x)=>a+siz
 const mb=n=>+(n/1048576).toFixed(2),stats=fs.statfsSync('.')
 const frames=process.argv.includes('--frames')
 const viewport={width:1280,height:800}
-const requiredMB=mb(viewport.width*viewport.height*4*(frames?9:4))+64
+const requiredMB=mb(viewport.width*viewport.height*4*(frames?9:20))+64
 const freeMB=mb(stats.bavail*stats.bsize)
 if(freeMB<requiredMB)throw Error('Not enough disk space for this preview')
 fs.mkdirSync('.cache',{recursive:true})
@@ -50,6 +50,7 @@ try{
    }
    if(pending(list).length||errors.length)throw Error('Incomplete preview '+errors)
    console.log({dir,recomputed:missing,cached:list.length-missing.length})
+   fs.unlinkSync(candidate)
  }else{
    const r=await page.evaluate(()=>window.atlas.measure())
    const cdp=await browser.newBrowserCDPSession()
@@ -80,6 +81,17 @@ try{
    await page.evaluate(()=>window.atlas.seek(4))
    await page.screenshot({path:'.cache/手机.png'})
    if(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth))errors.push('Mobile overflow')
+   // Exercise the real offline entry, without the deterministic test clock.
+   await page.goto(pathToFileURL(candidate).href)
+   if(!await page.locator('#skip').isVisible())errors.push('No first-run reveal')
+   await page.locator('#skip').click()
+   await page.reload()
+   if(await page.locator('#skip').isVisible())errors.push('Intro repeated on reload')
+   await page.locator('#replay').click()
+   if(!await page.locator('#skip').isVisible())errors.push('Replay failure')
+   await page.locator('#skip').click()
+   await page.locator('#pause').click()
+   if(await page.locator('#pause').textContent()!=='继续')errors.push('Pause failure')
    r.invalid.push(...errors)
    Object.assign(r,review(r,prev),{compared:prev.hash||null})
    console.log(JSON.stringify(r,null,2))
@@ -89,8 +101,9 @@ try{
        if(fs.existsSync(name))fs.copyFileSync(name,'.cache/previous-'+name)
      }
    }
-   for(const name of images)write(name+'.png',fs.readFileSync('.cache/'+name+'.png'))
+   for(const name of images)fs.renameSync('.cache/'+name+'.png',name+'.png')
    if(!fs.existsSync(release)||digest(read(release))!==digest(html))write(release,html)
    save('report.json',r)
+   fs.unlinkSync(candidate)
  }
 }finally{await browser.close()}

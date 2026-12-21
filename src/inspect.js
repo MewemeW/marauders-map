@@ -41,7 +41,7 @@ export function inspect(scene){
    for(const mat of [o.material].flat()){
      if(mats.has(mat))continue
      mats.add(mat)
-     for(const t of Object.values(mat))if(t?.isTexture)textures.add(t)
+     for(const t of [...Object.values(mat),...Object.values(mat.userData)])if(t?.isTexture)textures.add(t)
    }
  })
  r.geometries=shapes.size;r.materials=mats.size

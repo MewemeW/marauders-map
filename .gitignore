@@ -2,3 +2,11 @@ node_modules/
 .cache/
 .DS_Store
 *.tmp
+# Generated releases and captures are rebuilt from tracked source.
+/活点地图·折纸样板.html
+/全景.png
+/白昼.png
+/月夜.png
+/密道.png
+/跟拍.png
+/手机.png

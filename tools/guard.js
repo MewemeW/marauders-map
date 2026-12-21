@@ -16,7 +16,8 @@ export function review(r,old={}){
    if(!Number.isFinite(n)||n<0) errors.push('Invalid metric '+k)
    if(typeof old[k]!=='number') continue
    delta[k]=+(n-old[k]).toFixed(3)
-   if(/^(instances|freeMB|maxTexture|availableMB|deviceMB|fps|cachedFrames)$/.test(k))continue
+   if(/Fps$|^fps$/.test(k)&&n<old[k]*.8)warnings.push(k+' decreased')
+   if(/^(instances|freeMB|openingFps|followFps|maxTexture|availableMB|deviceMB|fps|cachedFrames)$/.test(k))continue
    const noisy=/Ms|heap|rss/i.test(k)
    if(n>old[k]*(noisy?1.4:1.2)&&delta[k]>(noisy?2:0))warnings.push(k+' '+old[k]+' → '+n)
  }

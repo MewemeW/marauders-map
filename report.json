@@ -1,15 +1,15 @@
 {
-  "objects": 27,
-  "meshes": 21,
-  "triangles": 25322,
-  "instances": 1129,
-  "batches": 19,
+  "objects": 29,
+  "meshes": 23,
+  "triangles": 25866,
+  "instances": 1165,
+  "batches": 21,
   "duplicates": 0,
   "invalid": [],
   "heavy": [],
   "uncached": [],
-  "geometries": 16,
-  "materials": 12,
+  "geometries": 17,
+  "materials": 13,
   "textures": [
     {
       "name": "parchment",
@@ -42,7 +42,19 @@
       "mips": true
     },
     {
+      "name": "colour block lancet",
+      "width": 256,
+      "height": 512,
+      "mips": true
+    },
+    {
       "name": "shingles",
+      "width": 256,
+      "height": 512,
+      "mips": true
+    },
+    {
+      "name": "colour block shingles",
       "width": 256,
       "height": 512,
       "mips": true
@@ -60,7 +72,19 @@
       "mips": true
     },
     {
+      "name": "colour block portal",
+      "width": 256,
+      "height": 512,
+      "mips": true
+    },
+    {
       "name": "pennant",
+      "width": 256,
+      "height": 512,
+      "mips": true
+    },
+    {
+      "name": "colour block copper",
       "width": 256,
       "height": 512,
       "mips": true
@@ -72,72 +96,80 @@
       "mips": true
     },
     {
+      "name": "colour block woodcut",
+      "width": 256,
+      "height": 512,
+      "mips": true
+    },
+    {
       "name": "black ink",
       "width": 128,
       "height": 80,
       "mips": true
     }
   ],
-  "bufferBytes": 435348,
+  "bufferBytes": 441924,
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2 Pro, Unspecified Version)",
-  "drawCalls": 21,
-  "loadMs": 1024,
+  "drawCalls": 23,
+  "loadMs": 957,
   "frameMs": 4.4,
   "p95Ms": 6.5,
-  "fps": 60.01,
+  "fps": 60,
+  "openingMs": 5.6,
+  "openingFps": 60.01,
+  "followMs": 4.4,
+  "followFps": 60,
   "maxTexture": 16384,
-  "gpuEstimateMB": 99.53,
-  "heapMB": 12.31,
-  "hash": "c941aede2244f8af",
+  "gpuEstimateMB": 102.87,
+  "heapMB": 12.18,
+  "hash": "481c08aaeceeaf27",
   "viewport": {
     "width": 1280,
     "height": 800
   },
   "chrome": "159.0.8154.112",
-  "projectMB": 0.59,
-  "htmlBytes": 548879,
+  "projectMB": 0.6,
+  "htmlBytes": 551761,
   "deviceMB": 16384,
-  "rssMB": 682.8,
-  "freeMB": 60816.01,
-  "requiredMB": 79.63,
+  "rssMB": 638.28,
+  "freeMB": 60784.55,
+  "requiredMB": 142.13,
   "dependenciesMB": 75,
-  "cacheMB": 19.41,
+  "cacheMB": 23.79,
   "errors": [],
   "warnings": [
-    "objects 22 → 27",
-    "meshes 16 → 21",
-    "batches 15 → 19",
-    "geometries 11 → 16",
-    "materials 9 → 12",
-    "drawCalls 16 → 21",
-    "cacheMB 0.52 → 19.41"
+    "loadMs 674 → 957"
   ],
   "delta": {
-    "objects": 5,
-    "meshes": 5,
-    "triangles": 4060,
-    "instances": 157,
-    "batches": 4,
+    "objects": 1,
+    "meshes": 1,
+    "triangles": 304,
+    "instances": 16,
+    "batches": 1,
     "duplicates": 0,
-    "geometries": 5,
-    "materials": 3,
-    "bufferBytes": 18740,
-    "drawCalls": 5,
-    "loadMs": -993,
-    "frameMs": 0.2,
-    "p95Ms": 1.1,
-    "fps": 0.01,
+    "geometries": 1,
+    "materials": 0,
+    "bufferBytes": 5056,
+    "drawCalls": 1,
+    "loadMs": 283,
+    "frameMs": -1.1,
+    "p95Ms": -0.3,
+    "fps": 0,
+    "openingMs": 0.4,
+    "openingFps": 0.01,
+    "followMs": 0.5,
+    "followFps": -0.01,
     "maxTexture": 0,
-    "gpuEstimateMB": 2.02,
-    "heapMB": 0.97,
+    "gpuEstimateMB": 2.51,
+    "heapMB": 1.16,
     "projectMB": 0.01,
-    "htmlBytes": 3337,
+    "htmlBytes": 1116,
     "deviceMB": 0,
-    "rssMB": 70.41,
-    "freeMB": -38.07,
+    "rssMB": 11.76,
+    "freeMB": -0.55,
     "requiredMB": 0,
     "dependenciesMB": 0,
-    "cacheMB": 18.89
+    "cacheMB": -3
   },
-  "compared": "88f0e89fe7c9351f"
+  "compared": "9e62aa853168994e"
 }

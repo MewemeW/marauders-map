@@ -43,12 +43,20 @@ function draw(snap=false,force=false){
  if(enabled&&f.changed&&!snap)audio.play()
  point=f.point
  const moving=cam.aim(mode,point,snap)
- if(!force&&!redraw&&!moving&&!f.changed&&!f.dirty)return
+ if(!force&&!redraw&&!moving&&!f.fresh&&!f.dirty)return
  paint(scene,camera,f.dirty)
  labels.forEach((el,i)=>{el.hidden=opening||mode!=='home'||(innerWidth<700&&i!==1&&i!==3);if(!el.hidden)place(el,new T.Vector3(...pinned[i]))})
  $('ink').hidden=opening||mode!=='home'
- if(!$('ink').hidden)place($('ink'),point,-(innerWidth<700?23:33))
- redraw=moving
+ if(!$('ink').hidden){
+   place($('ink'),point,-(innerWidth<700?23:33))
+   const u=$('ink').getBoundingClientRect()
+   for(const el of labels){
+     if(el.hidden)continue
+     const v=el.getBoundingClientRect()
+     el.hidden=v.left<u.right&&v.right>u.left&&v.top<u.bottom&&v.bottom>u.top
+   }
+ }
+ redraw=moving||f.dirty||(!paused&&f.rolling)
 }
 function go(dest){
  if(enabled)audio.play(true)
@@ -83,17 +91,24 @@ canvas.onpointercancel=e=>touches.delete(e.pointerId)
 canvas.onpointerup=e=>{
  touches.delete(e.pointerId)
  if(moved)return
- const pos=point.clone().project(camera)
- if(Math.hypot(e.clientX-innerWidth*(1+pos.x)/2,e.clientY-innerHeight*(1-pos.y)/2)<60)go('follow')
+ const shoes=scene.getObjectByName('ink') as T.InstancedMesh
+ const matrix=new T.Matrix4(),pos=new T.Vector3()
+ for(let i=0;i<shoes.count;i++){
+   shoes.getMatrixAt(i,matrix)
+   pos.setFromMatrixPosition(matrix).project(camera)
+   if(Math.hypot(e.clientX-innerWidth*(1+pos.x)/2,e.clientY-innerHeight*(1-pos.y)/2)<28){go('follow');break}
+ }
 }
 canvas.onwheel=e=>{e.preventDefault();cam.magnify(Math.exp(-e.deltaY*.001));redraw=true}
 window.onresize=()=>{size();mark();draw(true,true)}
 style(mood);mark();draw(true,true)
 if(!test)try{localStorage.setItem(key,'1')}catch{}
+let lastStep=-1
 function loop(t){
  if(!paused&&last)time+=Math.min(.08,(t-last)/1000)
  if(opening&&time>=3){opening=false;mark();redraw=true}
- last=t;draw();requestAnimationFrame(loop)
+ last=t;if(redraw||opening||(!paused&&mode==='follow')||(!paused&&Math.floor(time*3.12)!==lastStep)||amount!==(mode==='secret'?1:0)){draw();lastStep=Math.floor(time*3.12)}
+ requestAnimationFrame(loop)
 }
 if(!test)requestAnimationFrame(loop)
 if(test){
@@ -101,21 +116,30 @@ if(test){
  const flush=()=>gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,pixel)
  flush()
  const loadMs=Math.round(performance.now())
+ async function benchmark(startAt,step,follow=false){
+    const samples=[],intervals=[]
+    let stamp=0
+    for(let i=0;i<36;i++){
+      const t=await new Promise<number>(resolve=>requestAnimationFrame(resolve))
+      const start=performance.now()
+      time=startAt+i*step;draw(!follow,true);flush()
+      if(i>=6){samples.push(performance.now()-start);intervals.push(t-stamp)}
+      stamp=t
+    }
+    samples.sort((a,b)=>a-b)
+    return {median:+samples[15].toFixed(2),p95:+samples[28].toFixed(2),fps:+(30000/intervals.reduce((a,b)=>a+b,0)).toFixed(2)}
+ }
  function seek(t){time=t;draw(true,true)}
  window.atlas={ready:true,seek,style,get following(){return mode==='follow'},get open(){return amount===1},
  still(t){seek(t);return canvas.toDataURL()},
  async measure(){
+   style('day');seek(4);style('dusk');seek(4)
    const r=inspect(scene),ext=gl.getExtension('WEBGL_debug_renderer_info')
-   const samples=[],intervals=[]
-   let last=0
-   for(let i=0;i<36;i++){
-     const t=await new Promise<number>(resolve=>requestAnimationFrame(resolve))
-     const start=performance.now()
-     seek(4+i/20);flush()
-     if(i>=6){samples.push(performance.now()-start);intervals.push(t-last)}
-     last=t
-   }
-   samples.sort((a,b)=>a-b)
+   const stable=await benchmark(4,.05)
+   const openingSample=await benchmark(0,.075)
+   go('follow')
+   const chase=await benchmark(3,.12,true)
+   go('home');seek(4)
    const glError=gl.getError()
    if(glError||gl.isContextLost())r.invalid.push('WebGL '+glError)
    if(!renderer.info.render.calls||!renderer.info.render.triangles)r.invalid.push('Empty frame')
@@ -123,7 +147,7 @@ if(test){
    const mb=x=>+(x/1048576).toFixed(2)
    const gpuEstimateMB=mb(r.bufferBytes+tex+2048**2*8+canvas.width*canvas.height*8*(1+gl.getParameter(gl.SAMPLES)))
    return {...r,renderer:ext?gl.getParameter(ext.UNMASKED_RENDERER_WEBGL):'WebGL',drawCalls:renderer.info.render.calls,loadMs,
-     frameMs:+samples[15].toFixed(2),p95Ms:+samples[28].toFixed(2),fps:+(30000/intervals.reduce((a,b)=>a+b,0)).toFixed(2),
+     frameMs:stable.median,p95Ms:stable.p95,fps:stable.fps,openingMs:openingSample.median,openingFps:openingSample.fps,followMs:chase.median,followFps:chase.fps,
      maxTexture:gl.getParameter(gl.MAX_TEXTURE_SIZE),gpuEstimateMB,heapMB:mb(performance.memory.usedJSHeapSize)}
  }}
 }
