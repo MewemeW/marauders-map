@@ -68,7 +68,7 @@ try{
      await page.evaluate(m=>{window.atlas.style(m);window.atlas.seek(4)},m)
      if(file)await page.screenshot({path:'.cache/'+file+'.png'})
    }
-   const labelShift=await page.evaluate(()=>{
+   const labelShift=()=>page.evaluate(()=>{
      const path=[4,5,6,7.5,9.5,11,13,18,21,24].map(t=>{
        window.atlas.seek(t)
        const el=document.querySelector('#ink'),rect=el.getBoundingClientRect()
@@ -77,8 +77,7 @@ try{
      if(path.some(p=>p[2]<=0))return Infinity
      return Math.max(...path.map(([x,y])=>Math.hypot(x-path[0][0],y-path[0][1])))
    })
-   if(labelShift>.5)errors.push('Unstable walker label')
-   r.labelShiftPx=labelShift
+   r.labelShiftPx=await labelShift()
    await page.evaluate(()=>window.atlas.seek(4))
    for(const [id,image] of [['castle','钟楼'],['forest','禁林'],['hut','林缘']]){
      await page.locator('#'+id).click()
@@ -88,6 +87,8 @@ try{
      await page.locator('#home').click()
    }
    await page.locator('#follow').click()
+   r.labelShiftPx=Math.max(r.labelShiftPx,await labelShift())
+   if(r.labelShiftPx>.5)errors.push('Unstable walker label')
    await page.evaluate(()=>window.atlas.seek(5.5))
    await page.screenshot({path:'.cache/跟拍.png'})
    if(!await page.evaluate(()=>window.atlas.following))errors.push('Follow unavailable')

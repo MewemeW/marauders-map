@@ -1,25 +1,31 @@
 {
-  "objects": 48,
-  "meshes": 40,
-  "triangles": 79090,
-  "instances": 3211,
-  "batches": 38,
+  "objects": 59,
+  "meshes": 51,
+  "triangles": 102104,
+  "instances": 3890,
+  "batches": 49,
   "duplicates": 0,
   "invalid": [],
   "heavy": [],
   "uncached": [],
-  "geometries": 30,
-  "materials": 20,
+  "geometries": 37,
+  "materials": 25,
   "textures": [
     {
-      "name": "parchment",
+      "name": "meadow paper",
       "width": 2048,
       "height": 2048,
       "mips": true
     },
     {
+      "name": "wildflower",
+      "width": 256,
+      "height": 128,
+      "mips": true
+    },
+    {
       "name": "river",
-      "width": 128,
+      "width": 384,
       "height": 2048,
       "mips": true
     },
@@ -27,6 +33,24 @@
       "name": "underleaf",
       "width": 512,
       "height": 256,
+      "mips": true
+    },
+    {
+      "name": "shingles",
+      "width": 256,
+      "height": 512,
+      "mips": true
+    },
+    {
+      "name": "lancet",
+      "width": 256,
+      "height": 512,
+      "mips": true
+    },
+    {
+      "name": "lamps-lancet",
+      "width": 256,
+      "height": 512,
       "mips": true
     },
     {
@@ -42,12 +66,6 @@
       "mips": true
     },
     {
-      "name": "shingles",
-      "width": 256,
-      "height": 512,
-      "mips": true
-    },
-    {
       "name": "dormer",
       "width": 256,
       "height": 512,
@@ -55,18 +73,6 @@
     },
     {
       "name": "lamps-dormer",
-      "width": 256,
-      "height": 512,
-      "mips": true
-    },
-    {
-      "name": "lancet",
-      "width": 256,
-      "height": 512,
-      "mips": true
-    },
-    {
-      "name": "lamps-lancet",
       "width": 256,
       "height": 512,
       "mips": true
@@ -132,79 +138,86 @@
       "mips": true
     },
     {
+      "name": "candlelight",
+      "width": 64,
+      "height": 64,
+      "mips": true
+    },
+    {
       "name": "black ink",
       "width": 128,
       "height": 80,
       "mips": true
     }
   ],
-  "bufferBytes": 722268,
+  "bufferBytes": 657808,
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2 Pro, Unspecified Version)",
-  "drawCalls": 41,
-  "loadMs": 822,
-  "cycleMs": 5.3,
+  "drawCalls": 52,
+  "loadMs": 618,
+  "cycleMs": 6,
   "cycleFps": 60,
-  "frameMs": 6.1,
-  "p95Ms": 8.2,
-  "fps": 60.01,
-  "openingMs": 5.2,
-  "openingFps": 60.01,
-  "followMs": 6.9,
-  "followFps": 60.01,
+  "frameMs": 6.7,
+  "p95Ms": 10.3,
+  "fps": 60,
+  "openingMs": 7.2,
+  "openingFps": 60,
+  "followMs": 6.4,
+  "followFps": 60,
   "maxTexture": 16384,
-  "gpuEstimateMB": 109.65,
-  "heapMB": 7.38,
-  "hash": "23da4044eac16d1f",
+  "gpuEstimateMB": 112.44,
+  "heapMB": 9.65,
+  "hash": "e62a3a6ea69384fc",
   "viewport": {
     "width": 1280,
     "height": 800
   },
   "chrome": "159.0.8154.112",
-  "projectMB": 0.65,
-  "htmlBytes": 573318,
+  "projectMB": 0.66,
+  "htmlBytes": 580369,
   "deviceMB": 16384,
-  "rssMB": 663.72,
-  "freeMB": 62189.83,
+  "rssMB": 648.48,
+  "freeMB": 62029.34,
   "requiredMB": 142.13,
   "dependenciesMB": 75,
-  "cacheMB": 66.18,
+  "cacheMB": 112.07,
   "labelShiftPx": 0,
   "errors": [],
   "warnings": [
-    "cacheMB 25.85 → 66.18"
+    "cacheMB 77.42 → 112.07"
   ],
   "delta": {
     "objects": 0,
     "meshes": 0,
-    "triangles": 0,
+    "triangles": -12,
     "instances": 0,
     "batches": 0,
     "duplicates": 0,
     "geometries": 0,
     "materials": 0,
-    "bufferBytes": 0,
+    "bufferBytes": -93816,
     "drawCalls": 0,
-    "loadMs": 85,
-    "cycleMs": -2.2,
-    "cycleFps": -0.01,
-    "frameMs": 0,
-    "p95Ms": -0.8,
-    "fps": 0,
-    "openingMs": -2.6,
+    "loadMs": 11,
+    "cycleMs": -1.9,
+    "cycleFps": 0,
+    "frameMs": -0.3,
+    "p95Ms": 0.7,
+    "fps": -0.01,
+    "openingMs": 0.5,
     "openingFps": 0,
-    "followMs": -0.2,
-    "followFps": 0.01,
+    "followMs": -0.6,
+    "followFps": 0,
     "maxTexture": 0,
-    "gpuEstimateMB": 0,
-    "heapMB": -0.89,
-    "projectMB": 0.02,
-    "htmlBytes": 5488,
+    "gpuEstimateMB": -0.09,
+    "heapMB": -4.74,
+    "projectMB": -0.01,
+    "htmlBytes": -1010,
     "deviceMB": 0,
-    "rssMB": -3.28,
-    "freeMB": -120.13,
+    "rssMB": 5.09,
+    "freeMB": 982.47,
     "requiredMB": 0,
     "dependenciesMB": 0,
-    "cacheMB": 40.33
+    "cacheMB": 34.65,
+    "labelShiftPx": 0
   },
-  "compared": "1fa80d72e421be74"
+  "compared": "ef7fe8d49bedbfc9"
 }

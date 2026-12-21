@@ -47,6 +47,7 @@ export function bank(scene:T.Scene){
  box.setAttribute('cutRim',new T.BufferAttribute(new Float32Array(box.attributes.position.count),1))
  const paper=ink('card',()=>({}))
  function add(g,m,color,x,y,z,w,h,d,ry=0,rx=0,rz=0,hinge=null){
+   y+=hinge?.lift||0
    const k=g.uuid+m.uuid
    if(!sets.has(k))sets.set(k,{g,m,items:[]})
    const local=new T.Matrix4().compose(new T.Vector3(x,y,z),new T.Quaternion().setFromEuler(new T.Euler(rx,ry,rz,'YXZ')),new T.Vector3(w,h,d))

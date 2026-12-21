@@ -1,3 +1,4 @@
+import {ramparts,gateHeight} from './ramparts'
 import {PI,cut,texture} from './bank'
 export function architecture(b,prints,folds){
  const {shape,add,box,block,paper}=b
@@ -8,7 +9,10 @@ export function architecture(b,prints,folds){
  const disc=shape('roundel',()=>cut(Array.from({length:48},(_,j)=>[.5*Math.cos(j*PI/24),.5+.5*Math.sin(j*PI/24)]),.04))
  const peak=shape('gable',()=>cut([[-.5,0],[.5,0],[.5,.57],[0,1],[-.5,.57]],.056))
  const flag=shape('swallowtail',()=>cut([[0,0],[1,.1],[.7,.53],[1,1],[0,1]]))
- const fold=(x,z,t)=>folds.create(x,.04,z,t)
+ const fold=(x,z,t)=>{
+   const lift=x>2?0:x>0?1.37:x< -8?.58:z> -1.16?gateHeight:x< -6.65?1.08:1.14
+   return Object.assign(folds.create(x,.04+lift,z,t),{lift})
+ }
  function tower(x,z,r,h,spire,n=8,t=.65,door=false,maroon=false){
    const a=PI/n, side=2*r*Math.tan(a), slope=r*1.21
    const top=.055+h
@@ -69,13 +73,17 @@ export function architecture(b,prints,folds){
    if(gate)for(let k of [-1,1])add(box,banner,null,x+k*w*.33,top-.6,z+d/2+.11,.37,1.1,.035,0,0,0,a)
  }
  function castle(){
-   hall(-4.5,-2.1,5.73,2.46,1.38,.54)
-   tower(-5.21,-2.96,1.13,4.05,2.96,12,.26)
+   ramparts(b,folds,roofFace)
+   tower(-8.76,.65,.56,1.92,1.43,8,.51)
+   tower(.57,-3.85,.574,2.57,1.89,8,1.01)
+   tower(.99,-3.16,.218,1.85,.97,6,1.08)
+   hall(-4.53,-2.1,5.52,2.17,1.38,.54)
+   tower(-4.82,-2.81,1.06,4.11,2.94,12,.26)
    tower(-3.48,-3.61,.48,3.26,2.02,8,.6)
-   tower(-2.45,-3.12,.66,3.35,2.54,8,.89)
-   tower(-7.2,-1.8,.62,2.98,1.98,8,.77)
+   tower(-2.43,-2.92,.58,2.64,2.08,8,.89)
+   tower(-7.32,-1.77,.58,2.96,1.87,8,.77)
    tower(-7.89,-1.06,.29,1.78,1.39,6,.66)
-   tower(-6.36,-2.82,.32,3.68,1.86,8,.62)
+   tower(-6.1,-2.86,.32,3.41,1.7,8,.62)
    tower(-4.09,-2.74,.26,3.87,1.45,8,.67)
    tower(-1.79,-1.92,.28,2.27,1.45,8,.85)
    for(const [x,z,h,spire] of [[-6.2,-1.81,3.17,1.6],[-3.34,-1.57,3.01,1.25],[-7.8,-2.38,2.67,1.15],[-2.72,-2,2.75,1.4]]){
@@ -137,8 +145,8 @@ export function architecture(b,prints,folds){
    },19)}))
    add(disc,dial,null,x,1.98,.442,1,1,1.95,0,0,0,h)
    for(let i=0;i<2;i++){
-     const hand={matrix:h.matrix.clone(),dirty:true}
-     hands.push({hand,parent:h,x,y:2.48})
+     const hand={matrix:h.matrix.clone(),dirty:true,lift:h.lift}
+     hands.push({hand,parent:h,x,y:2.48+h.lift})
      block('#fff2b4',x,2.48+(i?.147:.1),.507+i*.021,.042,i?.406:.277,.025,0,0,0,hand)
    }
    block(gold,x,2.48,.554,.081,.081,.03,0,0,PI/4,h)

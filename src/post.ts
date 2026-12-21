@@ -10,14 +10,14 @@ import * as T from 'three'
 export function macro(renderer){
  const screen=new T.Scene(), ortho=new T.OrthographicCamera(-1,1,1,-1,0,2)
  const rt=new T.WebGLRenderTarget(1,1,{samples:4,depthTexture:new T.DepthTexture(1,1,T.UnsignedIntType),colorSpace:T.SRGBColorSpace})
- const u={ink:{value:rt.texture},zbuf:{value:rt.depthTexture},pixel:{value:new T.Vector2()},span:{value:1},exposure:{value:1},closeUp:{value:0}}
+ const u={glow:{value:1},ink:{value:rt.texture},zbuf:{value:rt.depthTexture},pixel:{value:new T.Vector2()},span:{value:1},exposure:{value:1},closeUp:{value:0}}
  const shader=new T.ShaderMaterial({depthWrite:false,depthTest:false,uniforms:u,
  vertexShader:`varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}`,
  fragmentShader:`
  varying vec2 v;
  uniform sampler2D ink,zbuf;
  uniform vec2 pixel;
- uniform float span,exposure,closeUp;
+ uniform float span,exposure,closeUp,glow;
  float Z(vec2 p){return texture2D(zbuf,p).r*99.9;}
  float occlusion(float dz, float dist){
    return smoothstep(.006,.45*dist+.01,dz)*(1.-smoothstep(.8*dist+.1,2.8*dist+.18,dz));
@@ -53,12 +53,15 @@ export function macro(renderer){
      col=mix(col,avg/15.,min(blur,1.));
    }
    vec2 offset=pixel*3.;
-   for(int j=0;j<6;j++){
+   if(glow>0.)for(int j=0;j<6;j++){
      vec3 c=texture2D(ink,v+offset).rgb;
      halo+=max(c.r-.78,0.)*smoothstep(.21,.52,c.g)*max(0.,c.r-c.b)*vec3(.47,.23,.06);
      offset=mat2(.5,.866,-.866,.5)*offset;
    }
-   col=col*(1.-vec3(.88,.97,1.)*ao)*exposure+halo*.58*smoothstep(.05,.28,col.r);
+   col=col*(1.-vec3(.88,.97,1.)*ao)*exposure+halo*.58*glow*smoothstep(.05,.28,col.r);
+   // Compress bright paper toward a soft shoulder without flattening shadow contrast.
+   float peak=max(col.r,max(col.g,col.b));
+   if(peak>.62)col*=mix((.62+.32*(1.-exp(-((peak-.62)/.32))))/peak,1.,glow);
    vec3 result=pow(max(vec3(0.),col),vec3(.45455));
    float grain=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))-.5;
    result+=grain*.035;
@@ -69,6 +72,7 @@ export function macro(renderer){
    const {width:w,height:h}=renderer.domElement;rt.setSize(w,h);u.pixel.value.set(1/w,1/h)
  }
  function draw(scene,camera){
+   u.glow.value=scene.userData.glow
    u.span.value=camera.right-camera.left
    u.closeUp.value=Math.min(1,Math.max(0,(21-u.span.value)/12))
    u.exposure.value=renderer.toneMappingExposure

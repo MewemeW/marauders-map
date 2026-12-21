@@ -1,4 +1,3 @@
-import {stationery} from "./stationery"
 import * as T from 'three'
 import {presets,advance,clockFace} from './time.js'
 import {world} from './world'
@@ -26,7 +25,7 @@ function mark(){
  for(const id of ['home','follow','secret'])$(id).setAttribute('aria-pressed',String(mode===id))
  $('secret').textContent=mode==='secret'?'合上密道':'揭开密道'
  $('skip').hidden=!opening
- $('hint').hidden=opening
+ $('instructions').hidden=opening
  $('pause').textContent=paused?'继续':'暂停'
  $('sound').textContent=enabled?'声音开':'声音关'
  $('hint').textContent=viewpoints[mode]|| (mode==='secret'?'纸页下方 · 地下石阶':mode==='follow'?'跟随夜游者 · 点全景返回':innerWidth<700?'滑动旋转 · 双指缩放 · 点脚印跟随':'拖动旋转 · 滚轮缩放 · 点脚印跟随')
@@ -61,7 +60,7 @@ function draw(snap=false,force=false){
  if(enabled&&f.changed&&!snap)audio.play()
  point=f.point
  const moving=cam.aim(mode,point,snap,dt)
- if(!force&&mode!=='follow'&&!redraw&&!moving&&!f.fresh&&!f.dirty)return
+ if(!force&&mode!=='follow'&&!redraw&&!moving&&!f.fresh&&!f.dirty&&!f.ambient)return
  paint(scene,camera,f.dirty)
  if(moving||snap||force||updateLabels){
    updateLabels=moving
@@ -85,7 +84,7 @@ function go(dest){
  if(test)draw(true,true)
 }
 $('home').onclick=$('skip').onclick=()=>go('home')
-$('follow').onclick=()=>go(mode==='follow'?'home':'follow')
+$('ink').onclick=$('follow').onclick=()=>go(mode==='follow'?'home':'follow')
 $('secret').onclick=$('seal').onclick=()=>go(mode==='secret'?'home':'secret')
 $('replay').onclick=()=>{go('home');opening=true;time=0;paused=false;mark()}
 $('pause').onclick=()=>{paused=!paused;mark()}
@@ -121,10 +120,11 @@ canvas.onpointerup=e=>{
 }
 canvas.onwheel=e=>{e.preventDefault();cam.magnify(Math.exp(-e.deltaY*.001));redraw=true}
 window.onresize=()=>{size();mark();draw(true,true)}
-stationery()
+
 sunlight(true);mark();draw(true,true)
 if(!test)try{localStorage.setItem(key,'1')}catch{}
-let lastStep=-1
+const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+let lastStep=-1,ambientTick=-1
 function loop(t){
  if(!paused&&last){
    dt=Math.min(.05,(t-last)/1000)
@@ -133,7 +133,10 @@ function loop(t){
    sunlight()
  }
  if(opening&&time>=3){opening=false;mark();redraw=true}
- last=t;if(redraw||opening||(!paused&&mode==='follow')||(!paused&&Math.floor(time*3.12)!==lastStep)||amount!==(mode==='secret'?1:0)){draw();lastStep=Math.floor(time*3.12)}
+ const tick=Math.floor(time*30)
+ const drift=!paused&&!reduced.matches&&tick!==ambientTick
+ ambientTick=tick
+ last=t;if(drift||redraw||opening||(!paused&&mode==='follow')||(!paused&&Math.floor(time*3.12)!==lastStep)||amount!==(mode==='secret'?1:0)){draw();lastStep=Math.floor(time*3.12)}
  requestAnimationFrame(loop)
 }
 if(!test)requestAnimationFrame(loop)

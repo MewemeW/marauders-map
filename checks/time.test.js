@@ -10,3 +10,9 @@ test('夜间过零连续，昼夜暂停时不漂移，钟面与小时一致',()=
  assert.ok(lightingAt(12).lamps<lightingAt(18).lamps)
  assert.ok(lightingAt(18).lamps<lightingAt(22).lamps)
 })
+test('日光以侧上方直射为主，保留足够的横向投影',()=>{
+ const day=lightingAt(12)
+ assert.ok(day.key>day.ambient)
+ assert.ok(Math.abs(day.sun[0])/day.sun[1]>.45)
+ assert.equal(day.lamps,0)
+})

@@ -1,3 +1,4 @@
+import {magic} from './magic'
 import * as T from 'three'
 import {bank} from './bank'
 import {architecture} from './architecture'
@@ -16,12 +17,15 @@ export function world(){
  landscape(b,hinges)
  woods(b,hinges)
  b.assemble()
+ const atmosphere=magic(scene,b)
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)')
  const step=footsteps(scene,b),illuminate=light(scene,b)
  function update(t,secret,follow,cam,hour){
    const state=step(t,secret>.7)
    const dirty=hinges.update(t,secret,follow?state.point:null,cam)
    if(buildings.clock(hour)||dirty)b.update()
-   return {...state,dirty}
+   const ambient=atmosphere(reduced.matches&&t>=3?4:t,scene.userData.glow)
+   return {...state,dirty,ambient}
  }
  return {scene,update,illuminate}
 }

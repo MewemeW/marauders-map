@@ -1,3 +1,4 @@
+import {stairHeight} from './ramparts'
 import {trajectory} from './travel.js'
 import * as T from 'three'
 import {texture} from './bank'
@@ -24,7 +25,7 @@ export function footsteps(scene,b){
    return Array.from({length:n*2},(_,i)=>{
      const r=i<n?i/n:2-i/n,v=line.getPoint(r),d=line.getTangent(r).multiplyScalar(i<n?1:-1)
      const k=i%2?1:-1
-     const x=v.x-k*d.y*.092,z=v.y+k*d.x*.092,y=height(x)
+     const x=v.x-k*d.y*.092,z=v.y+k*d.x*.092,y=height(x)+(height===roadY?stairHeight(x,z):0)
      const obj=new T.Object3D()
      obj.rotation.order='YZX'
      obj.position.set(x,y+.024,z);obj.rotation.y=-Math.atan2(d.y,d.x)+k*.08

@@ -16,7 +16,7 @@ export function light(scene,b){
  const lanterns=[]
  for(let [x,z] of [[4.4,1.34],[-4.8,.7],[2.95,4.18],[-1.03,2.16]]){
    const l=new T.PointLight(0xff9b39,0,2.54,1.65)
-   l.position.set(x,z>4?.35:.86,z);scene.add(l);lanterns.push(l)
+   l.position.set(x,z>4?.35:x< -4?1.65:.86,z);scene.add(l);lanterns.push(l)
  }
  const windows=['lancet','portal','tracery','rose','dormer'].map(key=>{
    const mat=b.ink(key)
@@ -53,6 +53,7 @@ export function light(scene,b){
    const dim=[.62,.09,.84,.81,0]
    windows.forEach((mat,i)=>{mat.emissiveIntensity=Math.max(0,m.lamps*1.74-(i%3)*.32)*(1-dim[i]*late)})
    renderer.toneMappingExposure=m.exposure
+   scene.userData.glow=T.MathUtils.smoothstep(m.lamps,.05,.78)
    return m.label
  }
 }

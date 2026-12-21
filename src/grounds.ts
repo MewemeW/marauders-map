@@ -1,93 +1,54 @@
 import * as T from 'three'
 import {PI,random,texture,cut} from './bank'
-const river=z=>-1.03+.45*Math.sin(z*.66-1.32)
+import {fields,river,halfWidth,hedges} from './meadow'
 const left=-2.5,right=.45
 export const route=[[-4.84,.42],[-4.8,1.55],[-4.02,2.03],[left,2],[right,2],[1.53,2.18],[2.27,2.71],[3.15,2.61],[4.32,1.85],[4.34,1.16]]
 export const roadY=x=>x>left&&x<right?.09+Math.sin(PI*(x-left)/(right-left))*.395:.09
-function draw(c,w,h){
- const r=random(81)
- c.fillStyle='#f1d9a7';c.fillRect(0,0,w,h)
- c.scale(w/32,w/32);c.translate(16,16)
- const line=(pts,stroke,width,fill=null)=>{
-   c.beginPath()
-   for(const [x,z] of pts)c.lineTo(x,z)
-   if(fill){c.closePath();c.fillStyle=fill;c.fill()}
-   c.lineWidth=width;c.strokeStyle=stroke;c.stroke()
- }
- for(let i=0;i<910;i++){
-   let x=r()*32-16,y=r()*32-16
-   const grad=c.createRadialGradient(x,y,0,x,y,.14+r()*1.8)
-   grad.addColorStop(0,i%3?'#88551915':'#ffffea37');grad.addColorStop(1,'transparent')
-   c.fillStyle=grad;c.fillRect(x-2,y-2,4,4)
- }
- for(let i=-3;i<=3;i++){
-   const x=i*5.12+.49
-   const grad=c.createLinearGradient(x-.24,0,x+.34,0)
-   for(const [u,col] of [[0,'#64391400'],[.38,'#58341c17'],[.44,'#61351b38'],[.48,'#fff4ccad'],[1,'#fff0c400']] as const)grad.addColorStop(u,col)
-   c.fillStyle=grad;c.fillRect(x-.25,-16,.68,32)
- }
- for(let z=-16;z<16;z+=.2){
-   const X=river(z)
-   for(const k of [-1,1])line([[X+k*.89,z],[X+k*(.97+r()*.2),z-.08]],'#73482790',.012)
- }
- for(let j=0;j<38;j++){
-   const x=r()*26-13,z=r()*22-11
-   if(z>-6&&z<5&&Math.abs(x)<7)continue
-   for(let i=0;i<7;i++){
-     let pts=[]
-     for(let k=0;k<=90;k++){
-       const a=k*PI/45,d=.72+i*.115+.23*Math.sin(3*a+j)+.08*Math.cos(7*a+j)
-       pts.push([x+1.46*d*Math.sin(a),z+d*Math.cos(a)])
+// Index each face of a paper strip directly. Shared row edges keep the UVs
+// continuous and separate sides preserve a sharp cut without a vertex weld.
+function riverStrip(layer){
+ const n=216,positions=[],uv=[],rim=[],indices=[]
+ for(let i=0;i<=n;i++){
+   const z=16-32*i/n,x=river(z),w=halfWidth(z)-layer*.065+.019*Math.cos(z*6)
+   const corners=[[x-w,.007],[x+w,.007],[x+w,-.007],[x-w,-.007]]
+   for(let j=0;j<4;j++){
+     const a=positions.length/3
+     for(const k of [j,(j+1)%4]){
+       const [X,depth]=corners[k]
+       positions.push(X,-z,depth);uv.push(.5+X/12,i/n);rim.push(j%2)
      }
-     line(pts,'#96673650',.012)
+     if(i<n)indices.push(a,a+1,a+8,a+8,a+1,a+9)
    }
  }
- for(const [x,z,s] of [[4.7,-4,4.3],[-4.7,-1.3,3.8],[-7.3,1.26,1.45],[7.44,4.4,1.42],[4.56,.13,1.65]]){
-   for(let i=0;i<4;i++){
-     const pts=[]
-     for(let k=0;k<=112;k++){
-       const a=k*PI/56,d=s*(1+.063*Math.sin(5*a)+.035*Math.cos(13*a)+r()*.022)-i*.097
-       pts.push([x+d*Math.cos(a),z+d*.79*Math.sin(a)])
-     }
-     line(pts,'#78582e75',.019,i===2?'#92924b62':null)
-   }
- }
- c.lineJoin='round';c.lineCap='round'
- for(const path of [route,[[1.5,2.18],[1.12,.49],[.58,-.75],[1.75,-2.26],[4.59,-4.63],[5.7,-8.77]],[[2.27,2.71],[2.86,4.43],[5.15,5.71],[7,9]], [[-4.8,1.55],[-5.37,2.72],[-5.85,4.53],[-8.85,6.43],[-9.35,8.42]]]){
-   line(path,'#9e693f99',.79);line(path,'#f8e6be',.74)
-   c.setLineDash([.09,.08]);line(path,'#965f3790',.63);c.setLineDash([]);line(path,'#f8e6be',.6)
- }
- for(let i=0;i<7800;i++){
-   const x=r()*26-13,z=r()*23-11
-   line([[x,z],[x+.026+r()*.034,z-.043]],'#673f2155',.009)
- }
+ const g=new T.BufferGeometry()
+ g.setAttribute('position',new T.Float32BufferAttribute(positions,3))
+ g.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
+ g.setAttribute('cutRim',new T.Float32BufferAttribute(rim,1))
+ g.setIndex(indices);g.computeVertexNormals()
+ return g
 }
 export function grounds(scene,b,folds){
- const map=texture('parchment',2048,2048,draw,18)
+ hedges(b,folds)
+ const map=texture('meadow paper',2048,2048,fields,24)
  const sheet=new T.Shape([[-16,-16],[16,-16],[16,16],[-16,16]].map(([x,y])=>new T.Vector2(x,y)))
  sheet.holes.push(new T.Path([[1.61,-4.79],[1.61,-3.45],[4.07,-3.45],[4.07,-4.79]].map(([x,y])=>new T.Vector2(x,y))))
  const page=new T.ShapeGeometry(sheet),uv=page.attributes.uv
  for(let i=0;i<uv.count;i++)uv.setXY(i,.5+uv.getX(i)/32,.5+uv.getY(i)/32)
  const plane=new T.Mesh(page,b.ink('folio',()=>({map})))
- const outer=new T.Mesh(new T.PlaneGeometry(138,138),b.ink('edge',()=>({color:0xf1d9a7})))
+ const outer=new T.Mesh(new T.PlaneGeometry(138,138),b.ink('edge',()=>({color:0xbfc57e})))
  outer.rotation.x=-PI/2;outer.position.y=-1.1;scene.add(outer)
  plane.rotation.x=-PI/2;plane.receiveShadow=true;scene.add(plane)
- const water=texture('river',128,2048,(c,w,h)=>{
+ const water=texture('river',384,2048,(c,w,h)=>{
    const r=random(512)
-   c.fillStyle='#77a19f';c.fillRect(0,0,w,h)
-   for(let j=0;j<1400;j++){
+   c.fillStyle='#57a6a4';c.fillRect(0,0,w,h)
+   for(let j=0;j<3500;j++){
      c.fillStyle=j%2?'#fff9d9a5':'#3a696a82'
-     c.fillRect(r()*w,r()*h,5+r()*26,1.3)
+     c.beginPath();c.ellipse(r()*w,r()*h,1+r()*8,.52+r()*.71,r()*.12-.06,0,2*PI);c.fill()
    }
  },21)
  for(let j=0;j<3;j++){
-   const pts=[]
-   for(const sign of [-1,1])for(let k=0;k<=140;k++){
-     const z=(k/140-.5)*30*sign
-     pts.push([river(z)+(.88-j*.062+.03*Math.cos(z*4))*sign,-z])
-   }
-   const g=b.shape('bank '+j,()=>cut(pts,.014))
-   b.add(g,j===2?b.ink('stream',()=>({map:water})):b.paper,['#a87642','#fff0c9',null][j],0,.015+j*.019,0,1,1,1,0,-PI/2)
+   const g=b.shape('bank '+j,()=>riverStrip(j))
+   b.add(g,j===2?b.ink('stream',()=>({map:water})):b.paper,['#858444','#e2da94',null][j],0,.015+j*.019,0,1,1,1,0,-PI/2)
  }
  const arch= b.shape('bridge arch',()=>cut([[-1.475,0],[-1.475,.11],[-.96,.34],[0,.513],[.96,.34],[1.475,.11],[1.475,0],[1,0],[.7,.178],[.34,.246],[0,.26],[-.34,.246],[-.7,.178],[-1,0]],.09))
  const hinge=folds.create(-1.02,0,1.52,.91)

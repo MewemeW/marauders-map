@@ -1,3 +1,4 @@
+import {river,halfWidth} from './meadow'
 import {cut,texture,PI,random} from './bank'
 import * as T from 'three'
 
@@ -51,14 +52,14 @@ export function landscape(b,folds){
  for(let i=0;i<38;i++){
    const z=r()*16-9
    if(Math.abs(z-2)<.88)continue
-   const side=i%2?1:-1,x=-1.03+.45*Math.sin(z*.66-1.32)
+   const side=i%2?1:-1,x=river(z)
    const s=.11+.24*r()
    add(pad,paper,i%3?'#607e60':'#adb455',x+side*(.4+r()*.27),.088,z,s,s,1,r()*pi,-pi/2)
    if(i%3===0){
      for(let k=0;k<6;k++)add(leaf,paper,k%2?'#ffd696':'#fff3d8',x+side*.52,.094,z,.075,.116,1,k*pi/3,.79)
    }
    if(i%2===0||i%5===1)continue
-   const anchor=x+side*.89,h=folds.create(anchor,0,z,1.2)
+   const anchor=x+side*halfWidth(z),h=folds.create(anchor,0,z,1.2)
    for(let j=0;j<8;j++)add(grass,paper,['#8c933d','#6b773d','#d6ad54','#a59350'][j%4],anchor+r()*.12,.073,z+r()*.11,.057+r()*.04,.26+r()*.44,1,r()*pi,0,-.6+r()*1.2,h)
  }
  const rock=['#726552','#8c7b6c','#baa57f','#aba18b','#6c7359']
