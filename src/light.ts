@@ -48,7 +48,10 @@ export function light(scene,b){
    mix(b.ink('shingles').color,12);mix(b.ink('woodcut').color,13)
    b.ink('lantern').emissiveIntensity=m.lamps*1.8
    b.ink('copper').color.set('#ffaf61')
-   windows.forEach((mat,i)=>{mat.emissiveIntensity=Math.max(0,m.lamps*1.74-(i%3)*.32)})
+   // Different wings go quiet after curfew. Ease both ends across midnight.
+   const late=Math.min(1,Math.max(0,hour>=21?(hour-21)/2:(5.7-hour)/1.5))
+   const dim=[.62,.09,.84,.81,0]
+   windows.forEach((mat,i)=>{mat.emissiveIntensity=Math.max(0,m.lamps*1.74-(i%3)*.32)*(1-dim[i]*late)})
    renderer.toneMappingExposure=m.exposure
    return m.label
  }

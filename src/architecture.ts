@@ -36,10 +36,11 @@ export function architecture(b,prints,folds){
      block(maroon?'#b57e48':'#98a6a1',x+.5*run*Math.sin(angle),top+spire*.5,z+.5*run*Math.cos(angle),.018,Math.hypot(run,spire),.028,angle,-Math.atan2(run,spire),0,base)
      block('#f3d3a2',x+slope*s,top-.012,z+slope*c,side*1.222,.035,.042,ang,0,0,base)
      if(r>.58&&!maroon&&(i%2===0||r>1)){
-       const wh=.34*side,H=wh*2,ex=x+s*slope*.84,ez=z+c*slope*.84
-       add(peak,dormer,'#f8d7a2',ex,top+.07,ez,wh,H,1,ang,0,0,base)
+       const wh=.54*side,H=wh*1.77,ex=x+s*slope*.954,ez=z+c*slope*.954
+       add(peak,dormer,'#f8d7a2',ex,top+.104,ez,wh,H,1,ang,0,0,base)
+       block('#efd3a5',ex,top+.113,ez,wh*1.05,.045,.112,ang,0,0,base)
        for(const k of [-1,1]){
-         block('#566477',ex+c*k*wh*.28-s*.096,top+.07+H*.78,ez-s*k*wh*.28-c*.096,wh*1.16,.048,.26,ang,0,-k*1.02,base)
+         block('#566477',ex+c*k*wh*.28-s*.13,top+.104+H*.778,ez-s*k*wh*.28-c*.13,wh*1.06,.048,.35,ang,0,-k*1.02,base)
        }
      }
    }
@@ -160,6 +161,15 @@ export function architecture(b,prints,folds){
    tower(4.34,-.22,1.095,1.35,1.52,8,1.31,true,true)
    tower(5.46,-.34,.685,1.14,.96,8,1.31,true,true)
    const h=fold(4.93,-.56,1.31)
+   // The hut porch is a folded sheet on two independent struts.
+   for(const k of [-1,1]){
+     block('#67402d',4.34+k*.362,.61,1.29,.066,1.18,.062,0,0,0,h)
+     block('#a0643a',4.34+k*.362,1.03,1.14,.082,.46,.062,0,.64,0,h)
+     block('#985c35',4.34+k*.245,1.27,1.13,.66,.06,.6,0,0,-k*.67,h)
+     block('#f9cb86',4.34+k*.245,1.29,1.412,.68,.044,.052,0,0,-k*.67,h)
+   }
+   add(facet,paper,'#7c4525',4.34,1.072,1.37,.91,.398,1,0,0,0,h)
+   add(disc,rose,null,4.34,1.107,1.408,.197,.197,.8,0,0,0,h)
    for(const [y,w,H] of [[2.43,.28,1.48],[3.1,.39,.19],[3.26,.33,.15]]){
      block('#a55d40',4.93,y,-.56,w,H,w,0,0,0,h)
    }

@@ -43,3 +43,13 @@ body[data-look=moon] #frame{box-shadow:inset 0 0 120px #030a2eaa}
 
 #time{display:inline-block;min-width:39px;font:14px Georgia;font-variant-numeric:tabular-nums}
 @media(max-width:700px){#looks button{padding:8px 10px}#looks{max-width:94vw}}
+
+#names>button{background:linear-gradient(96deg,#ac7e484d,transparent 16%,transparent 84%,#ac7e484d),var(--base);outline:1px solid var(--skyline);outline-offset:-4px;border-radius:2px;transition:filter .2s}
+#names>button:hover{filter:brightness(1.13);transform:translate(-50%,-50%) scale(1.06)}
+#cycle{white-space:nowrap}
+#looks,#controls{z-index:3}
+#hint{pointer-events:none}
+@media(max-width:700px){
+ #names>button{padding:4px 7px;font-size:10px;outline-offset:-2px}
+ #hint{font-size:11px}
+}

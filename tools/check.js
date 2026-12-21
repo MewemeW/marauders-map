@@ -61,12 +61,19 @@ try{
    const baseline=json('report.json')
    const comparable=baseline.renderer===r.renderer&&baseline.chrome===r.chrome&&JSON.stringify(baseline.viewport)===JSON.stringify(viewport)
    const prev=comparable?baseline:{}
-   const images=['全景','密道','手机','白昼','月夜','跟拍']
+   const images=['全景','密道','手机','白昼','月夜','跟拍','钟楼','禁林','林缘']
    await page.evaluate(()=>window.atlas.seek(4))
    await page.screenshot({path:'.cache/全景.png'})
    for(const [m,file] of [['day','白昼'],['moon','月夜'],['dusk',null]]){
      await page.evaluate(m=>{window.atlas.style(m);window.atlas.seek(4)},m)
      if(file)await page.screenshot({path:'.cache/'+file+'.png'})
+   }
+   for(const [id,image] of [['castle','钟楼'],['forest','禁林'],['hut','林缘']]){
+     await page.locator('#'+id).click()
+     await page.evaluate(()=>window.atlas.seek(3.5))
+     if(await page.locator('body').getAttribute('data-mode')!==id)errors.push('Unreachable '+id)
+     await page.screenshot({path:'.cache/'+image+'.png'})
+     await page.locator('#home').click()
    }
    await page.locator('#follow').click()
    await page.evaluate(()=>window.atlas.seek(5.5))
@@ -81,6 +88,11 @@ try{
    await page.evaluate(()=>window.atlas.seek(4))
    await page.screenshot({path:'.cache/手机.png'})
    if(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth))errors.push('Mobile overflow')
+   const overlaps=await page.evaluate(()=>{
+     const rects=[...document.querySelectorAll('#names button,#ink')].filter(e=>!e.hidden).map(e=>e.getBoundingClientRect())
+     return rects.some((a,i)=>rects.slice(i+1).some(b=>a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top))
+   })
+   if(overlaps)errors.push('Overlapping location labels')
    // Exercise the real offline entry, without the deterministic test clock.
    await page.goto(pathToFileURL(candidate).href)
    if(!await page.locator('#skip').isVisible())errors.push('No first-run reveal')

@@ -14,7 +14,7 @@ export function footsteps(scene,b){
      'diffuseColor.a *= vColor.r * (vMapUv.x < 0.4 ? 1.0 : vColor.g);'
    ].join(''))
  }
- const shoes=new T.InstancedMesh(new T.PlaneGeometry(.32,.20),print,12)
+ const shoes=new T.InstancedMesh(new T.PlaneGeometry(.345,.215),print,12)
  shoes.frustumCulled=false;shoes.name='ink';scene.add(shoes)
  function path(points,height){
    const line=new T.CurvePath()
@@ -45,7 +45,7 @@ export function footsteps(scene,b){
      shoes.count=Math.min(steps.length,hidden?6:11,Math.floor(t*3.12)+1)
      for(let j=0;j<shoes.count;j++){
        shoes.setMatrixAt(j,steps[(i-j+steps.length)%steps.length].matrix)
-       shoes.setColorAt(j,ink.setRGB(1-.91*(j/shoes.count)**1.8,j===0?roll:1,1))
+       shoes.setColorAt(j,ink.setRGB(1-.89*(j/shoes.count)**2.7,j===0?roll:1,1))
      }
      shoes.instanceMatrix.needsUpdate=true;shoes.instanceColor.needsUpdate=true
    }

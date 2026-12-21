@@ -16,6 +16,8 @@ let time=test||seen?5.7:0,opening=!test&&!seen,mode='home',amount=0,paused=false
 let last=0,point=new T.Vector3()
 const pinned=[[-6.92,.12,3.11],[4.21,3.51,-5.82],[5.05,.1,2.91],[2.88,.1,4.12]]
 const labels=[...$('names').children] as HTMLElement[]
+const viewpoints={castle:'城堡 · 钟楼与拱廊',forest:'禁林 · 层叠的树冠',hut:'林缘 · 海格小屋'}
+for(const id of Object.keys(viewpoints))$(id).onclick=()=>go(id)
 function mark(){
  for(const id of ['home','follow','secret'])$(id).setAttribute('aria-pressed',String(mode===id))
  $('secret').textContent=mode==='secret'?'合上密道':'揭开密道'
@@ -23,7 +25,7 @@ function mark(){
  $('hint').hidden=opening
  $('pause').textContent=paused?'继续':'暂停'
  $('sound').textContent=enabled?'声音开':'声音关'
- $('hint').textContent=mode==='secret'?'纸页下方 · 地下石阶':mode==='follow'?'跟随夜游者 · 点全景返回':innerWidth<700?'滑动旋转 · 双指缩放 · 点脚印跟随':'拖动旋转 · 滚轮缩放 · 点脚印跟随'
+ $('hint').textContent=viewpoints[mode]|| (mode==='secret'?'纸页下方 · 地下石阶':mode==='follow'?'跟随夜游者 · 点全景返回':innerWidth<700?'滑动旋转 · 双指缩放 · 点脚印跟随':'拖动旋转 · 滚轮缩放 · 点脚印跟随')
 }
 let hour=18,auto=true,sunStamp=-1
 function sunlight(force=false){
@@ -57,15 +59,21 @@ function draw(snap=false,force=false){
  const moving=cam.aim(mode,point,snap)
  if(!force&&!redraw&&!moving&&!f.fresh&&!f.dirty)return
  paint(scene,camera,f.dirty)
- labels.forEach((el,i)=>{el.hidden=opening||mode!=='home'||(innerWidth<700&&i!==1&&i!==3);if(!el.hidden)place(el,new T.Vector3(...pinned[i]))})
+ labels.forEach((el,i)=>{el.hidden=opening||mode!=='home';if(!el.hidden){
+     place(el,new T.Vector3(...pinned[i]),innerWidth<700?[7,0,-5,16][i]:0)
+     const v=el.getBoundingClientRect()
+     if(v.left<4||v.right>innerWidth-4||v.bottom>innerHeight-74||v.top<22)el.hidden=true
+   }})
  $('ink').hidden=opening||mode!=='home'
  if(!$('ink').hidden){
    place($('ink'),point,-(innerWidth<700?23:33))
    const u=$('ink').getBoundingClientRect()
+   const busy=[u,$('looks').getBoundingClientRect(),$('controls').getBoundingClientRect()]
    for(const el of labels){
      if(el.hidden)continue
      const v=el.getBoundingClientRect()
-     el.hidden=v.left<u.right&&v.right>u.left&&v.top<u.bottom&&v.bottom>u.top
+     el.hidden=busy.some(r=>v.left<r.right+3&&v.right>r.left-3&&v.top<r.bottom+3&&v.bottom>r.top-3)
+     if(!el.hidden)busy.push(v)
    }
  }
  redraw=moving||f.dirty||(!paused&&f.rolling)
@@ -73,7 +81,7 @@ function draw(snap=false,force=false){
 function go(dest){
  if(enabled)audio.play(true)
  if(opening)time=3.01
- opening=false;mode=dest;cam.reset();mark();redraw=true
+ opening=false;mode=dest;cam.reset(dest);mark();redraw=true
  if(test)draw(true,true)
 }
 $('home').onclick=$('skip').onclick=()=>go('home')
@@ -148,7 +156,7 @@ if(test){
     return {median:+samples[15].toFixed(2),p95:+samples[28].toFixed(2),fps:+(30000/intervals.reduce((a,b)=>a+b,0)).toFixed(2)}
  }
  function seek(t){time=t;draw(true,true)}
- window.atlas={ready:true,seek,style,get following(){return mode==='follow'},get open(){return amount===1},
+ window.atlas={ready:true,seek,style,hour(h){hour=h;auto=true;sunlight(true);draw(true,true)},get following(){return mode==='follow'},get open(){return amount===1},
  still(t){seek(t);return canvas.toDataURL()},
  async measure(){
    style('day');seek(4);style('dusk');seek(4)

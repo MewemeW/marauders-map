@@ -1,44 +1,44 @@
 {
-  "from": "9e62aa853168994e",
-  "to": "481c08aaeceeaf27",
+  "from": "481c08aaeceeaf27",
+  "to": "1fa80d72e421be74",
   "before": [
     {
-      "loadMs": 624,
+      "loadMs": 633,
+      "frameMs": 4.2,
+      "openingMs": 5.4,
+      "followMs": 4.1
+    },
+    {
+      "loadMs": 599,
       "frameMs": 3.9,
-      "openingMs": 6.3,
-      "followMs": 4.4
+      "openingMs": 4.7,
+      "followMs": 3.9
     },
     {
-      "loadMs": 1097,
-      "frameMs": 4.8,
-      "openingMs": 6.1,
-      "followMs": 5.5
-    },
-    {
-      "loadMs": 591,
-      "frameMs": 4.4,
-      "openingMs": 5,
-      "followMs": 3.5
+      "loadMs": 606,
+      "frameMs": 4,
+      "openingMs": 4.9,
+      "followMs": 4
     }
   ],
   "after": [
     {
-      "loadMs": 642,
-      "frameMs": 3.8,
-      "openingMs": 4.4,
-      "followMs": 3.5
+      "loadMs": 638,
+      "frameMs": 7.1,
+      "openingMs": 6.3,
+      "followMs": 5.9
     },
     {
-      "loadMs": 594,
-      "frameMs": 4.5,
-      "openingMs": 5.4,
-      "followMs": 5.1
+      "loadMs": 625,
+      "frameMs": 6.2,
+      "openingMs": 6.4,
+      "followMs": 6.4
     },
     {
-      "loadMs": 590,
-      "frameMs": 4.6,
-      "openingMs": 6.5,
-      "followMs": 4.6
+      "loadMs": 654,
+      "frameMs": 6.6,
+      "openingMs": 8.7,
+      "followMs": 6.8
     }
   ]
 }

@@ -5,8 +5,10 @@ export function lens(){
  const center=new T.Vector3(0,1,0),goal=center.clone()
  function aim(mode,p,snap=false){
    const aspect=innerWidth/innerHeight
-   const scale=mode==='follow'?Math.max(8,5.6*aspect):mode==='secret'?Math.max(6,4*aspect):Math.max(22.8,13.9*aspect)
+   const near={castle:[-4.81,2.38,-.51,7.8,5.88,.445],forest:[4.51,1.8,-3.8,7.3,5.12,.76],hut:[4.41,1.31,.13,5.12,4.23,.52]}[mode]
+   const scale=near?Math.max(near[3],near[4]*aspect):mode==='follow'?Math.max(8,5.6*aspect):mode==='secret'?Math.max(6,4*aspect):Math.max(22.8,13.9*aspect)
    goal.set(0,1.94,-.19)
+   if(near)goal.set(near[0],near[1],near[2])
    if(mode==='follow')goal.set(p.x,.7,p.z-.28)
    if(mode==='secret')goal.set(2.85,.02,4.05)
    center.lerp(goal,snap?1:.115)
@@ -14,11 +16,11 @@ export function lens(){
    yaw+=(targetYaw-yaw)*(snap?1:.15)
    const w=zoom/2,h=w/aspect
    Object.assign(camera,{left:-w,right:w,top:h,bottom:-h})
-   pitch+=((mode==='secret'?1.27:.79)-pitch)*(snap?1:.16)
+   pitch+=((near?near[5]:mode==='secret'?1.27:.79)-pitch)*(snap?1:.16)
    const beta=pitch
    camera.position.set(Math.sin(yaw),beta,Math.cos(yaw)).multiplyScalar(33).add(center)
    camera.lookAt(center);camera.updateProjectionMatrix();camera.updateMatrixWorld()
    return Math.abs(zoom-scale/targetZoom)+Math.abs(targetYaw-yaw)+center.distanceTo(goal)>.001
  }
- return {camera,aim,reset(){targetYaw=-.095;targetZoom=1},spin(dx){targetYaw+=dx},magnify(k){targetZoom=T.MathUtils.clamp(targetZoom*k,.72,3.2)}}
+ return {camera,aim,reset(mode){targetYaw=mode==='castle'?.31:mode==='hut'?-.27:-.095;targetZoom=1},spin(dx){targetYaw+=dx},magnify(k){targetZoom=T.MathUtils.clamp(targetZoom*k,.72,3.2)}}
 }
