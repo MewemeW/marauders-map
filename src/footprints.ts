@@ -1,3 +1,4 @@
+import {trajectory} from './travel.js'
 import * as T from 'three'
 import {texture} from './bank'
 import {route,roadY} from './grounds'
@@ -33,6 +34,7 @@ export function footsteps(scene,b){
    })
  }
  const paths=[path(route,roadY),path([[3.94,4.1],[1.72,4.1]],x=>-.75+Math.round((x-1.735)/.246)*.086)]
+ const centerline=trajectory(route,paths[0].length/(2*3.12))
  let old=-1,stamp=-1
  const ink=new T.Color(),point=new T.Vector3()
  function tick(t,hidden){
@@ -49,7 +51,7 @@ export function footsteps(scene,b){
      }
      shoes.instanceMatrix.needsUpdate=true;shoes.instanceColor.needsUpdate=true
    }
-   point.lerpVectors(steps[i].position,steps[(i+1)%steps.length].position,phase)
+   centerline(t,point)
    return {point,changed,fresh,rolling:roll<1}
  }
  return tick

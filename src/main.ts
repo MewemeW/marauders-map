@@ -1,3 +1,4 @@
+import {stationery} from "./stationery"
 import * as T from 'three'
 import {presets,advance,clockFace} from './time.js'
 import {world} from './world'
@@ -13,12 +14,15 @@ const key='paper-atlas.opened.v1'
 let seen=false
 try{seen=!!localStorage.getItem(key)}catch{}
 let time=test||seen?5.7:0,opening=!test&&!seen,mode='home',amount=0,paused=false,enabled=false,mood='dusk',redraw=true
-let last=0,point=new T.Vector3()
+let dt=1/60,last=0,point=new T.Vector3()
 const pinned=[[-6.92,.12,3.11],[4.21,3.51,-5.82],[5.05,.1,2.91],[2.88,.1,4.12]]
+let updateLabels=true
+const anchors=pinned.map(p=>new T.Vector3(...p))
 const labels=[...$('names').children] as HTMLElement[]
 const viewpoints={castle:'城堡 · 钟楼与拱廊',forest:'禁林 · 层叠的树冠',hut:'林缘 · 海格小屋'}
 for(const id of Object.keys(viewpoints))$(id).onclick=()=>go(id)
 function mark(){
+ updateLabels=true
  for(const id of ['home','follow','secret'])$(id).setAttribute('aria-pressed',String(mode===id))
  $('secret').textContent=mode==='secret'?'合上密道':'揭开密道'
  $('skip').hidden=!opening
@@ -49,30 +53,26 @@ function place(el,v,off=0){
  el.style.left=((1+u.x)*innerWidth/2)+'px';el.style.top=((1-u.y)*innerHeight/2+off)+'px'
 }
 function draw(snap=false,force=false){
- document.body.dataset.mode=mode
+ if(document.body.dataset.mode!==mode)document.body.dataset.mode=mode
  const dest=mode==='secret'?1:0
  amount=snap?dest:T.MathUtils.lerp(amount,dest,.17)
  if(Math.abs(amount-dest)<.001)amount=dest
  const f=update(time,amount,mode==='follow',camera.position,hour)
  if(enabled&&f.changed&&!snap)audio.play()
  point=f.point
- const moving=cam.aim(mode,point,snap)
- if(!force&&!redraw&&!moving&&!f.fresh&&!f.dirty)return
+ const moving=cam.aim(mode,point,snap,dt)
+ if(!force&&mode!=='follow'&&!redraw&&!moving&&!f.fresh&&!f.dirty)return
  paint(scene,camera,f.dirty)
- labels.forEach((el,i)=>{el.hidden=opening||mode!=='home';if(!el.hidden){
-     place(el,new T.Vector3(...pinned[i]),innerWidth<700?[7,0,-5,16][i]:0)
-     const v=el.getBoundingClientRect()
-     if(v.left<4||v.right>innerWidth-4||v.bottom>innerHeight-74||v.top<22)el.hidden=true
-   }})
- $('ink').hidden=opening||mode!=='home'
- if(!$('ink').hidden){
-   place($('ink'),point,-(innerWidth<700?23:33))
-   const u=$('ink').getBoundingClientRect()
-   const busy=[u,$('looks').getBoundingClientRect(),$('controls').getBoundingClientRect()]
-   for(const el of labels){
+ if(moving||snap||force||updateLabels){
+   updateLabels=moving
+   const busy=[$('looks').getBoundingClientRect(),$('controls').getBoundingClientRect()]
+   for(const [i,el] of labels.entries()){
+     el.hidden=opening||mode!=='home'
      if(el.hidden)continue
+     place(el,anchors[i],innerWidth<700?[7,0,-5,16][i]:0)
      const v=el.getBoundingClientRect()
-     el.hidden=busy.some(r=>v.left<r.right+3&&v.right>r.left-3&&v.top<r.bottom+3&&v.bottom>r.top-3)
+     el.hidden=v.left<4||v.right>innerWidth-4||v.bottom>innerHeight-74||v.top<22||
+       busy.some(r=>v.left<r.right+3&&v.right>r.left-3&&v.top<r.bottom+3&&v.bottom>r.top-3)
      if(!el.hidden)busy.push(v)
    }
  }
@@ -85,7 +85,7 @@ function go(dest){
  if(test)draw(true,true)
 }
 $('home').onclick=$('skip').onclick=()=>go('home')
-$('follow').onclick=$('ink').onclick=()=>go(mode==='follow'?'home':'follow')
+$('follow').onclick=()=>go(mode==='follow'?'home':'follow')
 $('secret').onclick=$('seal').onclick=()=>go(mode==='secret'?'home':'secret')
 $('replay').onclick=()=>{go('home');opening=true;time=0;paused=false;mark()}
 $('pause').onclick=()=>{paused=!paused;mark()}
@@ -121,12 +121,13 @@ canvas.onpointerup=e=>{
 }
 canvas.onwheel=e=>{e.preventDefault();cam.magnify(Math.exp(-e.deltaY*.001));redraw=true}
 window.onresize=()=>{size();mark();draw(true,true)}
+stationery()
 sunlight(true);mark();draw(true,true)
 if(!test)try{localStorage.setItem(key,'1')}catch{}
 let lastStep=-1
 function loop(t){
  if(!paused&&last){
-   const dt=Math.min(.08,(t-last)/1000)
+   dt=Math.min(.05,(t-last)/1000)
    time+=dt
    hour=advance(hour,dt,auto&&!opening)
    sunlight()
