@@ -2,7 +2,7 @@ import {walks,coord} from './site.js'
 import {random,texture,cut,PI} from './bank'
 
 // All the ripples, lily pads and riverbank cutouts use the same shoreline.
-export const river=(z:number)=>-1.03+.45*Math.sin(z*.66-1.32)
+export const river=(z:number)=>-1.03+1.22*Math.exp(-(((z+2.31)/1.74)**2))+.45*Math.sin(z*.66-1.32)
   +Math.max(0,-z-4)*.178*Math.sin((z+4)*.53)
   -Math.max(0,z-4)**2*.245
 export const halfWidth=(z:number)=>.92+.067*Math.sin(z*2.1)+.094*Math.sin(z*1.35)+.17*Math.sin(z*.56)**2

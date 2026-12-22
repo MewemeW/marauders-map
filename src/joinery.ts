@@ -60,7 +60,7 @@ function ribs(){
 // All workshop dimensions are metres. Batches are created on first use and reused across floors.
 export function workshop(scene,b){
  const group=new T.Group();group.name='castle section';group.scale.setScalar(.05);scene.add(group)
- let offsetY=0
+ let offsetY=0,offsetX=0,offsetZ=0
  const batches=new Map(),obj=new T.Object3D(),color=new T.Color()
  obj.rotation.order='YXZ'
  const geo=(name,make)=>b.shape(name,make)
@@ -93,19 +93,20 @@ export function workshop(scene,b){
    const key=g.id+'/'+m.id
    let mesh=batches.get(key)
    if(!mesh){
-     const capacity=g===b.box&&m===b.paper?14336:g===round&&m===b.paper?6144:g===rib?360:512
+     const capacity=m.name==='gate hands'?2:g.name==='rock strata'?1024:g===b.box&&m===b.paper?36864:g===round&&m===b.paper?16384:g===rib?1280:g===crown||m===tile||m.name==='tracery'||g===orb?1536:512
      mesh=new T.InstancedMesh(g,m,capacity)
      mesh.name='section '+(g.name||'board')+' / '+m.name;mesh.frustumCulled=false
      mesh.castShadow=m!==glow;mesh.receiveShadow=true;mesh.count=0
      group.add(mesh);batches.set(key,mesh)
    }
    if(mesh.count>=mesh.instanceMatrix.count)throw Error('Section capacity '+mesh.name)
-   obj.position.set(x,y+offsetY,z);obj.scale.set(w,h,d);obj.rotation.set(rx,a,rz)
+   obj.position.set(x+offsetX,y+offsetY,z+offsetZ);obj.scale.set(w,h,d);obj.rotation.set(rx,a,rz)
    obj.updateMatrix();mesh.setMatrixAt(mesh.count,obj.matrix);mesh.setColorAt(mesh.count++,color.set(c))
+   return mesh
  }
  const box=(c,x,y,z,w,h,d,a=0,rx=0,rz=0)=>part(b.box,b.paper,c,x,y,z,w,h,d,a,rx,rz)
  const drum=(c,x,y,z,r,h)=>part(round,b.paper,c,x,y,z,2*r,h,2*r)
- const panel=(m,c,x,y,z,w,h,d,a=0)=>part(b.box,m,c,x,y,z,w,h,d,a)
+ const panel=(m,c,x,y,z,w,h,d,a=0,rx=0)=>part(b.box,m,c,x,y,z,w,h,d,a,rx)
  function mat(c,x,z,w,d,y=.028){
    panel(rug,c,x,y,z,w,.038,d)
    for(const s of [-1,1]){
@@ -142,8 +143,12 @@ export function workshop(scene,b){
  function join(x,z,u,v,y,h,d,c){
    box(c,(x+u)/2,y,(z+v)/2,Math.hypot(u-x,v-z),h,d,Math.atan2(z-v,u-x))
  }
- return {dodec:geo('keep drum',()=>new T.CylinderGeometry(.5,.5,1,12,1,false,PI/12)),medallion,paper:b.paper,part,panel,box,drum,mat,pier,arch,window,banner,candle,join,tile,round,group,
-   level(y){offsetY=y},start(){offsetY=0;for(const m of batches.values())m.count=0},
+ const orb=geo('turned ornament',()=>new T.SphereGeometry(.5,12,8))
+ const ring=geo('brass bezel',()=>new T.TorusGeometry(.475,.025,5,36))
+ const ball=(c,x,y,z,r,h=2*r)=>part(orb,b.paper,c,x,y,z,2*r,h,2*r)
+ const hoop=(c,x,y,z,d,a=0,p=0)=>part(ring,b.paper,c,x,y,z,d,d,d,a,p)
+ return {orb,ring,ball,hoop,print,geo,dodec:geo('keep drum',()=>new T.CylinderGeometry(.5,.5,1,12,1,false,PI/12)),medallion,paper:b.paper,part,panel,box,drum,mat,pier,arch,window,banner,candle,join,tile,rug,round,group,
+   origin(x,z){offsetX=x;offsetZ=z},level(y){offsetY=y},start(){offsetY=offsetX=offsetZ=0;for(const m of batches.values())m.count=0},
    finish(){for(const m of batches.values()){
      m.visible=m.count>0
      if(m.count){m.instanceMatrix.needsUpdate=true;m.instanceColor.needsUpdate=true}

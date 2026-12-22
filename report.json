@@ -1,15 +1,15 @@
 {
-  "objects": 73,
-  "meshes": 64,
-  "triangles": 143928,
-  "instances": 5396,
+  "objects": 72,
+  "meshes": 63,
+  "triangles": 145856,
+  "instances": 5537,
   "batches": 60,
   "duplicates": 0,
   "invalid": [],
   "heavy": [],
   "uncached": [],
   "geometries": 41,
-  "materials": 33,
+  "materials": 32,
   "textures": [
     {
       "name": "meadow paper",
@@ -42,18 +42,6 @@
       "mips": true
     },
     {
-      "name": "lancet",
-      "width": 256,
-      "height": 512,
-      "mips": true
-    },
-    {
-      "name": "lamps-lancet",
-      "width": 256,
-      "height": 512,
-      "mips": true
-    },
-    {
       "name": "tracery",
       "width": 256,
       "height": 512,
@@ -73,6 +61,18 @@
     },
     {
       "name": "lamps-dormer",
+      "width": 256,
+      "height": 512,
+      "mips": true
+    },
+    {
+      "name": "lancet",
+      "width": 256,
+      "height": 512,
+      "mips": true
+    },
+    {
+      "name": "lamps-lancet",
       "width": 256,
       "height": 512,
       "mips": true
@@ -192,118 +192,247 @@
       "mips": true
     }
   ],
-  "bufferBytes": 827320,
+  "bufferBytes": 838036,
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2 Pro, Unspecified Version)",
   "drawCalls": 63,
-  "loadMs": 795,
-  "cycleMs": 8.1,
+  "loadMs": 852,
+  "cycleMs": 6.6,
   "cycleFps": 60,
-  "frameMs": 6.9,
-  "p95Ms": 10.5,
-  "fps": 60,
-  "openingMs": 8.7,
-  "openingFps": 60.01,
-  "followMs": 5.5,
+  "frameMs": 6.5,
+  "p95Ms": 10.3,
+  "fps": 60.01,
+  "openingMs": 6.8,
+  "openingFps": 60,
+  "followMs": 6.4,
   "followFps": 60.01,
   "maxTexture": 16384,
-  "gpuEstimateMB": 130.52,
-  "heapMB": 14.61,
-  "hash": "4a5cccad289597ef",
+  "gpuEstimateMB": 130.53,
+  "heapMB": 15.05,
+  "hash": "f42b4bca80de792b",
   "viewport": {
     "width": 1280,
     "height": 800
   },
   "chrome": "159.0.8154.113",
-  "projectMB": 0.82,
-  "htmlBytes": 649423,
+  "projectMB": 0.94,
+  "htmlBytes": 702271,
   "deviceMB": 16384,
-  "rssMB": 719.95,
-  "freeMB": 59911.28,
-  "requiredMB": 204.63,
+  "rssMB": 718.94,
+  "freeMB": 59243.88,
+  "requiredMB": 314,
   "dependenciesMB": 75,
-  "cacheMB": 198.38,
+  "cacheMB": 288.79,
   "footprintClick": true,
-  "sectionTiming": {
-    "median": 6,
-    "p95": 7.2,
+  "vistaInstances": 13653,
+  "vistaTriangles": 395672,
+  "vistaTiming": {
+    "median": 4.8,
+    "p95": 7.9,
     "fps": 60
   },
+  "frontInstances": 43985,
+  "rearInstances": 16969,
+  "sectionTiming": {
+    "median": 5.4,
+    "p95": 6.9,
+    "fps": 60.01
+  },
   "floorInstances": [
-    6634,
-    7805,
-    7333,
-    7543,
-    6157,
-    10267,
-    6126,
-    6026,
-    6318
+    8677,
+    8487,
+    7753,
+    7990,
+    6128,
+    12234,
+    7106,
+    6744,
+    7524
   ],
   "floorTriangles": [
-    159852,
-    191464,
-    182060,
-    194308,
-    139508,
-    182484,
-    142780,
-    137440,
-    147736
+    261136,
+    215252,
+    208168,
+    217692,
+    153992,
+    218088,
+    178896,
+    163768,
+    185132
   ],
   "cutTiming": {
-    "median": 5.6,
-    "p95": 6.6,
+    "median": 5,
+    "p95": 6.7,
     "fps": 60
   },
   "cutBatches": [
     [
+      "section inked bank / card",
+      0,
+      512
+    ],
+    [
+      "section inlet / card",
+      0,
+      512
+    ],
+    [
       "section board / card",
-      10557,
-      14336
+      17090,
+      36864
     ],
     [
-      "section ogive / card",
-      328,
+      "section rock core / card",
+      0,
       512
     ],
     [
-      "section ogive / stained glass",
-      164,
+      "section rock ledge / card",
+      0,
       512
     ],
     [
-      "section board / inlaid limestone",
-      192,
+      "section rock strata / card",
+      0,
+      1024
+    ],
+    [
+      "section cliff fold / card",
+      0,
       512
     ],
     [
       "section octagonal drum / card",
-      5464,
-      6144
+      7508,
+      16384
+    ],
+    [
+      "section pleated bough / card",
+      0,
+      512
+    ],
+    [
+      "section folded cloak / card",
+      0,
+      512
     ],
     [
       "section lancet rib / card",
-      111,
-      360
+      318,
+      1280
+    ],
+    [
+      "section board / tracery",
+      522,
+      1536
+    ],
+    [
+      "section board / shingles",
+      8,
+      512
+    ],
+    [
+      "section ridge end / card",
+      0,
+      512
+    ],
+    [
+      "section hood / dormer",
+      66,
+      512
+    ],
+    [
+      "section roof fold / shingles",
+      156,
+      512
+    ],
+    [
+      "section ogive / card",
+      340,
+      1536
+    ],
+    [
+      "section ogive / stained glass",
+      170,
+      1536
+    ],
+    [
+      "section castle silk / card",
+      6,
+      512
+    ],
+    [
+      "section board / inlaid limestone",
+      246,
+      1536
     ],
     [
       "section pennon / woven arms",
-      15,
+      30,
       512
     ],
     [
       "section board / brocade",
-      32,
+      47,
       512
     ],
     [
       "section octagonal drum / beeswax light",
-      90,
+      210,
       512
     ],
     [
-      "section keep drum / card",
+      "section vault gable 21.48 / card",
       0,
+      512
+    ],
+    [
+      "section board / portal",
+      0,
+      512
+    ],
+    [
+      "section board / rose",
+      0,
+      512
+    ],
+    [
+      "section turned ornament / card",
+      151,
+      1536
+    ],
+    [
+      "section vault gable 15 / card",
+      0,
+      512
+    ],
+    [
+      "section board / lake light",
+      0,
+      512
+    ],
+    [
+      "section brass bezel / card",
+      72,
+      512
+    ],
+    [
+      "section gate pediment / card",
+      0,
+      512
+    ],
+    [
+      "section board / dial",
+      0,
+      512
+    ],
+    [
+      "section board / gate hands",
+      0,
+      2
+    ],
+    [
+      "section keep drum / card",
+      15,
       512
     ],
     [
@@ -315,22 +444,53 @@
       "section octagonal drum / rose pavement",
       0,
       512
+    ],
+    [
+      "section open tower 8 / card",
+      17,
+      512
+    ],
+    [
+      "section board / chalk diagrams",
+      4,
+      512
+    ],
+    [
+      "section keep drum / star atlas",
+      2,
+      512
+    ],
+    [
+      "section board / contour survey",
+      0,
+      512
+    ],
+    [
+      "section clock gable / card",
+      0,
+      512
+    ],
+    [
+      "section open tower 12 / card",
+      0,
+      512
     ]
   ],
-  "cutInstances": 16953,
-  "cutTriangles": 341288,
+  "cutInstances": 26978,
+  "cutTriangles": 585776,
+  "roomsChecked": 139,
   "withInterior": {
-    "objects": 85,
-    "meshes": 76,
-    "triangles": 335392,
-    "instances": 13201,
-    "batches": 72,
+    "objects": 114,
+    "meshes": 105,
+    "triangles": 541528,
+    "instances": 19190,
+    "batches": 102,
     "duplicates": 0,
     "invalid": [],
     "heavy": [],
     "uncached": [],
-    "geometries": 46,
-    "materials": 39,
+    "geometries": 63,
+    "materials": 43,
     "textures": [
       {
         "name": "meadow paper",
@@ -363,18 +523,6 @@
         "mips": true
       },
       {
-        "name": "lancet",
-        "width": 256,
-        "height": 512,
-        "mips": true
-      },
-      {
-        "name": "lamps-lancet",
-        "width": 256,
-        "height": 512,
-        "mips": true
-      },
-      {
         "name": "tracery",
         "width": 256,
         "height": 512,
@@ -394,6 +542,18 @@
       },
       {
         "name": "lamps-dormer",
+        "width": 256,
+        "height": 512,
+        "mips": true
+      },
+      {
+        "name": "lancet",
+        "width": 256,
+        "height": 512,
+        "mips": true
+      },
+      {
+        "name": "lamps-lancet",
         "width": 256,
         "height": 512,
         "mips": true
@@ -531,9 +691,33 @@
         "mips": true
       },
       {
+        "name": "lake light",
+        "width": 256,
+        "height": 256,
+        "mips": true
+      },
+      {
         "name": "compass inlay",
         "width": 512,
         "height": 512,
+        "mips": true
+      },
+      {
+        "name": "chalk diagrams",
+        "width": 512,
+        "height": 256,
+        "mips": true
+      },
+      {
+        "name": "star atlas",
+        "width": 512,
+        "height": 512,
+        "mips": true
+      },
+      {
+        "name": "contour survey",
+        "width": 512,
+        "height": 256,
         "mips": true
       },
       {
@@ -543,9 +727,9 @@
         "mips": true
       }
     ],
-    "bufferBytes": 2788840
+    "bufferBytes": 6993172
   },
-  "gpuWithInteriorEstimateMB": 136.27,
+  "gpuWithInteriorEstimateMB": 143.27,
   "labelShiftPx": 0,
   "errors": [],
   "warnings": [],
@@ -560,31 +744,36 @@
     "materials": 0,
     "bufferBytes": 0,
     "drawCalls": 0,
-    "loadMs": 100,
-    "cycleMs": -0.7,
-    "cycleFps": -0.01,
-    "frameMs": -3.3,
-    "p95Ms": -0.8,
-    "fps": 0,
-    "openingMs": -1,
-    "openingFps": 0.01,
-    "followMs": -3.1,
-    "followFps": 0.01,
+    "loadMs": 84,
+    "cycleMs": -1,
+    "cycleFps": 0,
+    "frameMs": -0.7,
+    "p95Ms": 0.7,
+    "fps": 0.01,
+    "openingMs": -0.5,
+    "openingFps": -0.01,
+    "followMs": -1.8,
+    "followFps": 0,
     "maxTexture": 0,
     "gpuEstimateMB": 0,
-    "heapMB": 0.46,
-    "projectMB": 0,
-    "htmlBytes": 699,
+    "heapMB": 0.65,
+    "projectMB": 0.01,
+    "htmlBytes": 1980,
     "deviceMB": 0,
-    "rssMB": 6.87,
-    "freeMB": 16.18,
+    "rssMB": -7.92,
+    "freeMB": 6.17,
     "requiredMB": 0,
     "dependenciesMB": 0,
-    "cacheMB": -43.06,
+    "cacheMB": -24.48,
+    "vistaInstances": 735,
+    "vistaTriangles": 14700,
+    "frontInstances": -12,
+    "rearInstances": 0,
     "cutInstances": 0,
     "cutTriangles": 0,
-    "gpuWithInteriorEstimateMB": 0,
+    "roomsChecked": 0,
+    "gpuWithInteriorEstimateMB": 0.07,
     "labelShiftPx": 0
   },
-  "compared": "ebf8687911fd5550"
+  "compared": "ebc035d8b3de1a68"
 }

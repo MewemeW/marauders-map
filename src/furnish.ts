@@ -1,10 +1,13 @@
+import {services} from './services'
+import {lesson} from './lessons'
 import {stone,edge,shade,dark,timber,brass,slate,red,moss,houses} from './joinery'
+import {residence} from './houses'
 import {PI} from './bank'
 
 // Dimensions below are full-size metres. Keep the centre aisle clear in rooms with a front door.
 export function furnish(t,n,X,Z,w,d,detail){
  const {box,drum,mat,candle,banner,arch,pier}=t
- const name=n.f===8&&n.zone==='raven'?'拉文克劳休息室':n.f===8&&n.zone==='north'?'占卜教室':n.title
+ const name=n.title
  const i=n.id.charCodeAt(n.id.length-1)
  const c=/格兰|礼堂/.test(name)?red:/斯莱|草药/.test(name)?moss:/赫奇/.test(name)?'#cf8623':/拉文|图书/.test(name)?slate:houses[(i+n.f)%4]
  const table=(x,z,l,b,h=.83)=>{
@@ -51,8 +54,10 @@ export function furnish(t,n,X,Z,w,d,detail){
      place(k===1?brass:edge,k*.69,.864,-.22,.55,.56,.23)
    }
  }
+ if(residence(t,n,X,Z,w,d,detail,{sofa,table,books,chair}))return
+ if(lesson(t,n,X,Z,w,d,detail,{table,chair,books,sofa}))return
  const rear=Z-d*.5
- const half=Math.min(w*.264,4.8)
+
  if(n.zone==='keep'){
    // Secondary gallery follows the dodecagon. Keep the centre stair and eastern door free.
    const axis=-14.2
@@ -65,6 +70,28 @@ export function furnish(t,n,X,Z,w,d,detail){
      strip(timber,0,3.81,18.17,9.88,.19,.16)
      for(let k=-7;k<=7;k++)strip(timber,k*.62,3.33,18.17,.091,.944,.105)
      if(/图书馆/.test(name)){
+       if(detail){
+         for(let tier=0;tier<2;tier++){
+           const y=2.94+tier*3.37
+           strip(dark,0,y+1.41,20.35,9.83,2.84,.41)
+           for(let k=0;k<5;k++){
+             strip(timber,0,y+.14+k*.545,19.96,9.79,.132,.66)
+             for(let l=-14;l<=14;l++)strip([slate,timber,moss,red,'#663041','#c78d4d'][(j+k+l+18)%6],l*.329,y+.412+k*.545,19.91,.295,.399,.42)
+           }
+           for(const side of [-1,1])strip(brass,side*4.88,y+1.49,19.69,.198,3.05,.215)
+           strip(timber,0,y+3.16,19.37,10.43,.41,2.79)
+           if(tier===0){
+             strip(brass,0,y+4.27,18.07,9.99,.129,.12)
+             for(let k=-7;k<=7;k++)strip(timber,k*.63,y+3.69,18.07,.093,1.1,.1)
+           }
+         }
+         for(const k of [-1,1])strip(timber,4.79*k,5.21,17.83,.42,10.42,.49)
+         arch(X+17.79*s,7.13,axis+17.79*q,9.55,3.39,a)
+         if(j===5||j===7){
+           for(let i=0;i<15;i++)strip(edge,0,.26+i*.41,15.32+i*.169,1.32,.117,.16)
+           for(let k of [-1,1])box(timber,X+16.58*s+.66*k*q,3.17,axis+16.58*q-.66*k*s,.131,6.89,.15,a,.39)
+         }
+       }
        strip(dark,0,1.27,20.05,8.73,2.54,.49)
        for(let k=0;k<5;k++){
          strip(timber,0,.202+k*.529,19.64,8.76,.119,.68)
@@ -73,7 +100,7 @@ export function furnish(t,n,X,Z,w,d,detail){
        }
      }else strip(houses[j%4],0,1.29,20.31,2.37,2.52,.12)
    }
-   for(const k of [-1,1]){
+   if(/图书馆|自习室|小礼堂|教工/.test(name))for(const k of [-1,1]){
      for(let j=0;j<4;j++){
        const x=X+k*12.1,z=axis-6+j*3.39
        table(x,z,3.48,1.16);chair(x-.659,z+.919);chair(x+.659,z+.919)
@@ -87,6 +114,7 @@ export function furnish(t,n,X,Z,w,d,detail){
      for(const k of [-1,1])for(let j=0;j<2;j++)books(X+k*6.71,axis+1.23+j*3.1,5.61,3.23)
    }
  }
+ if(services(t,n,X,Z,w,d,detail,{table,chair,books,sofa,hearth}))return
  if(name==='小礼堂'||name==='集会厅'){
    mat(c,X,Z,Math.min(3.4,w*.27),d*.86)
    for(const s of [-1,1]){
@@ -104,18 +132,7 @@ export function furnish(t,n,X,Z,w,d,detail){
      }
    }
    hearth(X,rear+.78)
- }else if(name==='占卜教室'){
-   mat('#653049',X,Z,w*.8,d*.8)
-   for(const k of [-1,1])for(const s of [-1,1]){
-     const x=X+k*w*.212,z=Z+s*d*.204
-     drum(timber,x,.493,z,.29,.964)
-     drum('#6e3246',x,.927,z,1.23,.195)
-     drum(brass,x,1.17,z,.31,.24)
-     drum('#abc6bb',x,1.47,z,.349,.438)
-     for(const a of [-1,1])drum(red,x+a*1.46,.27,z,.41,.54)
-     candle(x,.994,z+.86,.42)
-   }
- }else if(/厨房|食品|洗涤|冷库|木桶|锅炉/.test(name)){
+ }else if(/厨房/.test(name)){
    const count=name==='厨房'?4:2
    for(let j=0;j<count;j++){
      const x=X+(j-(count-1)/2)*w/count
@@ -169,6 +186,11 @@ export function furnish(t,n,X,Z,w,d,detail){
    }
    mat(colour,X,Z,1.97,d*.8)
  }else if(/书|手稿|档案|参考|目录|阅览|期刊/.test(name)){
+   if(name==='禁书区'){
+     for(let l=-7;l<=7;l++)drum(slate,X+l*.722,2.26,Z+d*.376,.076,4.52)
+     for(const y of [.22,3.71,4.5])box(dark,X,y,Z+d*.376,11,.12,.211)
+     t.hoop(brass,X,1.88,Z+d*.39,.783)
+   }
    const num=Math.min(5,Math.floor((w-1)/2.53))
    for(let j=0;j<num;j++)books(X+(j-(num-1)*.5)*2.53,rear+1.3,2.38,3.89)
    mat(c,X,Z+.57,Math.min(5,w*.44),d*.69)
@@ -181,7 +203,7 @@ export function furnish(t,n,X,Z,w,d,detail){
      box(edge,X-.51,.885,z,.66,.059,.422,.127)
      candle(X+.81,.89,z,.44)
    }
- }else if(/浴|盥洗|密室|水池/.test(name)){
+ }else if(/浴/.test(name)){
    const wide=w*.68,deep=d*.59
    for(let i=0;i<5;i++)box([shade,edge,'#417a7a',brass,'#6db7b7'][i],X,.061+i*.12,Z,wide-i*.389,.136,deep-i*.389)
    for(let j=-3;j<=3;j++){
@@ -190,7 +212,7 @@ export function furnish(t,n,X,Z,w,d,detail){
      drum(houses[Math.abs(j)],x,1.81,z,.148,.149)
    }
    for(const s of [-1,1])for(const k of [-1,1])pier(X+s*wide/2,Z+k*deep/2,4,.24)
- }else if(/格兰|斯莱|赫奇|教工|会客|校长|休息|办公室|校长室|等候|导师/.test(name)){
+ }else if(/教工|会客|休息|办公室|等候|导师/.test(name)){
    hearth(X,rear+1.03)
    mat(c,X,Z,w*.69,d*.64)
    for(const s of [-1,1]){
@@ -203,7 +225,7 @@ export function furnish(t,n,X,Z,w,d,detail){
    table(X,Z,2.02,1.19,office?.92:.53)
    candle(X+.571,office?.98:.59,Z,.43)
    box(edge,X-.36,office?.967:.574,Z,.5,.067,.36,.14)
- }else if(/奖品|盔甲|古物|展厅|肖像|长廊|禁廊|金库|入口|天文塔楼梯/.test(name)){
+ }else if(/奖品|盔甲|古物|展厅|肖像|长廊|禁廊/.test(name)){
    mat(c,X,Z,Math.min(3.05,w*.35),d*.89)
    const rows=Math.max(1,Math.floor((d-2)/3.25))
    for(let j=0;j<rows;j++)for(const k of [-1,1]){
@@ -238,7 +260,7 @@ export function furnish(t,n,X,Z,w,d,detail){
      box(timber,X,.084,Z,2.2,.12,2.5)
      for(const s of [-1,1])box(dark,X,.154,Z+s*.91,2.17,.051,.177)
    }
- }else if(/音乐|排练/.test(name)){
+ }else if(/音乐/.test(name)){
    for(let j=-10;j<=10;j++){
      const h=2.9+1.28*Math.cos(j*.51)
      drum(brass,X+j*.28,h/2+.35,rear+.91,.116,h)
@@ -253,7 +275,7 @@ export function furnish(t,n,X,Z,w,d,detail){
      box(timber,x,1.48,z-.28,.87,.61,.08,0,-.39)
      box(edge,x,1.48,z-.2,.72,.52,.066,0,-.39)
    }
- }else if(/储藏|衣帽|更衣|器材|布草|门房/.test(name)){
+ }else if(/储藏|衣帽|更衣|器材/.test(name)){
    for(const k of [-1,1])for(let j=0;j<Math.floor(d/2.08);j++){
      const x=X+k*(w/2-.91),z=rear+1.1+j*2.07
      box(dark,x,1.47,z,1.06,2.94,1.95)
@@ -274,37 +296,22 @@ export function furnish(t,n,X,Z,w,d,detail){
    }else if(name==='厄里斯魔镜'){
      box(brass,X,2.6,Z,3.58,5.2,.41);box('#91b4ba',X,2.6,Z+.24,3.16,4.89,.18)
      arch(X,4.77,Z,3.58,2)
-   }else for(let j=0;j<33;j++)box(name==='魔鬼网'?moss:brass,X+Math.sin(j)*3,1+Math.cos(j)*.8,Z+Math.sin(j*2)*3,name==='魔鬼网'?4:.63,.129,.18,j*.77)
- }else{
-   const count=Math.min(4,Math.max(1,Math.floor(d/3.86)))
-   const potions=/魔药|药房/.test(name)
-   const astro=/星图|仪器|图表|地图/.test(name)
-   if(astro){
-     for(const k of [-1,1]){
-       const x=X+k*half
-       drum(timber,x,.81,Z,.223,1.62)
-       box(slate,x,2.08,Z,.435,.46,3.111,.513,.62)
-       box(brass,x,2.941,Z-1.03,.65,.63,.251,.513,.62)
+   }else if(name==='飞钥匙室'){
+     for(let j=0;j<27;j++){
+       const x=X+Math.sin(j*2)*5,y=1.51+Math.sin(j*11)*1.13+1.79,z=Z+Math.sin(j*.7)*4
+       t.hoop(brass,x,y+.37,z,.41)
+       box(brass,x,y,z,.079,.71,.079);box(brass,x+.119,y-.32,z,.27,.12,.083)
+       for(const s of [-1,1])box(edge,x+s*.43,y+.38,z,.82,.09,.34,0,0,s*.46)
      }
-     mat(slate,X,Z,w*.314,d*.592)
-     return
-   }
-   for(const k of [-1,1])for(let j=0;j<count;j++){
-     const x=X+k*half,z=Z+(j-(count-1)*.5)*2.38
-     table(x,z,Math.min(2.84,w*.246),.971);chair(x,z+.814)
-     if(potions){
-       drum(slate,x,1.138,z,.423,.558);drum(dark,x,1.409,z,.476,.111);drum('#7cb16a',x,1.473,z,.363,.032)
-       for(let s=0;s<3;s++)drum(houses[s],x+.658+s*.18,1.026,z,.081,.346)
-     }else{
-       box('#f8e8bc',x-.17,.871,z,.631,.048,.431,.165)
-       drum(dark,x+.58,.941,z,.115,.185);box(edge,x+.69,1.33,z,.063,.827,.03,0,0,-.32)
+   }else if(name==='巨怪室'){
+     box(timber,X,.53,Z,6.78,.64,.69,.41)
+     for(let j=-2;j<=2;j++)drum(j%2?shade:dark,X+2.1+j*.39,.81,Z-.94,.95,1.62)
+     for(let k=0;k<18;k++)box(shade,X+Math.sin(k)*5,.19,Z+Math.cos(k*2)*3,1.32,.39,.97,k)
+   }else{
+     for(let j=0;j<11;j++)for(let k=0;k<21;k++){
+       const a=k*.38+j*.68,R=5.36-k*.19
+       box(j%2?moss:'#254437',X+R*Math.sin(a),.29+Math.cos(a*3)*.22+j*.14,Z+R*Math.cos(a),R*.41,.227,.29,a)
      }
    }
-   if(d>8){
-     box(dark,X,1.902,rear+1.04,4.94,2.44,.215)
-     box('#325149',X,1.902,rear+1.176,4.61,2.201,.067)
-     for(let j=0;j<6;j++)box(edge,X-.66,2.635-j*.23,rear+1.218,1.7+.51*Math.cos(j),.031,.029)
-     table(X,rear+2.62,2.96,1.06)
-   }
- }
+ }else throw Error('No room program for '+n.id+' '+name)
 }

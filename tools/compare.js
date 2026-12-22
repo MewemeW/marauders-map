@@ -2,7 +2,8 @@ import {chromium} from 'playwright'
 import {pathToFileURL} from 'node:url'
 import fs from 'node:fs'
 import {digest} from './guard.js'
-const prefix=process.argv.includes('--school')?'.cache/school-77400ff/':process.argv.includes('--approved')?'.cache/approved-eca6f52/':process.argv.includes('--v2')?'.cache/v2/':process.argv.includes('--baseline')?'.cache/baseline/':'.cache/previous-'
+const interior=process.argv.includes('--interior')
+const prefix=interior?'.cache/interior-0a3ab72/':process.argv.includes('--school')?'.cache/school-77400ff/':process.argv.includes('--approved')?'.cache/approved-eca6f52/':process.argv.includes('--v2')?'.cache/v2/':process.argv.includes('--baseline')?'.cache/baseline/':'.cache/previous-'
 const name='活点地图·全校.html'
 const paths={before:prefix+(fs.existsSync(prefix+name)?name:'活点地图·折纸样板.html'),after:name}
 const [from,to]=[prefix,''].map(k=>JSON.parse(fs.readFileSync(k+'report.json')).hash)
@@ -16,8 +17,10 @@ try{
    await page.waitForFunction(()=>window.atlas?.ready)
    const {loadMs,frameMs,cycleMs,openingMs,followMs,heapMB,p95Ms}=await page.evaluate(()=>window.atlas.measure())
    const sample={loadMs,frameMs,cycleMs,openingMs,followMs,heapMB,p95Ms}
-   if(process.argv.includes('--school')){
+   if(interior||process.argv.includes('--school')){
      await page.locator('#enter').click()
+     const vista=await page.locator('#vista').isVisible()
+     if(vista)await page.locator('#cut').click()
      sample.groundFloorMs=await page.evaluate(async()=>{
        const gl=document.querySelector('canvas').getContext('webgl2')
        const pixel=new Uint8Array(4),values=[]
@@ -30,6 +33,11 @@ try{
        }
        return +values.sort((a,b)=>a-b)[15].toFixed(2)
      })
+   }
+   if(interior){
+     await page.locator('#cut').click()
+     if(await page.locator('#middle').isVisible())await page.locator('#middle').click()
+     sample.sectionMs=await page.evaluate(async()=>(await window.atlas.sectionTiming()).median)
    }
    times[v].push(sample)
    await page.close()

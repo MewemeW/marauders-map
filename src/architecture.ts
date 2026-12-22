@@ -11,7 +11,7 @@ export function architecture(b,prints,folds){
  const peak=shape('gable',()=>cut([[-.5,0],[.5,0],[.5,.57],[0,1],[-.5,.57]],.056))
  const flag=shape('swallowtail',()=>cut([[0,0],[1,.1],[.7,.53],[1,1],[0,1]]))
  const fold=(x,z,t)=>{
-   const lift=x>2?0:x>0?1.37:x< -8?.58:z> -1.16?gateHeight:x< -6.65?1.08:1.14
+   const lift=x>2?0:x>0?1.37:x< -10?.58:z> -1.16?gateHeight:x< -6.65?1.08:1.14
    return Object.assign(folds.create(x>2?8.1+(x-4.34)*.48:x,.04+lift,x>2?z*.48:z,t),{lift})
  }
  function tower(x,z,r,h,spire,n=8,t=.65,door=false,maroon=false){
@@ -77,18 +77,19 @@ export function architecture(b,prints,folds){
    ramparts(b,folds,roofFace)
    tower(...towers.west)
    tower(...towers.astronomy)
-   tower(.99,-3.16,.218,1.85,.97,6,1.08)
-   hall(...ranges.transept)
+   tower(2-0.01,-4.09,.218,2.47,1.19,6,1.08)
+   for(const k of ['westWing','northWing','library','refectory'])hall(...ranges[k])
+   hall(-5.84,-2.46,.81,1.27,.54,.71)
    tower(...towers.keep)
    tower(...towers.north)
    tower(...towers.east)
    tower(...towers.raven)
-   tower(-7.89,-1.06,.29,1.78,1.39,6,.66)
-   tower(-6.1,-2.86,.32,3.41,1.7,8,.62)
-   tower(-4.09,-2.74,.26,3.87,1.45,8,.67)
-   tower(-1.79,-1.92,.28,2.27,1.45,8,.85)
+   tower(-9.3,-1.46,.29,2.5,1.39,6,.66)
+   tower(-6.1,-2.86,.32,4.31,1.7,8,.62)
+   tower(-4.09,-2.74,.26,4.78,1.45,8,.67)
+   tower(-2.02,-2.06,.24,2.22,1.45,8,.85)
    for(const [x,z,h,spire] of [[-6.2,-1.81,3.17,1.6],[-3.34,-1.57,3.01,1.25],[-7.8,-2.38,2.67,1.15],[-2.72,-2,2.75,1.4]]){
-     tower(x,z,.2,h,spire,6,.63)
+     tower(x,z,.2,h+.88,spire,6,.63)
    }
    hall(...ranges.vestibule)
    tower(...towers.southwest)
@@ -97,7 +98,7 @@ export function architecture(b,prints,folds){
    const edge=shape('gothic arcade',()=>cut([[-.5,0],[-.37,0],[-.37,.56],[-.29,.69],[0,.87],[.29,.69],[.37,.56],[.37,0],[.5,0],[.5,1],[-.5,1]],.064))
    const arcade=fold(-4.85,.23,.49)
    for(const side of [-1,1]){
-     for(const n of [0,1]){
+     for(const n of [0,1,2]){
        const x=-4.85+side*(.67+n*.47)
        add(edge,paper,'#eacb95',x,.057,.443,.465,1.14,1,0,0,0,arcade)
        block('#ae7b4a',x,1.19,.31,.475,.06,.385,0,0,0,arcade)
@@ -106,8 +107,8 @@ export function architecture(b,prints,folds){
      }
    }
    for(const side of [-1,1]){
-     tower(-4.85+side*1.23,-.76,.168,2.57,.97,6,.55)
-     tower(-4.85+side*.72,-.41,.153,2.73,1.1,6,.69)
+     tower(-4.85+side*1.68,-.76,.208,3.62,.97,6,.55)
+     tower(-4.85+side*.83,-.41,.18,3.43,1.1,6,.69)
    }
    gatehouse()
  }

@@ -1,3 +1,5 @@
+import {nodes} from './network.js'
+import {exhibits} from './vista'
 import {guide} from './guide'
 import * as T from 'three'
 import {presets,advance,clockFace} from './time.js'
@@ -156,6 +158,27 @@ if(test){
  function seek(t){time=t;draw(true,true)}
  window.atlas={get tray(){const root=scene.getObjectByName('castle section');return {...inspect(root),batchesUsed:root.children.map(m=>[m.name,m.count,m.instanceMatrix.count])}},
  sectionTiming(){return benchmark(4,.05)},
+ exhibitPoints(){return exhibits.map(([id,,[x,y,z]])=>{
+   const p=new T.Vector3(x,y,z).multiplyScalar(.05).project(camera)
+   return [id,(1+p.x)*innerWidth/2,(1-p.y)*innerHeight/2]
+ })},
+ auditRooms(){
+   const root=scene.getObjectByName('castle section'),invalid=[]
+   let count=0
+   for(const n of Object.values<any>(nodes)){
+     if(n.kind!=='room'&&n.kind!=='loft')continue
+     update(time,0,false,camera.position,hour,n.f,n.id)
+     count++
+     if(!root.children.some(m=>m.count>0))invalid.push('Empty '+n.id)
+     for(const m of root.children)if(m.count){
+       for(const buffer of [m.instanceMatrix,m.instanceColor]){
+         if(buffer.array.subarray(0,m.count*buffer.itemSize).some(v=>!Number.isFinite(v)))invalid.push(n.id+' '+m.name)
+       }
+     }
+   }
+   draw(true,true)
+   return {count,invalid}
+ },
  get focus(){return map.focus},
  get inventory(){return inspect(scene)},get shoe(){
    const matrix=new T.Matrix4()

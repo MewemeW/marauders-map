@@ -1,4 +1,5 @@
-export const extra=['门厅','天文塔桥门','白昼前厅','月夜礼堂','东西纵剖','楼层俯视','挑空','西廊','双桥','前厅','校医院','公共休息室','厨房','图书馆','礼堂','球场','湖畔','村庄','同行','地底','跨层','手机分层']
+const samples=[['0:F', '斯莱特林'], ['0:G', '赫奇帕奇'], ['8:D', '拉文克劳'], ['lionBed', '格兰芬多宿舍'], ['eagleBed', '拉文克劳宿舍'], ['0:D', '斯莱特林宿舍'], ['0:H', '赫奇帕奇宿舍'], ['office', '校长室'], ['0:A', '魔药课'], ['2:M', '黑魔法防御'], ['2:A', '变形术'], ['4:F', '魔咒课'], ['8:E', '占卜教室']]
+export const extra=[...samples.map(s=>s[1]),'大楼梯','月夜剖景','城堡剖景','白昼剖景','整堡剖面','门楼剖面','后塔剖面','门厅','天文塔桥门','白昼前厅','月夜礼堂','东西纵剖','楼层俯视','挑空','西廊','双桥','前厅','校医院','公共休息室','厨房','图书馆','礼堂','球场','湖畔','村庄','同行','地底','跨层','手机分层']
 export async function school(page,r,errors){
  const click=s=>page.locator(s).first().click()
  const shot=file=>page.screenshot({path:'.cache/'+file+'.png'})
@@ -25,13 +26,38 @@ export async function school(page,r,errors){
  if(Math.abs((await page.evaluate(()=>window.atlas.shoe[0]))-x)<50)errors.push('Pan failed')
  await click('#home')
  await click('#enter')
- await shot('门厅')
+ await shot('城堡剖景');await verify('vista')
+ const illustrated=await page.evaluate(()=>window.atlas.tray)
+ r.vistaInstances=illustrated.instances;r.vistaTriangles=illustrated.triangles
+ errors.push(...illustrated.invalid)
+ r.vistaTiming=await page.evaluate(()=>window.atlas.sectionTiming())
+ if(await page.locator('#names.ribbons button:visible').count()!==6)errors.push('Missing ribbon')
+ await click('[data-m=moon]');await seek(5);await shot('月夜剖景')
+ await click('#keys')
+ const points=await page.evaluate(()=>window.atlas.exhibitPoints())
+ for(const [id,x,y] of points){
+   await page.mouse.click(x,y)
+   if(await page.evaluate(()=>window.atlas.focus)!==id)errors.push('Diorama hit '+id)
+   if(id==='1:S')await shot('大楼梯')
+   await click('#enter')
+ }
+ await click('#keys')
+ await click('[data-m=day]');await seek(5);await shot('白昼剖景')
+ await click('[data-m=dusk]');await click('#middle')
+ await shot('整堡剖面')
+ for(const [id,file] of [['front','门楼剖面'],['rear','后塔剖面']]){
+   await click('#'+id);await shot(file);await verify(id)
+   const tray=await page.evaluate(()=>window.atlas.tray)
+   errors.push(...tray.invalid)
+   r[id+'Instances']=tray.instances
+ }
+ await click('#cut');await shot('门厅')
  await click('#keys');await click('#plan');await verify('plan')
  if(await page.locator('#names button:visible').count())errors.push('Room keys still visible')
  await shot('楼层俯视')
- await page.mouse.click(766,350)
+ await page.mouse.click(752,394)
  if(await page.evaluate(()=>window.atlas.focus)!=='1:T')errors.push('Hall hit test')
- await click('#enter');await click('#plan');await click('#keys')
+ await click('#enter');await click('#cut');await click('#plan');await click('#keys')
  r.sectionTiming=await page.evaluate(()=>window.atlas.sectionTiming())
  r.floorInstances=[];r.floorTriangles=[]
  for(let f=0;f<9;f++){
@@ -45,7 +71,7 @@ export async function school(page,r,errors){
    if(frame)await shot(frame)
  }
  await click('#cut')
- await click('#floors button:nth-child(2)')
+ await click('#middle')
  await verify('section')
  await shot('东西纵剖')
  r.cutTiming=await page.evaluate(()=>window.atlas.sectionTiming())
@@ -53,7 +79,7 @@ export async function school(page,r,errors){
  r.cutBatches=cut.batchesUsed;r.cutInstances=cut.instances;r.cutTriangles=cut.triangles
  errors.push(...cut.invalid)
  if(cut.instances<=Math.max(...r.floorInstances))errors.push('Missing vertical section')
- await page.mouse.click(851,531)
+ await page.mouse.click(738,586)
  if(await page.evaluate(()=>window.atlas.focus)!=='1:T')errors.push('Vertical section hit test')
  await click('[data-m=moon]');await seek(5);await shot('月夜礼堂')
  await click('[data-m=day]')
@@ -69,12 +95,16 @@ export async function school(page,r,errors){
    await click('#enter');await verify('tablet '+w)
  }
  await page.setViewportSize({width:1280,height:800})
+ const audit=await page.evaluate(()=>window.atlas.auditRooms())
+ r.roomsChecked=audit.count
+ if(audit.count<139)errors.push('Missing room detail')
+ errors.push(...audit.invalid)
  const inv=r.withInterior=await page.evaluate(()=>window.atlas.inventory)
  errors.push(...inv.invalid)
  for(const t of inv.textures)if(![t.width,t.height].every(x=>Number.isInteger(x)&&x>0&&x<=r.maxTexture))errors.push('Bad indoor texture '+t.name)
  const bytes=o=>o.textures.reduce((v,t)=>v+t.width*t.height*4*(t.mips?4/3:1),o.bufferBytes)
  r.gpuWithInteriorEstimateMB=+(r.gpuEstimateMB+(bytes(inv)-bytes(r))/1048576).toFixed(2)
- for(const [id,image] of [['1:H','前厅'],['3:A','校医院'],['8:K','公共休息室'],['0:T','厨房'],['1:T','礼堂'],['5:A','图书馆'],['pitch','球场'],['lake','湖畔'],['village','村庄']]){
+ for(const [id,image] of [...samples,['1:H','前厅'],['3:A','校医院'],['8:K','公共休息室'],['0:T','厨房'],['1:T','礼堂'],['5:A','图书馆'],['pitch','球场'],['lake','湖畔'],['village','村庄']]){
    await click('#index');await click('[data-id="'+id+'"]');await seek(5)
    await shot(image);await verify(id)
    if(id==='5:A'){
@@ -109,6 +139,6 @@ export async function school(page,r,errors){
  await seek(7)
  await verify('fixed group')
  await click('#index');await click('#group');await click('#close')
- await click('#enter');await shot('手机分层');await verify('mobile page')
+ await click('#enter');await verify('mobile cut');await click('#cut');await shot('手机分层');await verify('mobile page')
  await page.setViewportSize({width:1280,height:800});await click('#home');await click('[data-m=dusk]')
 }

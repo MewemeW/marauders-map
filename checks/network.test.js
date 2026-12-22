@@ -26,7 +26,7 @@ import {footprint} from '../src/network.js'
 test('立体房间连同纸边不与同层楼梯和房间交叠',()=>{
  const units=Object.values(nodes).filter(n=>n.f>=0&&n.kind)
  for(const a of units)for(const b of units){
-   if(a.f!==b.f||a.id>=b.id)continue
+   if(a.f!==b.f||a.alt!==b.alt||a.id>=b.id)continue
    const [w,d]=footprint(a),[u,v]=footprint(b)
    assert.ok(Math.abs(a.x-b.x)>=(w+u)/2||Math.abs(a.z-b.z)>=(d+v)/2,a.id+' '+b.id)
  }
@@ -36,7 +36,8 @@ import {drums,bridges,hallBay,lift,metres,ranges} from '../src/keep.js'
 test('剖面与外墙共用塔心、桥位及门厅中轴，跨层楼梯不漂移',()=>{
  for(const [a,b,t] of edges){
    if(t==='stairs'){
-     assert.equal(Math.abs(lift(a.f)-lift(b.f)),5)
+     assert.equal(Math.abs(a.f-b.f),1)
+     assert.ok(Math.abs(lift(a.f)-lift(b.f))>=6)
      for(const key of ['x','z','w','d'])assert.equal(a[key],b[key])
    }
  }
@@ -53,7 +54,8 @@ test('剖面与外墙共用塔心、桥位及门厅中轴，跨层楼梯不漂�
    }
  }
  assert.equal(nodes['1:H'].x,metres(ranges.vestibule)[0])
- assert.ok(Math.abs(nodes.office.x-nodes['8:M'].x)*20<1)
+ assert.deepEqual([nodes.office.x*20,nodes.office.z*20],drums.keep.at)
+ assert.ok(nodes.office.alt>nodes.lionBed.alt&&path('8:M','office').length===2)
 })
 test('礼堂和中殿连续挑空两层，厨房和礼堂尺寸一致',()=>{
  const [x,z,w,d]=hallBay

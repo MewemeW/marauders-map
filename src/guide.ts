@@ -1,14 +1,16 @@
 import * as T from 'three'
 import {titles,nodes,passages,path,links} from './network.js'
-import {drums,lift,sectionBays,stairTower} from './keep.js'
+import {drums,lift,rise,sectionBays,stairTower} from './keep.js'
+import {exhibits} from './vista'
 import {views} from './camera'
 import {signature} from './lettering'
 import {places} from './site.js'
 const $=(id:string)=>document.getElementById(id)!
-const aliases={castle:'城门',glass:'温室',hut:'海格',sweets:'蜂蜜公爵地窖','0:F':'公共休息室','0:G':'公共休息室','8:K':'公共休息室','8:@R':'公共休息室'}
+const aliases={'1:S':'大楼梯','8:D':'公共休息室',castle:'城门',glass:'温室',hut:'海格',sweets:'蜂蜜公爵地窖','0:F':'公共休息室','0:G':'公共休息室','8:K':'公共休息室','8:@R':'公共休息室'}
+const doll=id=>['vista','front','cut','rear'].includes(id)
 const list=Object.values<any>(nodes).filter(n=>n.title)
 const labels={
- castle:[-7.42,.1,2.76],forest:[10,2,-6],hut:[8.48,.1,1.84],pitch:[-15,.1,-1.66],
+ castle:[-7.42,.1,2.76],forest:[10,2,-6],hut:[8.48,.1,1.84],pitch:[-16.84,.1,-2.21],
  glass:[-8.75,.4,-11.75],lake:[-14,.16,9.24],village:[12,.3,12.87],willow:[3.24,.1,4.61],
  shack:[18,.1,7.7],gate:[5.38,.1,8.48],station:[-2.24,.13,13.2],court:[-11,.1,2.23],
  dock:[-8,.1,6.1],field:[15,.1,2.4],grove:[10,.2,-10],hollow:[15,.1,-8.1]
@@ -30,7 +32,7 @@ export function guide(camera,move,refresh){
  const names=$('names'),entries=$('entries'),floors=$('floors'),route=$('route')
  const party=[...$('party').children] as HTMLElement[]
  party.forEach((el,i)=>signature(el,['夜游者','守林人','巡夜人'][i]))
- let overhead=false,showNames=true
+ let lastCut='vista',overhead=false,showNames=true
  let mode='',floor=-1,focus='',legs=[],index=0,anchors=[],secret=false,caption=''
  function open(f=-1,id=''){
    const n=nodes[id]
@@ -39,13 +41,26 @@ export function guide(camera,move,refresh){
    const close=n&&n.kind
    const drum=drums[n?.zone]||drums[stairTower[id.split(':')[1]]]
    const W=Math.max(n?.w||14,n?.d||14,drum?drum.r*1.81:0)/20
-   views.page=close?(id==='1:T'?[n.x,.36,n.z+.127,2.54,2.13,.72,-.43]:id==='1:H'?[0,.22,1.69,1.94,2.81,.74,-.57]:[drum?drum.at[0]/20:n.x,.136,(drum?drum.at[1]/20:n.z)+W*.054,W*1.64,W*1.66,1.14,-.34]):[.54,-.15,.54,12.48,7.25,1.12,-.088]
-   if(id==='cut')views.page=[.34,1.16,0,6.71,5.16,.186,-.142]
+   views.page=close?(id==='1:T'?[n.x,.486,n.z+.127,2.74,2.54,.72,-.43]:id==='1:H'?[0,.326,1.69,2.28,3.13,.74,-.57]:[drum?drum.at[0]/20:n.x,.136,(drum?drum.at[1]/20:n.z)+W*.054,W*1.64,W*1.66,1.14,-.34]):[.23,-.15,.09,16.92,9.7,1.12,-.088]
+   if(id.endsWith(':S')){
+     const first=Math.max(0,Math.min(6,f-1))
+     const mid=(lift(first)+lift(first+3))*.5-lift(f)
+     views.page=[0,mid/20-.094,0,2.82,2.32,.33,-.28]
+   }
+   if(close&&n.kind==='loft')views.page=[n.x,.075,n.z+.053,n.w*.077,Math.max(n.w*.069,1.42),.835,-.33]
+   if(id==='5:A')views.page=[n.x,.154,-.69,3.42,3.26,.86,-.27]
+   if(['4:F','2:A','0:A','2:M','0:D'].includes(id))views.page=[n.x,.091,n.z+.043,W*1.53,W*(id==='4:F'?.99:1.62),.89,-.42]
+   if(['0:F','8:K','8:D'].includes(id))views.page=[n.x,.115,drum.at[1]/20+.077,drum.r*.144,drum.r*.135,.83,-.32]
+   if(doll(id)){
+     lastCut=id
+     views.page=id==='vista'?[-.35,1.11,-.06,17.62,11.01,.714,-.353]:[.16,3.04,-.46,16.93,11.84,.151,-.192]
+   }
    else if(overhead){
      const v=views.page
-     v[1]=0;v[2]=drum?drum.at[1]/20:n?.z??.4
-     v[3]=close?Math.max(v[3],W*1.42):12.62
-     v[4]=close?Math.max(v[4],W*1.52):7.56
+     if(!id.endsWith(':S'))v[1]=0
+     v[2]=drum?drum.at[1]/20:n?.z??.1
+     v[3]=close?Math.max(v[3],W*1.42):17.12
+     v[4]=close?Math.max(v[4],W*1.52):10.28
      v[5]=130;v[6]=0
    }
    move('page',true)
@@ -114,8 +129,9 @@ export function guide(camera,move,refresh){
  book.onclick=e=>{if(e.target===book&&(e.clientX<book.offsetLeft||e.clientX>book.offsetLeft+book.offsetWidth))book.close()}
  $('index').onclick=()=>dialog(false)
  $('pass').onclick=()=>dialog(true)
- $('enter').onclick=()=>{legs=[];secret=false;open(1)}
- $('cut').onclick=()=>open(floor,focus==='cut'?'':'cut')
+ $('enter').onclick=()=>{legs=[];secret=false;open(1,'vista')}
+ $('cut').onclick=()=>open(floor,doll(focus)?'':lastCut)
+ for(const [button,view] of [['vista','vista'],['front','front'],['middle','cut'],['rear','rear']])$(button).onclick=()=>open(floor,view)
  $('plan').onclick=()=>{overhead=!overhead;open(floor,focus)}
  $('keys').onclick=()=>{showNames=!showNames;$('keys').textContent=showNames?'隐去房名':'标注房名';refresh()}
  group.onchange=track.onchange=refresh
@@ -123,16 +139,21 @@ export function guide(camera,move,refresh){
    mode=next
    if(!keep){legs=[];secret=false}
    if(mode!=='page'){floor=-1;focus=''}
-   anchors=[];names.replaceChildren();floors.replaceChildren()
+   anchors=[];names.classList.remove("ribbons");names.replaceChildren();floors.replaceChildren()
    floors.hidden=$('section').hidden=floor<0
    if(floor>=0){
-     const level=lift(floor)
+     const level=nodes[focus]?.alt??lift(floor)
      $('story').textContent=floor===9?'地底夹页':titles[floor].split(' · ')[0]+'  /  '+(level>0?'+':'')+level+' m'
      $('plan').textContent=overhead?'斜剖':'俯视'
-     $('keys').hidden=!!focus
+     $('keys').hidden=!!focus&&focus!=='vista'
      $('cut').hidden=floor===9||legs.length>0
-     $('cut').textContent=focus==='cut'?'返回本层':'纵剖'
-     $('plan').hidden=focus==='cut'
+     $('cut').textContent=doll(focus)?'逐层':'整堡'
+     $('plan').hidden=doll(focus)
+     $('story').hidden=doll(focus)
+     for(const [id,v] of [['vista','vista'],['front','front'],['middle','cut'],['rear','rear']]){
+       $(id).hidden=!doll(focus)
+       $(id).setAttribute('aria-pressed',String(focus===v))
+     }
    }
    route.hidden=!legs.length
    const item=(id,text,pos,click)=>{
@@ -142,9 +163,11 @@ export function guide(camera,move,refresh){
    if(floor>=0){
      for(let f=0;f<9;f++){
        const j=f
-       button(floors,titles[f].split(' · ')[0],()=>{legs=[];secret=false;open(j,focus==='cut'?'cut':'')}).setAttribute('aria-pressed',String(f===floor))
+       button(floors,titles[f].split(' · ')[0],()=>{legs=[];secret=false;open(j)}).setAttribute('aria-pressed',String(!doll(focus)&&f===floor))
      }
-     const choices=focus?[]:list.filter(n=>n.f===floor&&(n.id!=='8:G'||secret))
+     names.classList.toggle('ribbons',focus==='vista')
+     if(focus==='vista')for(const [id,label,,anchor] of exhibits)if(label)item(id,label,anchor.map(v=>v/20),()=>visit(id))
+     const choices=focus?[]:list.filter(n=>n.f===floor&&n.kind!=='loft'&&(n.id!=='8:G'||secret))
      const rank=n=>n.id==='1:T'||n.id==='1:H'||n.id==='5:A'?3:n.kind==='room'?2:1
      choices.sort((a,b)=>rank(b)-rank(a))
      for(const n of choices)item(n.id,n.title,[n.x,.11,n.z+.125],()=>{
@@ -166,6 +189,8 @@ export function guide(camera,move,refresh){
    if(!legs.length&&nodes[id]){
      if(focus){
        button(actions,'本层',()=>open(floor))
+       const adjacent={'8:M':'office','8:D':'eagleBed','8:K':'lionBed',office:'8:M',eagleBed:'8:D',lionBed:'8:K','0:G':'0:H','0:F':'0:D','0:H':'0:G','0:C':'0:G','0:D':'0:F','0:E':'0:F'}[id]
+       if(adjacent)button(actions,nodes[adjacent].title.includes('宿舍')?'去宿舍':adjacent==='office'?'进校长室':id==='office'?'回入口':'休息室',()=>visit(adjacent))
        if(nodes[id].kind==='stair')for(const [other,type] of links[id])if(type==='stairs')button(actions,nodes[other].f>floor?'上楼':'下楼',()=>open(nodes[other].f,other))
      }
      if(id==='castle')button(actions,'进入门厅',()=>open(1))
@@ -202,7 +227,7 @@ export function guide(camera,move,refresh){
    }
    for(const [el,v] of anchors){
      const node=nodes[el.id]
-     const sparse=floor>=0&&!overhead&&camera.right-camera.left>9&&!legs.length
+     const sparse=!focus&&floor>=0&&!overhead&&camera.right-camera.left>9&&!legs.length
      const primary=node&&(/礼堂|前厅|塔|教工室|庭院|大门|中央楼梯|接待|厨房|药课|魔法|禁廊|图书馆|禁书|浴室|格兰|校长|盥洗|医院|赫奇|斯莱|黑魔|占卜|变形|魔咒|工程|入口|星图|肖像|书房|储藏|自习|研究|镜后|密室/.test(node.title))
      el.hidden=opening||floor>=0&&(!showNames||sparse&&!primary)
      if(el.hidden)continue
@@ -225,27 +250,49 @@ export function guide(camera,move,refresh){
    for(const p of document.querySelectorAll('#thread path'))p.setAttribute('d',d)
  }
  function pick(x,y){
-   if(floor<0||focus&&focus!=='cut')return
+   if(floor<0||focus&&!doll(focus))return
    const ray=new T.Raycaster()
    ray.setFromCamera(new T.Vector2(2*x/innerWidth-1,1-2*y/innerHeight),camera)
-   if(focus==='cut'){
-     const p=ray.ray.intersectPlane(new T.Plane(new T.Vector3(0,0,1),-.36),new T.Vector3())
-     if(!p)return
-     const f=Math.floor(p.y*4)+1
-     if(f<0||f>8)return
-     const n=list.find(n=>sectionBays(n)&&Math.abs(n.x-p.x)*40<=n.w&&(n.f===f||n.id==='1:T'&&f>=2&&f<=3))
-     if(n)open(n.f,n.id)
-     else if(Math.abs(p.x)<.32)open(f,f+':S')
+   if(focus==='vista'){
+     const hits=[]
+     for(const [id,,[x,y,z,w,h,d]] of exhibits){
+       const bounds=new T.Box3().setFromCenterAndSize(new T.Vector3(x,y,z).multiplyScalar(.05),new T.Vector3(w,h,d).multiplyScalar(.05))
+       const p=ray.ray.intersectBox(bounds,new T.Vector3())
+       if(p)hits.push([p.distanceTo(ray.ray.origin),id])
+     }
+     if(hits.length)visit(hits.sort((a,b)=>a[0]-b[0])[0][1])
+     return
+   }
+   if(doll(focus)){
+     const face=z=>ray.ray.intersectPlane(new T.Plane(new T.Vector3(0,0,1),-z/20),new T.Vector3())
+     const hits=[]
+     const pickBay=(n,x,z,w,y,h)=>{
+       const p=face(z)
+       if(p&&Math.abs(p.x*20-x)<=w/2&&p.y*20>=y&&p.y*20<y+h)hits.push([p.distanceTo(ray.ray.origin),n])
+     }
+     for(const n of list){
+       if(n.f<0||n.f>8||!n.kind||n.id==='8:G')continue
+       const k=n.zone||stairTower[n.id.split(':')[1]]
+       if(n.kind==='loft')pickBay(n,n.x*20,n.z*20+5,n.w,n.alt,9)
+       else if(drums[k]&&(['west','astronomy','raven'].includes(k)||focus==='rear'&&['north','east','keep'].includes(k)||focus==='front'&&k.startsWith('south'))){
+         const {at:[x,z],r}=drums[k]
+         pickBay(n,x,z+2,2*r,lift(n.f),rise(n.f))
+       }else if(focus==='cut'&&(sectionBays(n)||n.id.endsWith(':S'))||focus==='front'&&['court','gate','loft'].includes(k)){
+         pickBay(n,n.x*20,n.z*20+n.d/2,n.id.endsWith(':S')?23:n.w,lift(n.f),['1:H','1:T'].includes(n.id)?22:rise(n.f))
+       }
+     }
+     if(hits.length)visit(hits.sort((a,b)=>a[0]-b[0])[0][1].id)
      return
    }
    const hit=ray.ray.intersectPlane(new T.Plane(new T.Vector3(0,1,0),0),new T.Vector3())
    if(!hit)return
-   const n=list.filter(n=>n.f===floor&&n.kind&&(n.id!=='8:G'||secret)).find(n=>
+   const n=list.filter(n=>n.f===floor&&n.kind&&n.kind!=='loft'&&(n.id!=='8:G'||secret)).find(n=>
      Math.abs(hit.x-n.x)*40<=(n.w||17)&&Math.abs(hit.z-n.z)*40<=(n.d||14))
    if(n){legs=[];open(floor,n.id)}
  }
  return {layout,set,pick,get floating(){return track.checked},get floor(){return floor},get focus(){return focus},get hint(){
-   if(focus==='cut')return '东西纵剖 · 点房间进入'
+   if(focus==='vista')return '折页剖景 · 点选房间或标注'
+   if(doll(focus))return '点房间进入 · 左侧可选楼层'
    if(focus)return nodes[focus].title+(/:@W$/.test(focus)?' · 2F 接西廊':/:@A$/.test(focus)?' · 5F 接高架桥':'')
    return titles[floor]||places[mode]?.[0]
  }}

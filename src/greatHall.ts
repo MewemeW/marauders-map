@@ -2,34 +2,34 @@ import {stone,edge,shade,dark,timber,brass,slate,red,houses} from './joinery'
 import {PI} from './bank'
 export function hall(t,X,Z,level=0){
  const {box,panel,drum,pier,arch,window,banner,candle,mat}=t
- const L=38.6,D=14.2,H=14.6,y=-level*5
+ const L=38.6,D=14.2,H=21.48,y=-level*5
  // The east dais, north windows and six structural bays share one setting-out line.
  box(shade,X,y-.48,Z,L,.82,D)
  for(let j=0;j<6;j++)for(const side of [-1,1])panel(t.tile,'#fffbef',X+(j-2.5)*L/6,y-.06,Z+side*D/4,L/6,.12,D/2)
  const back=Z-D/2
  box(stone,X,(H+y)*.5,back,L,H-y,.62)
- for(const v of [.19,1.28,7.48,7.85,13.98,14.38])box(v===7.48?shade:edge,X,v,back,L,.19,1)
+ for(const v of [.19,1.28,9.7,10.1,20.74,21.21])box(v===7.48?shade:edge,X,v,back,L,.19,1)
  for(let j=0;j<6;j++){
    const x=X+(j-2.5)*L/6
-   window(x,back+.33,3.48,5.17,0,8.09)
-   for(let k of [-1,1])window(x+k*1.18,back+.33,1.68,4.79,0,1.67)
-   arch(x,4.71,Z-4.83,L/6,3.16)
-   if(j>0&&j<5)banner(x,7.65,Z-4.43,1.69,5.77,houses[j-1])
+   window(x,back+.33,4.24,9.14,0,10.81)
+   for(let k of [-1,1])window(x+k*1.18,back+.33,1.88,7.32,0,1.67)
+   arch(x,6.19,Z-4.83,L/6,4.22)
+   if(j>0&&j<5)banner(x,10.54,Z-4.43,1.97,8.4,houses[j-1])
  }
  for(let j=0;j<=6;j++){
    const x=X+(j-3)*L/6
-   pier(x,Z-4.83,4.71,.38)
-   pier(x,back+.51,10.51,.31)
-   box(edge,x,12.41,back+.43,.43,3.69,.54)
+   pier(x,Z-4.83,6.19,.38)
+   pier(x,back+.51,16.94,.31)
+   box(edge,x,19.11,back+.43,.43,4.14,.54)
    // Cut the near arcade at its pedestal, retaining the apse and the first portal.
-   pier(x,Z+4.83,j===6?4.71:1.37,.35)
+   pier(x,Z+4.83,j===6?6.19:1.37,.35)
    if(j===0||j===6){
      // Retain one complete transverse arch above the two end bays.
-     if(!j)pier(x,Z+4.83,4.71,.35)
-     arch(x,4.71,Z,9.66,j===0?6.41:4.47,PI/2)
+     if(!j)pier(x,Z+4.83,6.19,.35)
+     arch(x,6.19,Z,9.66,j===0?9.41:7.47,PI/2)
    }
    if(j===6){
-     for(const k of [-1,0,1])window(x,Z+k*2.7,2.08,k?6.3:8,-PI/2,2.56)
+     for(const k of [-1,0,1])window(x,Z+k*2.7,2.08,k?11:14,-PI/2,2.56)
    }
  }
  for(const s of [-1,1]){

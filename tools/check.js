@@ -13,7 +13,7 @@ const size=f=>fs.statSync(f).isDirectory()?fs.readdirSync(f).reduce((a,x)=>a+siz
 const mb=n=>+(n/1048576).toFixed(2),stats=fs.statfsSync('.')
 const frames=process.argv.includes('--frames')
 const viewport={width:1280,height:800}
-const requiredMB=mb(viewport.width*viewport.height*4*(frames?9:36))+64
+const requiredMB=mb(viewport.width*viewport.height*4*(frames?9:64))+64
 const freeMB=mb(stats.bavail*stats.bsize)
 if(freeMB<requiredMB)throw Error('Not enough disk space for this preview')
 fs.mkdirSync('.cache',{recursive:true})

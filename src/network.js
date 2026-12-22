@@ -3,10 +3,10 @@ import {layOut} from './keep.js'
 import {chinese,levels} from './plans.js'
 export const titles=levels.map((s,i)=>['B1','G','1F','2F','3F','4F','5F','6F','7F'][i]+' · '+s).concat('夹页 · 地底秘室')
 export const nodes={},links={},edges=[]
-function node(id,title,f,x,z,kind='',w=0,d=0,zone=''){
+function node(id,title,f,x,z,kind='',w=0,d=0,zone='',alt=undefined){
  if(nodes[id])throw Error('Duplicate '+id)
  title??=chinese[f][id.at(-1).charCodeAt(0)-65]
- nodes[id]={id,title,f,x,z,kind,w,d,zone};links[id]=[]
+ nodes[id]={id,title,f,x,z,kind,w,d,zone,alt};links[id]=[]
 }
 function link(a,b,kind=''){
  if(!nodes[a]||!nodes[b])throw Error(a+' / '+b)
@@ -59,6 +59,7 @@ export function path(a,b,allow=false){
 }
 
 export function footprint(n){
+ if(n.kind==='loft')return [0,0]
  if(n.f<9)return [n.w/20,n.d/20]
  return [n.id==='chamber'?1.99:.87,.72]
 }

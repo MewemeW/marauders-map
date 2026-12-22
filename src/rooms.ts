@@ -1,48 +1,54 @@
 import * as T from 'three'
 import {nodes,edges} from './network.js'
-import {drums,hallBay,bridges,metres,lift,bridgeDoor,stairTower} from './keep.js'
+import {drums,hallBay,bridges,metres,lift,rise,bridgeDoor,stairTower} from './keep.js'
 import {workshop,stone,edge,shade,dark,brass,slate,red,timber,houses} from './joinery'
 import {PI,texture} from './bank'
-import {section} from './section'
+import {vista} from './vista'
+import {dollhouse} from './dollhouse'
+import {loft} from './houses'
+import {well} from './section'
 import {hall} from './greatHall'
 import {furnish} from './furnish'
 const all=Object.values<any>(nodes)
 function spiral(t,x,z,r,f){
  const {box,drum}=t
  drum(dark,x,.026,z,r,.088)
- drum(stone,x,2.66,z,.226,5.32)
+ drum(stone,x,rise(f)/2,z,.226,rise(f)+.5)
  for(let i=0;i<28;i++){
-   const a=i*PI/15,y=.1786*(i+1),s=Math.sin(a),c=Math.cos(a)
+   const a=i*PI/15,y=rise(f)*(i+1)/28,s=Math.sin(a),c=Math.cos(a)
    box(i%2?edge:stone,x+r*s*.51,y,z+r*c*.51,.211*r,.166,r,a)
    if(i%2===0)drum(dark,x+r*s*.91,y+.442,z+r*c*.91,.055,.873)
    box(timber,x+r*s*.91,y+.936,z+r*c*.91,r*.212,.088,.105,a,0,.39)
  }
- drum(brass,x,5.32,z,.329,.26)
+ drum(brass,x,rise(f)+.32,z,.329,.26)
 }
-function stairs(t){
- const {box,drum,mat}=t
- box(shade,0,-.123,1,12,.24,13)
- for(const s of [-1,1]){
-   for(let i=0;i<15;i++){
-     const y=(i+1)/6,z=6.6-i*.419
-     box(stone,s*2.23,y/2,z,4,y,.427)
-     box(edge,s*2.23,y,z,4.03,.064,.438)
-     box(red,s*2.23,y+.045,z,2.34,.039,.444)
-     for(const x of [s*.26,s*4.2]){
-       if(i%2===0)drum(shade,x,y+.51,z,.137,1.08)
-       box(timber,x,y+1,z,.206,.18,.467,0,.38)
-     }
+function stairCut(t,f){
+ const bottom=Math.max(0,Math.min(6,f-1)),top=bottom+2
+ t.level(lift(bottom)-lift(f))
+ t.box(shade,0,-.61,.5,24,1.14,13.4)
+ for(let i=bottom;i<=top;i++){
+   const H=rise(i)
+   t.level(lift(i)-lift(f))
+   if(i<8){
+     well(t,i)
+     if(i===top)t.box(edge,i%2?9.65:-9.65,H-.25,4.3,4.75,.5,4.25)
+   }
+   else t.box(edge,0,-.25,4.3,24,.51,4.2)
+   for(let j=-1;j<=1;j++){
+     const u=j*6.2
+     t.box(stone,u,H/2,-5.47,6.21,H,.91)
+     t.box(shade,u,.46,-5,6.2,.91,.34)
+     t.window(u,-4.96,3.01,H-1.86,0,1.16)
+     t.arch(u,H*.56,-4.51,6.2,H*.44)
+     t.pier(u-3.09,-4.51,H*.56,.41)
+   }
+   for(const s of [-1,1]){
+     t.box(stone,s*11.47,H/2,.31,1.1,H,12.17)
+     t.banner(s*10.81,H*.5,4.43,2.19,H*.61,houses[i%4],-s*PI/2)
+     if(i===8||s===(i%2?-1:1))t.box(i===f?brass:shade,s*9.66,-.21,6.41,4.75,.34,.34)
    }
  }
- box(stone,0,1.25,-.89,9,2.5,2.74)
- mat(red,0,-.89,8,2.24,2.53)
- for(let j=0;j<15;j++){
-   const y=2.5+(j+1)/6,z=-2.43-j*.33
-   box(stone,0,y/2,z,4.5,y,.337);box(red,0,y+.024,z,2.64,.053,.337)
-   for(const k of [-1,1]){
-     drum(edge,k*2.16,y+.456,z,.092,.89);box(timber,k*2.16,y+.921,z,.194,.134,.394,0,.47)
-   }
- }
+ t.level(0)
 }
 function nave(t){
  const {box,panel,mat,pier,arch,window,banner}=t
@@ -61,26 +67,26 @@ function nave(t){
    const z=15+j*7.5
    for(const s of [-1,1]){
      const x=s*5.21
-     pier(x,z,6.2,.496)
+     pier(x,z,9.1,.496)
      if(j<4){
-       arch(x,6.2,z+3.75,7.5,4.86,PI/2)
+       arch(x,9.1,z+3.75,7.5,5.62,PI/2)
        if(s>0){
-         box(stone,7.67,11.51,z+3.75,.47,6.59,7.5)
-         window(7.4,z+3.75,3.68,5.28,-PI/2,8.83)
-         pier(7.67,z,10.92,.384)
-         arch(7.67,4.83,z+3.75,7.5,3.78,PI/2)
-         for(const h of [8.26,8.56,14.51,14.85])box(edge,7.67,h,z+3.75,.81,.21,7.51)
+         box(stone,7.67,16.29,z+3.75,.47,10.47,7.5)
+         window(7.4,z+3.75,4.54,8.52,-PI/2,12.04)
+         pier(7.67,z,16.92,.384)
+         arch(7.67,7.28,z+3.75,7.5,4.22,PI/2)
+         for(const h of [11.18,11.61,21.11,21.52])box(edge,7.67,h,z+3.75,.81,.21,7.51)
        }else{
          box(stone,-7.67,.68,z+3.75,.66,1.36,7.5)
          box(edge,-7.67,1.41,z+3.75,.81,.14,7.5)
          pier(-7.67,z,1.92,.377)
        }
-       banner(x,5.7,z+.38,1.55,4.3,houses[j])
+       banner(x,7.7,z+.38,1.75,6.1,houses[j])
      }
    }
-   if(j<3)arch(0,6.2,z,10.42,7.96)
+   if(j<3)arch(0,9.1,z,10.42,11.96)
  }
- pier(7.67,45,10.92,.384)
+ pier(7.67,45,16.92,.384)
  for(const s of [-1,1]){
    // A paired oak portal at the foot of the nave, cut below the sight line.
    box(dark,s*4.21,1.87,45,2.01,3.74,.54,-s*.51)
@@ -105,7 +111,7 @@ function tower(t,k,f,detail=false){
    const size=(r+.68-i*.31)/Math.cos(a)
    part(sides===12?t.dodec:base,t.paper,[shade,edge,stone][i],x,-2.56+i*.88,z,size*2,.89,size*2)
  }
- const h=4.93
+ const h=rise(f)-.27
  const span=2*r/Math.cos(a)
  part(sides===8?t.round:t.dodec,t.medallion,'#fff5d8',x,-.053,z,span,.12,span)
  if(!detail){
@@ -140,7 +146,7 @@ function tower(t,k,f,detail=false){
    block(shade,.43,.861,.92)
    block(edge,H,.208,1.04)
    block('#725138',H-.259,.158,.92)
-   if(k==='keep'&&c<.19){
+   if(k==='keep'&&c<.19&&f!==8&&f!==0){
      const R=r-3.03
      const U=x+s*R,V=z+c*R,L=2*R*Math.tan(a)
      pier(U+L*.5*c,V-L*.5*s,2.68,.36)
@@ -152,7 +158,16 @@ function tower(t,k,f,detail=false){
      pier(u+w*.489*c,v-w*.489*s,H,.38)
    }
  }
- if(k==='keep'&&detail)stairs(t)
+ if(k==='keep'&&detail){
+   for(const k of [-1,1]){
+     box(stone,k*7.3,1,1.8,9,2,.43)
+     box(timber,k*7.3,2.08,1.8,9,.21,.53)
+     for(let i=-2;i<=2;i++)box(shade,k*7.3+i*1.73,1.01,1.54,1.47,1.51,.13)
+     t.pier(k*2.84,1.79,3,.29)
+     t.candle(k*2.84,3,1.79,.71)
+   }
+   t.mat(red,0,3.56,5.36,6.21)
+ }
  if(k==='astronomy'||k==='west'){
    for(let j=0;j<8;j++){
      if(j===door)continue
@@ -189,7 +204,7 @@ function tower(t,k,f,detail=false){
 function chamber(t,n,detail,sliced=false){
  const {box,window,arch,pier,panel,mat}=t
  const {w,d,zone}=n,x=n.x*20,z=n.z*20
- const round=drums[zone],h=n.f===0?4.38:4.94
+ const round=drums[zone],h=n.f===9?6.4:rise(n.f)-.38
  if(round){
    tower(t,zone,n.f,detail)
    if(detail){
@@ -207,8 +222,8 @@ function chamber(t,n,detail,sliced=false){
      const span=w/bays,u=x-w/2+(j+.5)*span
      const entry=(zone==='court'||n.id==='8:M')&&(j===Math.floor(bays/2)||j===Math.floor((bays-1)/2))
      if(entry){
-       arch(u,2.9,back,span,1.93)
-       for(const s of [-1,1])pier(u+s*(span/2-.2),back,2.9,.23)
+       arch(u,h*.61,back,span,h*.39)
+       for(const s of [-1,1])pier(u+s*(span/2-.2),back,h*.61,.23)
      }else{
        box(stone,u,h/2,back,span,h,.544)
        window(u,back+.29,span*.56,h-.96,0,.682)
@@ -221,7 +236,7 @@ function chamber(t,n,detail,sliced=false){
      box(shade,u,2.32,z,.482,.139,d)
      box(edge,u,2.47,z,.522,.17,d)
      for(let j=0;j<3;j++)pier(u,z-d*.477+j*d*.475,j===0?h:2.48,.192)
-     if(sliced){box(stone,u,3.65,z,.457,2.56,d);continue}
+     if(sliced){box(stone,u,1.2+h*.5,z,.457,h-2.3,d);continue}
      const len=(w-2.2)/2
      box(shade,x+k*(len+2.2)/2,.44,z+d/2-.25,len,.88,.5)
      box(edge,x+k*(len+2.2)/2,.93,z+d/2-.25,len,.142,.55)
@@ -240,7 +255,7 @@ function chamber(t,n,detail,sliced=false){
        box(shade,u-k*.013,.819,v+.49,.06,1.07,.86)
      }
    }
-   if(n.f>=7&&zone!=='hall'){
+   if(n.f===8&&zone!=='hall'){
      for(let j=0;j<3;j++){
        const v=z+(j-1)*(d-.7)/2
        for(const s of [-1,1]){
@@ -256,12 +271,12 @@ function chamber(t,n,detail,sliced=false){
 // A short piece of the supporting storey is retained under the cut line.
 function courses(t,f){
  const {box,window,pier,arch}=t
- for(const [x,z,w,d] of [[5.6,.24,103,27],[0,28.85,69.8,28],[0,44,24,5],[26,-15.5,36,6]]){
+ for(const [x,z,w,d] of [[-3,.24,128,27],[0,28.85,87,28],[0,44,24,5],[26,-15.5,36,6]]){
    if((f===2||f===3)&&z!==-15.5){
      // Carry the wings around the nave and the hall without filling their voids.
      const low=-11.17
-     if(z===28.85)for(const s of [-1,1])box(stone,s*21.5,low/2-.17,z,26,10,d)
-     if(z===.24)box(stone,-15,low/2-.17,z,60,10,d)
+     if(z===28.85)for(const s of [-1,1])box(stone,s*25.75,low/2-.17,z,34.5,10,d)
+     if(z===.24)box(stone,-26,low/2-.17,z,82,10,d)
      continue
    }
    box(stone,x,-7,z,w,9.57,d)
@@ -280,22 +295,28 @@ function courses(t,f){
 function passages(t,f){
  const {box,pier,arch,join,panel}=t
  courses(t,f)
+ for(const [x,z,w,d,base] of [[-44,-25,39,21,6],[35.3,-20,38.6,14.2,4]]){
+   if(f<base)continue
+   box(stone,x,-6.3,z,w,10.6,d)
+   box(edge,x,-2.78,z,w+.74,.65,d+.74)
+   for(let j=-2;j<=2;j++)t.window(x+j*w/5,z+d/2,3.3,5.62,0,-10.61)
+ }
  // Front cloisters connect the side towers and the gatehouse.
  for(const side of [-1,1]){
-   for(let j=0;j<4;j++){
+   for(let j=0;j<6;j++){
      const x=side*(10.91+j*5.79)
      for(const z of [33.28,39.81]){
        panel(t.tile,'#fae6bb',x,-.44,z,5.79,.871,6.62)
      }
-     if(j===3)continue
+     if(j===5)continue
      pier(x-2.895*side,42.63,3.25,.31)
      arch(x,3.25,42.63,5.79,2.57)
      box(slate,x,5.82,42.63,5.79,.22,.92)
    }
-   pier(side*25.39,42.63,3.25,.31)
+   pier(side*36.97,42.63,3.25,.31)
  }
 
- for(let j=-7;j<=8;j++){
+ for(let j=-12;j<=8;j++){
    const x=j*6
    panel(t.tile,'#f6e7bd',x,-.555,11,6,1.08,6.2)
    box(shade,x,-1.87,11,6,1.55,6.2)
@@ -304,8 +325,8 @@ function passages(t,f){
      arch(x,3.17,8,6,1.74)
    }
  }
- box(dark,0,-1.25,11,93,2.26,7.62)
- for(const [x,z,w,d] of [[0,14.3,70,2.8],[11.86,-3,8,22.9],[29,-15.5,38,4.82],[27.4,-24.1,4.93,18],[37,23,5.66,26],[-37,23,5.66,26]]){
+ box(dark,-10,-1.25,11,127,2.26,7.62)
+ for(const [x,z,w,d] of [[0,14.3,94,2.8],[-23,-2,4,24],[-43,-12,45,4],[36,-31,47,6],[22,-40,5,19],[11.7,-22,6,24],[48,-25,6,36],[11.86,-3,8,22.9],[29,-15.5,38,4.82],[27.4,-24.1,4.93,18],[44,23,5.66,26],[-44,23,5.66,26]]){
    box(stone,x,-1.12,z,w,2.2,d)
  }
  for(const [id,deck] of Object.entries(bridges)){
@@ -348,33 +369,32 @@ export function rooms(scene,b){
  t.group.visible=backdrop.visible=false
  const sun=scene.children.find(o=>o.isDirectionalLight&&o.castShadow)
  const lights=scene.children.filter(o=>o.isPointLight)
- const cursor=new T.Mesh(b.box,b.ink('section index',()=>({color:'#a82812',emissive:0x4b0d04})))
- cursor.visible=false;cursor.scale.set(2.86,.035,.036);cursor.name='storey ribbon';scene.add(cursor)
- let current='',indoor=false
- return (f,id,glow)=>{
+ let current='',indoor=false,clock=null
+ return (f,id,glow,hour)=>{
    t.lamps(glow)
    if(indoor!==(f>=0)){
      indoor=f>=0
-     const span=indoor?6.5:25
+     const span=indoor?9:25
      Object.assign(sun.shadow.camera,{left:-span,right:span,top:span,bottom:-span})
      sun.shadow.camera.updateProjectionMatrix()
      sun.shadow.normalBias=indoor?.002:.021;sun.shadow.bias=indoor?-.000017:-.00015
      for(const l of lights)l.visible=!indoor
      t.group.visible=backdrop.visible=scene.userData.section=indoor
    }
-   cursor.visible=id==='cut'
-   if(cursor.visible)cursor.position.set(-.635,lift(f)/20-.012,.439)
-   const key=cursor.visible?'cut':f+'/'+id
-   if(current===key)return false
-   current=key
+   const key=f+'/'+id
+   if(current===key){clock?.(hour);return false}
+   clock=null;current=key
    if(f<0)return true
    t.start()
    const selected=nodes[id],focus=selected?.kind?selected:null
-   backdrop.position.y=focus?-.205:f===9?-.216:-.728
+   backdrop.position.y=focus?-.205:f===9?-.216:-1.013
    const include=k=>!focus||focus.id===k
-   if(id==='cut'){
-     backdrop.position.y=-.415
-     section(t,all,chamber,stairs)
+   if(id==='vista'){clock=vista(t,b);clock(hour)}
+   else if(['cut','front','rear'].includes(id)){
+     backdrop.position.y=-.96
+     dollhouse(t,b,id,all,{chamber,nave})
+   }else if(focus?.kind==='loft'){
+     loft(t,focus,true)
    }else if(f===9){
      for(const n of all.filter(n=>n.f===9&&include(n.id))){
        chamber(t,{...n,w:n.id==='chamber'?38:17,d:14},!!focus)
@@ -382,8 +402,9 @@ export function rooms(scene,b){
      for(const [p,q] of edges)if(!focus&&p.f===9&&q.f===9)t.join(p.x*20,p.z*20,q.x*20,q.z*20,-.49,.89,4,stone)
    }else{
      if(!focus)passages(t,f)
+     if(id.endsWith(':S'))backdrop.position.y=-1.18
      if(f>=1&&f<=3){
-       t.level((1-f)*5)
+       t.level(-lift(f))
        if(include('1:T'))hall(t,hallBay[0],hallBay[1])
        if(include('1:H'))nave(t)
        t.level(0)
@@ -396,7 +417,7 @@ export function rooms(scene,b){
      for(const n of all.filter(n=>n.f===f&&include(n.id))){
        if(n.kind==='room'&&n.id!=='1:H'&&n.id!=='1:T')chamber(t,n,!!focus)
        if(n.kind==='stair'){
-         if(n.id.endsWith(':S'))stairs(t)
+         if(n.id.endsWith(':S')){if(focus)stairCut(t,f);else well(t,f)}
          else{
            const k=stairTower[n.id.split(':')[1]]
            if(focus||k==='west'||k==='astronomy'){

@@ -16,7 +16,7 @@ export function campus(b,folds){
    g.beginPath();g.arc(384,192,69,0,2*PI);g.moveTo(384,19);g.lineTo(384,365);g.stroke()
    for(const x of [50,718]){g.beginPath();g.arc(x,192,94,0,PI*2);g.stroke()}
  },34)}))
- const x=-15,z=-5
+ const x=-16.84,z=-5.55
  for(const [i,m] of [paper,paper,pitch].entries())add(oval,m,[oak,cream,null][i],x,.03+.029*i,z,8.65-i*.2,4.43-i*.17,1,0,-PI/2)
  for(const s of [-1,1])for(let k=-1;k<=1;k++){
    const X=x+s*3.12,Z=z+.49*k,h=.92-.13*Math.abs(k)
