@@ -1,4 +1,4 @@
-export const extra=['门厅','图书馆','礼堂','球场','湖畔','村庄','同行','地底','跨层','手机分层']
+export const extra=['门厅','天文塔桥门','白昼前厅','月夜礼堂','东西纵剖','楼层俯视','挑空','西廊','双桥','前厅','校医院','公共休息室','厨房','图书馆','礼堂','球场','湖畔','村庄','同行','地底','跨层','手机分层']
 export async function school(page,r,errors){
  const click=s=>page.locator(s).first().click()
  const shot=file=>page.screenshot({path:'.cache/'+file+'.png'})
@@ -26,15 +26,55 @@ export async function school(page,r,errors){
  await click('#home')
  await click('#enter')
  await shot('门厅')
- r.floorInstances=[]
+ await click('#keys');await click('#plan');await verify('plan')
+ if(await page.locator('#names button:visible').count())errors.push('Room keys still visible')
+ await shot('楼层俯视')
+ await page.mouse.click(766,350)
+ if(await page.evaluate(()=>window.atlas.focus)!=='1:T')errors.push('Hall hit test')
+ await click('#enter');await click('#plan');await click('#keys')
+ r.sectionTiming=await page.evaluate(()=>window.atlas.sectionTiming())
+ r.floorInstances=[];r.floorTriangles=[]
  for(let f=0;f<9;f++){
    await click('#floors button:nth-child('+(f+1)+')')
    await verify('floor '+f)
    const n=await page.evaluate(()=>window.atlas.tray)
-   if(n<100)errors.push('Empty floor '+f)
-   r.floorInstances.push(n)
+   if(n.instances<100||!n.triangles)errors.push('Empty floor '+f)
+   errors.push(...n.invalid)
+   r.floorInstances.push(n.instances);r.floorTriangles.push(n.triangles)
+   const frame={2:'挑空',3:'西廊',6:'双桥'}[f]
+   if(frame)await shot(frame)
  }
- for(const [id,image] of [['1:T','礼堂'],['5:A','图书馆'],['pitch','球场'],['lake','湖畔'],['village','村庄']]){
+ await click('#cut')
+ await click('#floors button:nth-child(2)')
+ await verify('section')
+ await shot('东西纵剖')
+ r.cutTiming=await page.evaluate(()=>window.atlas.sectionTiming())
+ const cut=await page.evaluate(()=>window.atlas.tray)
+ r.cutBatches=cut.batchesUsed;r.cutInstances=cut.instances;r.cutTriangles=cut.triangles
+ errors.push(...cut.invalid)
+ if(cut.instances<=Math.max(...r.floorInstances))errors.push('Missing vertical section')
+ await page.mouse.click(851,531)
+ if(await page.evaluate(()=>window.atlas.focus)!=='1:T')errors.push('Vertical section hit test')
+ await click('[data-m=moon]');await seek(5);await shot('月夜礼堂')
+ await click('[data-m=day]')
+ await click('#index');await click('[data-id="1:H"]')
+ await shot('白昼前厅')
+ await click('[data-m=dusk]')
+ await click('#index');await click('[data-id="8:@A"]')
+ for(let step=0;step<2;step++)await page.getByRole('button',{name:'下楼'}).click()
+ if(await page.evaluate(()=>window.atlas.focus)!=='6:@A')errors.push('Tower descent failed')
+ await shot('天文塔桥门')
+ for(const w of [768,1024]){
+   await page.setViewportSize({width:w,height:820})
+   await click('#enter');await verify('tablet '+w)
+ }
+ await page.setViewportSize({width:1280,height:800})
+ const inv=r.withInterior=await page.evaluate(()=>window.atlas.inventory)
+ errors.push(...inv.invalid)
+ for(const t of inv.textures)if(![t.width,t.height].every(x=>Number.isInteger(x)&&x>0&&x<=r.maxTexture))errors.push('Bad indoor texture '+t.name)
+ const bytes=o=>o.textures.reduce((v,t)=>v+t.width*t.height*4*(t.mips?4/3:1),o.bufferBytes)
+ r.gpuWithInteriorEstimateMB=+(r.gpuEstimateMB+(bytes(inv)-bytes(r))/1048576).toFixed(2)
+ for(const [id,image] of [['1:H','前厅'],['3:A','校医院'],['8:K','公共休息室'],['0:T','厨房'],['1:T','礼堂'],['5:A','图书馆'],['pitch','球场'],['lake','湖畔'],['village','村庄']]){
    await click('#index');await click('[data-id="'+id+'"]');await seek(5)
    await shot(image);await verify(id)
    if(id==='5:A'){

@@ -134,3 +134,16 @@ body[data-mode=page] #names button{font-size:12px;padding:3px 8px}
 @media(max-width:700px){
  body.enlarged #frame{background:linear-gradient(var(--base),transparent 35%,transparent 70%,var(--base)),radial-gradient(ellipse,transparent 55%,var(--shade))}
 }
+#section{left:47%;transform:translateX(-50%);top:6%;padding:3px}
+#section button{padding:6px 9px;border-left:1px solid var(--skyline);font-size:13px}
+#story{font:14px Georgia;padding:0 13px;white-space:nowrap}
+body[data-mode=page] #names button{padding:2px 6px;font-size:12px;outline:none;border-color:var(--skyline);box-shadow:0 1px 2px #522c184a}
+@media(max-width:1010px){
+ #section{top:calc(6% + 63px);left:50%}
+}
+@media(max-width:700px){
+ #section{top:calc(7% + 161px)}
+ #section button,#story{font-size:11px}
+ body[data-mode=page] #names button{font-size:10px;padding:2px 4px}
+}
+@media(max-width:700px) and (max-height:675px){#section{top:174px}}

@@ -1,15 +1,15 @@
 {
   "objects": 73,
-  "meshes": 65,
-  "triangles": 143916,
+  "meshes": 64,
+  "triangles": 143928,
   "instances": 5396,
-  "batches": 62,
+  "batches": 60,
   "duplicates": 0,
   "invalid": [],
   "heavy": [],
   "uncached": [],
   "geometries": 41,
-  "materials": 32,
+  "materials": 33,
   "textures": [
     {
       "name": "meadow paper",
@@ -186,57 +186,405 @@
       "mips": true
     },
     {
-      "name": "marbled index",
-      "width": 1024,
-      "height": 768,
+      "name": "section ground",
+      "width": 512,
+      "height": 512,
       "mips": true
     }
   ],
-  "bufferBytes": 936632,
+  "bufferBytes": 827320,
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2 Pro, Unspecified Version)",
   "drawCalls": 63,
-  "loadMs": 692,
-  "cycleMs": 7.1,
+  "loadMs": 795,
+  "cycleMs": 8.1,
   "cycleFps": 60,
-  "frameMs": 6.4,
-  "p95Ms": 9.3,
-  "fps": 60.01,
-  "openingMs": 6.9,
-  "openingFps": 59.99,
-  "followMs": 6.1,
-  "followFps": 59.99,
+  "frameMs": 6.9,
+  "p95Ms": 10.5,
+  "fps": 60,
+  "openingMs": 8.7,
+  "openingFps": 60.01,
+  "followMs": 5.5,
+  "followFps": 60.01,
   "maxTexture": 16384,
-  "gpuEstimateMB": 133.29,
-  "heapMB": 14.9,
-  "hash": "a695252cd2b5452c",
+  "gpuEstimateMB": 130.52,
+  "heapMB": 14.61,
+  "hash": "4a5cccad289597ef",
   "viewport": {
     "width": 1280,
     "height": 800
   },
   "chrome": "159.0.8154.113",
-  "projectMB": 0.75,
-  "htmlBytes": 620769,
+  "projectMB": 0.82,
+  "htmlBytes": 649423,
   "deviceMB": 16384,
-  "rssMB": 699.45,
-  "freeMB": 60731.32,
+  "rssMB": 719.95,
+  "freeMB": 59911.28,
   "requiredMB": 204.63,
   "dependenciesMB": 75,
-  "cacheMB": 157.58,
+  "cacheMB": 198.38,
   "footprintClick": true,
+  "sectionTiming": {
+    "median": 6,
+    "p95": 7.2,
+    "fps": 60
+  },
   "floorInstances": [
-    833,
-    949,
-    714,
-    679,
-    800,
-    1330,
-    695,
-    775,
-    727
+    6634,
+    7805,
+    7333,
+    7543,
+    6157,
+    10267,
+    6126,
+    6026,
+    6318
   ],
+  "floorTriangles": [
+    159852,
+    191464,
+    182060,
+    194308,
+    139508,
+    182484,
+    142780,
+    137440,
+    147736
+  ],
+  "cutTiming": {
+    "median": 5.6,
+    "p95": 6.6,
+    "fps": 60
+  },
+  "cutBatches": [
+    [
+      "section board / card",
+      10557,
+      14336
+    ],
+    [
+      "section ogive / card",
+      328,
+      512
+    ],
+    [
+      "section ogive / stained glass",
+      164,
+      512
+    ],
+    [
+      "section board / inlaid limestone",
+      192,
+      512
+    ],
+    [
+      "section octagonal drum / card",
+      5464,
+      6144
+    ],
+    [
+      "section lancet rib / card",
+      111,
+      360
+    ],
+    [
+      "section pennon / woven arms",
+      15,
+      512
+    ],
+    [
+      "section board / brocade",
+      32,
+      512
+    ],
+    [
+      "section octagonal drum / beeswax light",
+      90,
+      512
+    ],
+    [
+      "section keep drum / card",
+      0,
+      512
+    ],
+    [
+      "section keep drum / rose pavement",
+      0,
+      512
+    ],
+    [
+      "section octagonal drum / rose pavement",
+      0,
+      512
+    ]
+  ],
+  "cutInstances": 16953,
+  "cutTriangles": 341288,
+  "withInterior": {
+    "objects": 85,
+    "meshes": 76,
+    "triangles": 335392,
+    "instances": 13201,
+    "batches": 72,
+    "duplicates": 0,
+    "invalid": [],
+    "heavy": [],
+    "uncached": [],
+    "geometries": 46,
+    "materials": 39,
+    "textures": [
+      {
+        "name": "meadow paper",
+        "width": 3072,
+        "height": 2304,
+        "mips": true
+      },
+      {
+        "name": "wildflower",
+        "width": 256,
+        "height": 128,
+        "mips": true
+      },
+      {
+        "name": "river",
+        "width": 384,
+        "height": 2048,
+        "mips": true
+      },
+      {
+        "name": "underleaf",
+        "width": 512,
+        "height": 256,
+        "mips": true
+      },
+      {
+        "name": "shingles",
+        "width": 256,
+        "height": 512,
+        "mips": true
+      },
+      {
+        "name": "lancet",
+        "width": 256,
+        "height": 512,
+        "mips": true
+      },
+      {
+        "name": "lamps-lancet",
+        "width": 256,
+        "height": 512,
+        "mips": true
+      },
+      {
+        "name": "tracery",
+        "width": 256,
+        "height": 512,
+        "mips": true
+      },
+      {
+        "name": "lamps-tracery",
+        "width": 256,
+        "height": 512,
+        "mips": true
+      },
+      {
+        "name": "dormer",
+        "width": 256,
+        "height": 512,
+        "mips": true
+      },
+      {
+        "name": "lamps-dormer",
+        "width": 256,
+        "height": 512,
+        "mips": true
+      },
+      {
+        "name": "portal",
+        "width": 256,
+        "height": 512,
+        "mips": true
+      },
+      {
+        "name": "lamps-portal",
+        "width": 256,
+        "height": 512,
+        "mips": true
+      },
+      {
+        "name": "pennant",
+        "width": 256,
+        "height": 512,
+        "mips": true
+      },
+      {
+        "name": "rose",
+        "width": 384,
+        "height": 384,
+        "mips": true
+      },
+      {
+        "name": "lamps-rose",
+        "width": 384,
+        "height": 384,
+        "mips": true
+      },
+      {
+        "name": "dial",
+        "width": 384,
+        "height": 384,
+        "mips": true
+      },
+      {
+        "name": "engraved ridges",
+        "width": 384,
+        "height": 256,
+        "mips": true
+      },
+      {
+        "name": "pine",
+        "width": 256,
+        "height": 512,
+        "mips": true
+      },
+      {
+        "name": "sprig print",
+        "width": 192,
+        "height": 192,
+        "mips": true
+      },
+      {
+        "name": "oak ink",
+        "width": 256,
+        "height": 256,
+        "mips": true
+      },
+      {
+        "name": "pitch",
+        "width": 768,
+        "height": 384,
+        "mips": true
+      },
+      {
+        "name": "船 屋",
+        "width": 256,
+        "height": 64,
+        "mips": true
+      },
+      {
+        "name": "霍格莫德站",
+        "width": 256,
+        "height": 64,
+        "mips": true
+      },
+      {
+        "name": "蜂蜜公爵",
+        "width": 256,
+        "height": 64,
+        "mips": true
+      },
+      {
+        "name": "三把扫帚",
+        "width": 256,
+        "height": 64,
+        "mips": true
+      },
+      {
+        "name": "猪头酒吧",
+        "width": 256,
+        "height": 64,
+        "mips": true
+      },
+      {
+        "name": "candlelight",
+        "width": 64,
+        "height": 64,
+        "mips": true
+      },
+      {
+        "name": "black ink",
+        "width": 128,
+        "height": 80,
+        "mips": true
+      },
+      {
+        "name": "stained glass",
+        "width": 256,
+        "height": 512,
+        "mips": true
+      },
+      {
+        "name": "inlaid limestone",
+        "width": 384,
+        "height": 384,
+        "mips": true
+      },
+      {
+        "name": "woven arms",
+        "width": 192,
+        "height": 384,
+        "mips": true
+      },
+      {
+        "name": "brocade",
+        "width": 384,
+        "height": 384,
+        "mips": true
+      },
+      {
+        "name": "compass inlay",
+        "width": 512,
+        "height": 512,
+        "mips": true
+      },
+      {
+        "name": "section ground",
+        "width": 512,
+        "height": 512,
+        "mips": true
+      }
+    ],
+    "bufferBytes": 2788840
+  },
+  "gpuWithInteriorEstimateMB": 136.27,
   "labelShiftPx": 0,
   "errors": [],
   "warnings": [],
-  "delta": {},
-  "compared": null
+  "delta": {
+    "objects": 0,
+    "meshes": 0,
+    "triangles": 0,
+    "instances": 0,
+    "batches": 0,
+    "duplicates": 0,
+    "geometries": 0,
+    "materials": 0,
+    "bufferBytes": 0,
+    "drawCalls": 0,
+    "loadMs": 100,
+    "cycleMs": -0.7,
+    "cycleFps": -0.01,
+    "frameMs": -3.3,
+    "p95Ms": -0.8,
+    "fps": 0,
+    "openingMs": -1,
+    "openingFps": 0.01,
+    "followMs": -3.1,
+    "followFps": 0.01,
+    "maxTexture": 0,
+    "gpuEstimateMB": 0,
+    "heapMB": 0.46,
+    "projectMB": 0,
+    "htmlBytes": 699,
+    "deviceMB": 0,
+    "rssMB": 6.87,
+    "freeMB": 16.18,
+    "requiredMB": 0,
+    "dependenciesMB": 0,
+    "cacheMB": -43.06,
+    "cutInstances": 0,
+    "cutTriangles": 0,
+    "gpuWithInteriorEstimateMB": 0,
+    "labelShiftPx": 0
+  },
+  "compared": "ebf8687911fd5550"
 }

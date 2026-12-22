@@ -15,7 +15,7 @@ let seen=false
 try{seen=!!localStorage.getItem(key)}catch{}
 let time=test||seen?5.7:0,opening=!test&&!seen,mode='home',amount=0,paused=false,enabled=false,mood='dusk',redraw=true
 let dt=1/60,last=0,point=new T.Vector3()
-let updateLabels=true
+let updateLabels=true,changePage=false
 const map=guide(camera,go,()=>{updateLabels=redraw=true;if(test)draw(true,true)})
 function mark(){
  updateLabels=true
@@ -50,10 +50,11 @@ function draw(snap=false,force=false){
  const dest=mode==='secret'?1:0
  amount=snap?dest:T.MathUtils.lerp(amount,dest,.17)
  if(Math.abs(amount-dest)<.001)amount=dest
- const f=update(time,amount,mode==='follow',camera.position,hour,map.floor)
+ const f=update(time,amount,mode==='follow',camera.position,hour,map.floor,map.focus)
  if(enabled&&f.changed&&!snap)audio.play()
  point=f.point
- const moving=cam.aim(mode,point,snap,dt)
+ const moving=cam.aim(mode,point,snap||changePage,dt)
+ changePage=false
  if(!force&&!updateLabels&&mode!=='follow'&&!redraw&&!moving&&!f.fresh&&!f.dirty&&!f.ambient)return
  paint(scene,camera,f.dirty)
  if(moving||snap||force||updateLabels||map.floating){
@@ -64,6 +65,7 @@ function draw(snap=false,force=false){
 function go(dest,keep=false){
  if(enabled)audio.play(true)
  if(opening)time=3.01
+ changePage=mode==='page'||dest==='page'
  opening=false;mode=dest;map.set(dest,keep);cam.reset(dest);mark();redraw=true
  if(test)draw(true,true)
 }
@@ -96,7 +98,8 @@ canvas.onpointermove=e=>{
 canvas.onpointercancel=e=>touches.delete(e.pointerId)
 canvas.onpointerup=e=>{
  touches.delete(e.pointerId)
- if(moved||map.floor>=0||opening||e.button!==0)return
+ if(moved||opening||e.button!==0)return
+ if(map.floor>=0){map.pick(e.clientX,e.clientY);return}
  const shoes=scene.getObjectByName('ink') as T.InstancedMesh
  const matrix=new T.Matrix4(),pos=new T.Vector3()
  for(let i=0;i<shoes.count;i++){
@@ -151,11 +154,10 @@ if(test){
     return {median:+samples[15].toFixed(2),p95:+samples[28].toFixed(2),fps:+(30000/intervals.reduce((a,b)=>a+b,0)).toFixed(2)}
  }
  function seek(t){time=t;draw(true,true)}
- window.atlas={get tray(){
-   const r=inspect(scene)
-   if(r.invalid.length)throw Error(r.invalid.join(','))
-   return scene.getObjectByName('cutaway').count+scene.getObjectByName('interior windows').count
- },get shoe(){
+ window.atlas={get tray(){const root=scene.getObjectByName('castle section');return {...inspect(root),batchesUsed:root.children.map(m=>[m.name,m.count,m.instanceMatrix.count])}},
+ sectionTiming(){return benchmark(4,.05)},
+ get focus(){return map.focus},
+ get inventory(){return inspect(scene)},get shoe(){
    const matrix=new T.Matrix4()
    scene.getObjectByName('ink').getMatrixAt(0,matrix)
    const p=new T.Vector3().setFromMatrixPosition(matrix).project(camera)

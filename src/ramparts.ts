@@ -1,3 +1,4 @@
+import {bridges} from './keep.js'
 import {cut,PI,random} from './bank'
 export const gateHeight=.81
 export const stairHeight=(x,z)=>x< -4.32&&x> -5.39&&z<=1.76?
@@ -55,6 +56,6 @@ export function ramparts(b,folds,slate){
      block('#d4b487',u,height+.02,v,width,.069,.58,a,0,0,base)
    }
  }
- span(-2.42,-2.66,.64,-3.92,4,1.98,.92)
- span(-8.76,.65,-7.4,-1.71,3,1.25,.59)
+ span(...bridges.east)
+ span(...bridges.west)
 }

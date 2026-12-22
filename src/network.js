@@ -1,10 +1,12 @@
 import {places,walks,coord} from './site.js'
-import {chinese,levels,plans,shafts} from './plans.js'
+import {layOut} from './keep.js'
+import {chinese,levels} from './plans.js'
 export const titles=levels.map((s,i)=>['B1','G','1F','2F','3F','4F','5F','6F','7F'][i]+' · '+s).concat('夹页 · 地底秘室')
 export const nodes={},links={},edges=[]
-function node(id,title,f,x,z,kind=''){
+function node(id,title,f,x,z,kind='',w=0,d=0,zone=''){
  if(nodes[id])throw Error('Duplicate '+id)
- nodes[id]={id,title,f,x,z,kind};links[id]=[]
+ title??=chinese[f][id.at(-1).charCodeAt(0)-65]
+ nodes[id]={id,title,f,x,z,kind,w,d,zone};links[id]=[]
 }
 function link(a,b,kind=''){
  if(!nodes[a]||!nodes[b])throw Error(a+' / '+b)
@@ -21,26 +23,8 @@ for(const walk of walks){
  }
 }
 link('lake','dock','boat')
-for(const [f,plan] of plans.entries()){
- const key=k=>f+':'+k
- const add=(k,name,[x,z],type)=>node(key(k),name,f,(x-800)/200,(z-510)/175,type)
- plan.rooms.forEach((pt,i)=>add(String.fromCharCode(i+65),chinese[f][i],pt,'room'))
- for(const [k,p] of Object.entries(plan.pts)){
-   const shaft=shafts.find(s=>'@'+s[0]===k)
-   let title=shaft?.[4]||({S:'中央楼梯',T:f?'礼堂':'厨房',z:'橡木大门',Z:'前庭'})[k]||''
-   if(f===8)title=({'@W':'猫头鹰棚屋','@N':'占卜教室','@R':'拉文克劳休息室'})[k]||title
-   if(f===4&&k==='d')title='独眼女巫'
-   if(f===5&&k==='m')title='镜后通道'
-   add(k,title,p,shaft||k==='S'?'stair':k==='T'?'room':'')
-   if(f&&(shaft||k==='S'))link(key(k),(f-1)+':'+k,'stairs')
- }
- for(const path of plan.paths.split(';')){
-   const ids=path.split(' ').map(key)
-   for(let i=1;i<ids.length;i++)link(ids[i-1],ids[i])
- }
-}
+for(let f=0;f<9;f++)layOut(f,node,link)
 link('1:z','castle','door')
-node('office','校长室',8,3.44,.55,'room');link('8:M','office')
 node('chamber','密室',9,2.4,1,'room');node('pipe','蛇纹水池',9,-2.4,1,'room')
 link('3:H','pipe','secret');link('pipe','chamber')
 const trials=['魔鬼网','飞钥匙室','巨型棋盘','巨怪室','魔药谜题','厄里斯魔镜']
@@ -74,15 +58,7 @@ export function path(a,b,allow=false){
  return []
 }
 
-// Local offsets for the thickness of the walls on the paper model.
-for(const [id,[x,z]] of Object.entries({
- '0:J':[2.44,-.05],'1:B':[-1.47,-1.47],'1:C':[1.47,-1.44],'1:M':[3.41,-.85],
- '1:G':[2.94,1.08],'2:C':[1.03,-1.72],'2:G':[1.04,1.72],'3:K':[-.88,.46],
- '4:B':[-1.06,-1.65],'6:F':[-.81,1.58],'7:C':[.41,-1.43],'7:L':[.54,.85],
- '8:E':[-2.46,1.55],'8:L':[-1.44,1.01],'8:N':[1.91,.55]
-}))Object.assign(nodes[id],{x,z})
 export function footprint(n){
- if(n.kind==='stair')return [.48,.5]
- if(n.id.endsWith(':T'))return [1.98,.76]
+ if(n.f<9)return [n.w/20,n.d/20]
  return [n.id==='chamber'?1.99:.87,.72]
 }

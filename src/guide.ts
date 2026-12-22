@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {titles,nodes,passages,path,links} from './network.js'
+import {drums,lift,sectionBays,stairTower} from './keep.js'
 import {views} from './camera'
 import {signature} from './lettering'
 import {places} from './site.js'
@@ -29,13 +30,24 @@ export function guide(camera,move,refresh){
  const names=$('names'),entries=$('entries'),floors=$('floors'),route=$('route')
  const party=[...$('party').children] as HTMLElement[]
  party.forEach((el,i)=>signature(el,['夜游者','守林人','巡夜人'][i]))
+ let overhead=false,showNames=true
  let mode='',floor=-1,focus='',legs=[],index=0,anchors=[],secret=false,caption=''
  function open(f=-1,id=''){
    const n=nodes[id]
    if(f<0){move(id||'home',true);return}
    focus=id;floor=f
-   const close=n&&n.kind!=='stair'
-   views.page=close?[n.x,.25,n.z,n.id.endsWith(':T')?2.7:1.68,n.id.endsWith(':T')?1.74:1.27,.88,.2]:[0,0,.11,10.43,9.84,2.3,0]
+   const close=n&&n.kind
+   const drum=drums[n?.zone]||drums[stairTower[id.split(':')[1]]]
+   const W=Math.max(n?.w||14,n?.d||14,drum?drum.r*1.81:0)/20
+   views.page=close?(id==='1:T'?[n.x,.36,n.z+.127,2.54,2.13,.72,-.43]:id==='1:H'?[0,.22,1.69,1.94,2.81,.74,-.57]:[drum?drum.at[0]/20:n.x,.136,(drum?drum.at[1]/20:n.z)+W*.054,W*1.64,W*1.66,1.14,-.34]):[.54,-.15,.54,12.48,7.25,1.12,-.088]
+   if(id==='cut')views.page=[.34,1.16,0,6.71,5.16,.186,-.142]
+   else if(overhead){
+     const v=views.page
+     v[1]=0;v[2]=drum?drum.at[1]/20:n?.z??.4
+     v[3]=close?Math.max(v[3],W*1.42):12.62
+     v[4]=close?Math.max(v[4],W*1.52):7.56
+     v[5]=130;v[6]=0
+   }
    move('page',true)
  }
  function visit(id){
@@ -103,13 +115,25 @@ export function guide(camera,move,refresh){
  $('index').onclick=()=>dialog(false)
  $('pass').onclick=()=>dialog(true)
  $('enter').onclick=()=>{legs=[];secret=false;open(1)}
+ $('cut').onclick=()=>open(floor,focus==='cut'?'':'cut')
+ $('plan').onclick=()=>{overhead=!overhead;open(floor,focus)}
+ $('keys').onclick=()=>{showNames=!showNames;$('keys').textContent=showNames?'隐去房名':'标注房名';refresh()}
  group.onchange=track.onchange=refresh
  function set(next,keep){
    mode=next
    if(!keep){legs=[];secret=false}
    if(mode!=='page'){floor=-1;focus=''}
    anchors=[];names.replaceChildren();floors.replaceChildren()
-   floors.hidden=floor<0
+   floors.hidden=$('section').hidden=floor<0
+   if(floor>=0){
+     const level=lift(floor)
+     $('story').textContent=floor===9?'地底夹页':titles[floor].split(' · ')[0]+'  /  '+(level>0?'+':'')+level+' m'
+     $('plan').textContent=overhead?'斜剖':'俯视'
+     $('keys').hidden=!!focus
+     $('cut').hidden=floor===9||legs.length>0
+     $('cut').textContent=focus==='cut'?'返回本层':'纵剖'
+     $('plan').hidden=focus==='cut'
+   }
    route.hidden=!legs.length
    const item=(id,text,pos,click)=>{
      const el=button(names,text,click)
@@ -118,11 +142,12 @@ export function guide(camera,move,refresh){
    if(floor>=0){
      for(let f=0;f<9;f++){
        const j=f
-       button(floors,titles[f].split(' · ')[0],()=>{legs=[];secret=false;open(j)}).setAttribute('aria-pressed',String(f===floor))
+       button(floors,titles[f].split(' · ')[0],()=>{legs=[];secret=false;open(j,focus==='cut'?'cut':'')}).setAttribute('aria-pressed',String(f===floor))
      }
-     const choices=focus&&nodes[focus].kind!=='stair'?[]:list.filter(n=>n.f===floor&&(!focus||focus===n.id)&&(n.id!=='8:G'||secret))
-     choices.sort((a,b)=>Number(b.kind==='room')-Number(a.kind==='room'))
-     for(const n of choices)item(n.id,n.title,[n.x,.36,n.z+.25],()=>{
+     const choices=focus?[]:list.filter(n=>n.f===floor&&(n.id!=='8:G'||secret))
+     const rank=n=>n.id==='1:T'||n.id==='1:H'||n.id==='5:A'?3:n.kind==='room'?2:1
+     choices.sort((a,b)=>rank(b)-rank(a))
+     for(const n of choices)item(n.id,n.title,[n.x,.11,n.z+.125],()=>{
        if(legs.length){legs=[];route.hidden=true}
        if(n.id==='1:z'||n.id==='1:Z')move('castle')
        else open(floor,n.id)
@@ -176,7 +201,10 @@ export function guide(camera,move,refresh){
      busy.push(el.getBoundingClientRect())
    }
    for(const [el,v] of anchors){
-     el.hidden=opening
+     const node=nodes[el.id]
+     const sparse=floor>=0&&!overhead&&camera.right-camera.left>9&&!legs.length
+     const primary=node&&(/礼堂|前厅|塔|教工室|庭院|大门|中央楼梯|接待|厨房|药课|魔法|禁廊|图书馆|禁书|浴室|格兰|校长|盥洗|医院|赫奇|斯莱|黑魔|占卜|变形|魔咒|工程|入口|星图|肖像|书房|储藏|自习|研究|镜后|密室/.test(node.title))
+     el.hidden=opening||floor>=0&&(!showNames||sparse&&!primary)
      if(el.hidden)continue
      if(mode==='home'&&camera.right-camera.left>36&&['grove','hollow','dock','gate','court','field'].includes(el.id)){el.hidden=true;continue}
      const [x,y]=project(v)
@@ -196,5 +224,29 @@ export function guide(camera,move,refresh){
    }
    for(const p of document.querySelectorAll('#thread path'))p.setAttribute('d',d)
  }
- return {layout,set,get floating(){return track.checked},get floor(){return floor},get hint(){return focus?nodes[focus].title:titles[floor]||places[mode]?.[0]}}
+ function pick(x,y){
+   if(floor<0||focus&&focus!=='cut')return
+   const ray=new T.Raycaster()
+   ray.setFromCamera(new T.Vector2(2*x/innerWidth-1,1-2*y/innerHeight),camera)
+   if(focus==='cut'){
+     const p=ray.ray.intersectPlane(new T.Plane(new T.Vector3(0,0,1),-.36),new T.Vector3())
+     if(!p)return
+     const f=Math.floor(p.y*4)+1
+     if(f<0||f>8)return
+     const n=list.find(n=>sectionBays(n)&&Math.abs(n.x-p.x)*40<=n.w&&(n.f===f||n.id==='1:T'&&f>=2&&f<=3))
+     if(n)open(n.f,n.id)
+     else if(Math.abs(p.x)<.32)open(f,f+':S')
+     return
+   }
+   const hit=ray.ray.intersectPlane(new T.Plane(new T.Vector3(0,1,0),0),new T.Vector3())
+   if(!hit)return
+   const n=list.filter(n=>n.f===floor&&n.kind&&(n.id!=='8:G'||secret)).find(n=>
+     Math.abs(hit.x-n.x)*40<=(n.w||17)&&Math.abs(hit.z-n.z)*40<=(n.d||14))
+   if(n){legs=[];open(floor,n.id)}
+ }
+ return {layout,set,pick,get floating(){return track.checked},get floor(){return floor},get focus(){return focus},get hint(){
+   if(focus==='cut')return '东西纵剖 · 点房间进入'
+   if(focus)return nodes[focus].title+(/:@W$/.test(focus)?' · 2F 接西廊':/:@A$/.test(focus)?' · 5F 接高架桥':'')
+   return titles[floor]||places[mode]?.[0]
+ }}
 }

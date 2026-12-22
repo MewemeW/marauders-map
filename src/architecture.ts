@@ -1,3 +1,4 @@
+import {ranges,towers} from './keep.js'
 import {ramparts,gateHeight} from './ramparts'
 import {PI,cut,texture} from './bank'
 export function architecture(b,prints,folds){
@@ -74,14 +75,14 @@ export function architecture(b,prints,folds){
  }
  function castle(){
    ramparts(b,folds,roofFace)
-   tower(-8.76,.65,.56,1.92,1.43,8,.51)
-   tower(.57,-3.85,.574,2.57,1.89,8,1.01)
+   tower(...towers.west)
+   tower(...towers.astronomy)
    tower(.99,-3.16,.218,1.85,.97,6,1.08)
-   hall(-4.53,-2.1,5.52,2.17,1.38,.54)
-   tower(-4.82,-2.81,1.06,4.11,2.94,12,.26)
-   tower(-3.48,-3.61,.48,3.26,2.02,8,.6)
-   tower(-2.43,-2.92,.58,2.64,2.08,8,.89)
-   tower(-7.32,-1.77,.58,2.96,1.87,8,.77)
+   hall(...ranges.transept)
+   tower(...towers.keep)
+   tower(...towers.north)
+   tower(...towers.east)
+   tower(...towers.raven)
    tower(-7.89,-1.06,.29,1.78,1.39,6,.66)
    tower(-6.1,-2.86,.32,3.41,1.7,8,.62)
    tower(-4.09,-2.74,.26,3.87,1.45,8,.67)
@@ -89,9 +90,9 @@ export function architecture(b,prints,folds){
    for(const [x,z,h,spire] of [[-6.2,-1.81,3.17,1.6],[-3.34,-1.57,3.01,1.25],[-7.8,-2.38,2.67,1.15],[-2.72,-2,2.75,1.4]]){
      tower(x,z,.2,h,spire,6,.63)
    }
-   hall(-4.85,-.64,3.53,1.69,1.35,.24,true)
-   tower(-6.61,-.06,.54,2.22,1.36,8,.44)
-   tower(-3.1,-.1,.46,2.02,1.45,8,.55)
+   hall(...ranges.vestibule)
+   tower(...towers.southwest)
+   tower(...towers.southeast)
    // Twin pairs of paper lancets cut through the covered passage.
    const edge=shape('gothic arcade',()=>cut([[-.5,0],[-.37,0],[-.37,.56],[-.29,.69],[0,.87],[.29,.69],[.37,.56],[.37,0],[.5,0],[.5,1],[-.5,1]],.064))
    const arcade=fold(-4.85,.23,.49)

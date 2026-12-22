@@ -10,14 +10,14 @@ import * as T from 'three'
 export function macro(renderer){
  const screen=new T.Scene(), ortho=new T.OrthographicCamera(-1,1,1,-1,0,2)
  const rt=new T.WebGLRenderTarget(1,1,{samples:4,depthTexture:new T.DepthTexture(1,1,T.UnsignedIntType),colorSpace:T.SRGBColorSpace})
- const u={glow:{value:1},ink:{value:rt.texture},zbuf:{value:rt.depthTexture},pixel:{value:new T.Vector2()},span:{value:1},exposure:{value:1},closeUp:{value:0}}
+ const u={section:{value:0},glow:{value:1},ink:{value:rt.texture},zbuf:{value:rt.depthTexture},pixel:{value:new T.Vector2()},span:{value:1},exposure:{value:1},closeUp:{value:0}}
  const shader=new T.ShaderMaterial({depthWrite:false,depthTest:false,uniforms:u,
  vertexShader:`varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}`,
  fragmentShader:`
  varying vec2 v;
  uniform sampler2D ink,zbuf;
  uniform vec2 pixel;
- uniform float span,exposure,closeUp,glow;
+ uniform float span,exposure,closeUp,glow,section;
  float Z(vec2 p){return texture2D(zbuf,p).r*99.9;}
  float occlusion(float dz, float dist){
    return smoothstep(.006,.45*dist+.01,dz)*(1.-smoothstep(.8*dist+.1,2.8*dist+.18,dz));
@@ -63,6 +63,13 @@ export function macro(renderer){
    float peak=max(col.r,max(col.g,col.b));
    if(peak>.62)col*=mix((.62+.32*(1.-exp(-((peak-.62)/.32))))/peak,1.,glow);
    vec3 result=pow(max(vec3(0.),col),vec3(.45455));
+   // Trace fine umber strokes on cut edges only. Opposed samples cancel sloping planes.
+   if(section>.5){
+     vec2 dx=vec2(pixel.x,0.),dy=vec2(0.,pixel.y);
+     float stroke=max(2.*depth-Z(v+dx)-Z(v-dx),2.*depth-Z(v+dy)-Z(v-dy));
+     float opacity=smoothstep(1.2*pitch,5.*pitch,stroke);
+     result=mix(result,result*vec3(.69,.6,.52),opacity*(1.-.45*smoothstep(4.,10.,span)));
+   }
    float grain=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))-.5;
    result+=grain*.035;
    gl_FragColor=vec4(result,1.);
@@ -73,8 +80,9 @@ export function macro(renderer){
  }
  function draw(scene,camera){
    u.glow.value=scene.userData.glow
+   u.section.value=scene.userData.section?1:0
    u.span.value=camera.right-camera.left
-   u.closeUp.value=Math.min(1,Math.max(0,(21-u.span.value)/12))
+   u.closeUp.value=scene.userData.section?0:Math.min(1,Math.max(0,(21-u.span.value)/12))
    u.exposure.value=renderer.toneMappingExposure
    renderer.setRenderTarget(rt);renderer.render(scene,camera)
    renderer.setRenderTarget(null);renderer.render(screen,ortho)
