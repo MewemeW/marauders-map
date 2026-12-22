@@ -60,7 +60,7 @@ function ribs(){
 // All workshop dimensions are metres. Batches are created on first use and reused across floors.
 export function workshop(scene,b){
  const group=new T.Group();group.name='castle section';group.scale.setScalar(.05);scene.add(group)
- let offsetY=0,offsetX=0,offsetZ=0
+ let room="",scale=1,offsetY=0,offsetX=0,offsetZ=0
  const batches=new Map(),obj=new T.Object3D(),color=new T.Color()
  obj.rotation.order='YXZ'
  const geo=(name,make)=>b.shape(name,make)
@@ -88,19 +88,27 @@ export function workshop(scene,b){
  const tile=print('inlaid limestone',384,384,tiles),rug=print('brocade',384,384,damask)
  const lead=print('stained glass',256,512,glass),silk=print('woven arms',192,384,arms)
  lead.emissiveMap=lead.map;lead.emissive.set('#ffbb74')
+ // Reuse one warm bounce for all cutaway pieces, independent of the exterior sun.
+ const interior=b.ink('candlelit card',()=>({emissive:0xffcd90}))
+ interior.onBeforeCompile=shader=>{
+   shader.fragmentShader=shader.fragmentShader.replace('#include <emissivemap_fragment>',
+     'totalEmissiveRadiance *= diffuseColor.rgb;')
+ }
  const glow=b.ink('beeswax light',()=>({emissive:0xffad40}))
  function part(g,m,c,x,y,z,w,h,d,a=0,rx=0,rz=0){
+   if(room&&m===b.paper)m=interior
    const key=g.id+'/'+m.id
    let mesh=batches.get(key)
    if(!mesh){
-     const capacity=m.name==='gate hands'?2:g.name==='rock strata'?1024:g===b.box&&m===b.paper?36864:g===round&&m===b.paper?16384:g===rib?1280:g===crown||m===tile||m.name==='tracery'||g===orb?1536:512
+     const capacity=m.name==='gate hands'?2:g.name==='rock strata'?1024:g===b.box&&m===interior?4096:g===round&&m===interior?2048:g===b.box&&m===b.paper?36864:g===round&&m===b.paper?16384:g===rib?1280:g===crown||m===tile||m.name==='tracery'||g===orb?1536:512
      mesh=new T.InstancedMesh(g,m,capacity)
      mesh.name='section '+(g.name||'board')+' / '+m.name;mesh.frustumCulled=false
      mesh.castShadow=m!==glow;mesh.receiveShadow=true;mesh.count=0
      group.add(mesh);batches.set(key,mesh)
    }
    if(mesh.count>=mesh.instanceMatrix.count)throw Error('Section capacity '+mesh.name)
-   obj.position.set(x+offsetX,y+offsetY,z+offsetZ);obj.scale.set(w,h,d);obj.rotation.set(rx,a,rz)
+   obj.position.set(x*scale+offsetX,y*scale+offsetY,z*scale+offsetZ);obj.scale.set(w*scale,h*scale,d*scale);obj.rotation.set(rx,a,rz)
+   if(room)(mesh.userData.rooms??=[])[mesh.count]=room
    obj.updateMatrix();mesh.setMatrixAt(mesh.count,obj.matrix);mesh.setColorAt(mesh.count++,color.set(c))
    return mesh
  }
@@ -147,12 +155,12 @@ export function workshop(scene,b){
  const ring=geo('brass bezel',()=>new T.TorusGeometry(.475,.025,5,36))
  const ball=(c,x,y,z,r,h=2*r)=>part(orb,b.paper,c,x,y,z,2*r,h,2*r)
  const hoop=(c,x,y,z,d,a=0,p=0)=>part(ring,b.paper,c,x,y,z,d,d,d,a,p)
- return {orb,ring,ball,hoop,print,geo,dodec:geo('keep drum',()=>new T.CylinderGeometry(.5,.5,1,12,1,false,PI/12)),medallion,paper:b.paper,part,panel,box,drum,mat,pier,arch,window,banner,candle,join,tile,rug,round,group,
-   origin(x,z){offsetX=x;offsetZ=z},level(y){offsetY=y},start(){offsetY=offsetX=offsetZ=0;for(const m of batches.values())m.count=0},
+ return {glow,orb,ring,ball,hoop,print,geo,dodec:geo('keep drum',()=>new T.CylinderGeometry(.5,.5,1,12,1,false,PI/12)),medallion,paper:b.paper,part,panel,box,drum,mat,pier,arch,window,banner,candle,join,tile,rug,round,group,
+   origin(x,z,s=1,id=""){room=id;scale=s;offsetX=x;offsetZ=z},level(y){offsetY=y},start(){offsetY=offsetX=offsetZ=0;for(const m of batches.values()){m.count=0;if(m.userData.rooms)m.userData.rooms.length=0}},
    finish(){for(const m of batches.values()){
-     m.visible=m.count>0
+     m.visible=m.count>0;m.boundingSphere=null
      if(m.count){m.instanceMatrix.needsUpdate=true;m.instanceColor.needsUpdate=true}
    }},
-   lamps(k){lead.emissiveIntensity=.24+k*.95;glow.emissiveIntensity=1+k*2}
+   lamps(k){interior.emissiveIntensity=.09+.26*k;lead.emissiveIntensity=.24+k*.95;glow.emissiveIntensity=1+k*2}
  }
 }

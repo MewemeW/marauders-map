@@ -75,6 +75,9 @@ export function architecture(b,prints,folds){
  }
  function castle(){
    ramparts(b,folds,roofFace)
+   b.castle(castleWalls)
+ }
+ function castleWalls(){
    tower(...towers.west)
    tower(...towers.astronomy)
    tower(2-0.01,-4.09,.218,2.47,1.19,6,1.08)

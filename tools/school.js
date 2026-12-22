@@ -1,5 +1,6 @@
+import {interaction} from './interaction.js'
 const samples=[['0:F', '斯莱特林'], ['0:G', '赫奇帕奇'], ['8:D', '拉文克劳'], ['lionBed', '格兰芬多宿舍'], ['eagleBed', '拉文克劳宿舍'], ['0:D', '斯莱特林宿舍'], ['0:H', '赫奇帕奇宿舍'], ['office', '校长室'], ['0:A', '魔药课'], ['2:M', '黑魔法防御'], ['2:A', '变形术'], ['4:F', '魔咒课'], ['8:E', '占卜教室']]
-export const extra=[...samples.map(s=>s[1]),'大楼梯','月夜剖景','城堡剖景','白昼剖景','整堡剖面','门楼剖面','后塔剖面','门厅','天文塔桥门','白昼前厅','月夜礼堂','东西纵剖','楼层俯视','挑空','西廊','双桥','前厅','校医院','公共休息室','厨房','图书馆','礼堂','球场','湖畔','村庄','同行','地底','跨层','手机分层']
+export const extra=['西塔内景','东塔内景','教室连廊','校长室与书库','湖岸剖景','手机整堡','手机西塔',...samples.map(s=>s[1]),'大楼梯','月夜剖景','城堡剖景','白昼剖景','整堡剖面','门楼剖面','后塔剖面','门厅','天文塔桥门','白昼前厅','月夜礼堂','东西纵剖','楼层俯视','挑空','西廊','双桥','前厅','校医院','公共休息室','厨房','图书馆','礼堂','球场','湖畔','村庄','同行','地底','跨层','手机分层']
 export async function school(page,r,errors){
  const click=s=>page.locator(s).first().click()
  const shot=file=>page.screenshot({path:'.cache/'+file+'.png'})
@@ -25,21 +26,26 @@ export async function school(page,r,errors){
  await seek(5.5)
  if(Math.abs((await page.evaluate(()=>window.atlas.shoe[0]))-x)<50)errors.push('Pan failed')
  await click('#home')
+ await interaction(page,r,errors,shot)
  await click('#enter')
  await shot('城堡剖景');await verify('vista')
  const illustrated=await page.evaluate(()=>window.atlas.tray)
  r.vistaInstances=illustrated.instances;r.vistaTriangles=illustrated.triangles
  errors.push(...illustrated.invalid)
  r.vistaTiming=await page.evaluate(()=>window.atlas.sectionTiming())
- if(await page.locator('#names.ribbons button:visible').count()!==6)errors.push('Missing ribbon')
+ if(await page.locator('#names.ribbons button:visible').count()!==10)errors.push('Missing ribbon')
  await click('[data-m=moon]');await seek(5);await shot('月夜剖景')
  await click('#keys')
  const points=await page.evaluate(()=>window.atlas.exhibitPoints())
+ r.vistaParts=await page.evaluate(()=>window.atlas.roomParts)
+ r.vistaIds=points.map(([id])=>id)
+ for(const id of ['8:K','8:D','0:F','0:G','lionBed','eagleBed','0:D','0:H','office','0:A','8:E','4:F','2:M','2:A','6:K','2:C'])if(!r.vistaIds.includes(id)||!(r.vistaParts[id]>100))errors.push('Missing vista '+id)
  for(const [id,x,y] of points){
    await page.mouse.click(x,y)
    if(await page.evaluate(()=>window.atlas.focus)!==id)errors.push('Diorama hit '+id)
    if(id==='1:S')await shot('大楼梯')
-   await click('#enter')
+   await page.mouse.click(91,182)
+   if(await page.evaluate(()=>window.atlas.focus)!=='vista')errors.push('Failed to return from '+id)
  }
  await click('#keys')
  await click('[data-m=day]');await seek(5);await shot('白昼剖景')
@@ -57,7 +63,9 @@ export async function school(page,r,errors){
  await shot('楼层俯视')
  await page.mouse.click(752,394)
  if(await page.evaluate(()=>window.atlas.focus)!=='1:T')errors.push('Hall hit test')
- await click('#enter');await click('#cut');await click('#plan');await click('#keys')
+ await page.mouse.click(91,182)
+ if(!await page.locator('#plan').isVisible()||await page.locator('#plan').textContent()!=='斜剖')errors.push('Lost plan')
+ await click('#plan');await click('#keys')
  r.sectionTiming=await page.evaluate(()=>window.atlas.sectionTiming())
  r.floorInstances=[];r.floorTriangles=[]
  for(let f=0;f<9;f++){
@@ -82,6 +90,8 @@ export async function school(page,r,errors){
  await page.mouse.click(738,586)
  if(await page.evaluate(()=>window.atlas.focus)!=='1:T')errors.push('Vertical section hit test')
  await click('[data-m=moon]');await seek(5);await shot('月夜礼堂')
+ await page.mouse.click(91,182)
+ if(await page.evaluate(()=>window.atlas.focus)!=='cut')errors.push('Lost cut')
  await click('[data-m=day]')
  await click('#index');await click('[data-id="1:H"]')
  await shot('白昼前厅')

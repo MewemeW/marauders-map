@@ -46,7 +46,7 @@ export function bank(scene:T.Scene){
  }
  box.setAttribute('cutRim',new T.BufferAttribute(new Float32Array(box.attributes.position.count),1))
  const paper=ink('card',()=>({}))
- let frame=null
+ let frame=null,castle=false
  function inset(cx,cz,x,z,s,draw){
    frame=new T.Matrix4().makeScale(s,s,s).setPosition(x-cx*s,0,z-cz*s)
    draw();frame=null
@@ -57,7 +57,7 @@ export function bank(scene:T.Scene){
    if(!sets.has(k))sets.set(k,{g,m,items:[]})
    const local=new T.Matrix4().compose(new T.Vector3(x,y,z),new T.Quaternion().setFromEuler(new T.Euler(rx,ry,rz,'YXZ')),new T.Vector3(w,h,d))
    if(frame)local.premultiply(frame)
-   sets.get(k).items.push({local,color:color===null?white:new T.Color(color),hinge})
+   sets.get(k).items.push({castle,local,color:color===null?white:new T.Color(color),hinge})
  }
  function block(color,x,y,z,w,h,d,ry=0,rx=0,rz=0,hinge=null){add(box,paper,color,x,y,z,w,h,d,ry,rx,rz,hinge)}
  const dynamic=[],tmp=new T.Matrix4()
@@ -72,6 +72,7 @@ export function bank(scene:T.Scene){
      }
      const mesh=new T.InstancedMesh(g,m,items.length)
      mesh.name=g.name+' '+m.name;mesh.castShadow=mesh.receiveShadow=true
+     if(items.some(o=>o.castle))mesh.userData.castle=Uint8Array.from(items,o=>Number(o.castle))
      items.forEach(({local,color,hinge},i)=>{
        mesh.setMatrixAt(i,local);mesh.setColorAt(i,color)
        if(hinge)dynamic.push({mesh,i,local,hinge})
@@ -85,8 +86,8 @@ export function bank(scene:T.Scene){
    for(const {mesh,i,local,hinge} of dynamic){
      if(!hinge.dirty)continue
      mesh.setMatrixAt(i,tmp.multiplyMatrices(hinge.matrix,local))
-     mesh.instanceMatrix.needsUpdate=true
+     mesh.instanceMatrix.needsUpdate=true;mesh.boundingSphere=null
    }
  }
- return {inset,shape,ink,add,block,paper,box,assemble,update}
+ return {castle(draw){castle=true;draw();castle=false},inset,shape,ink,add,block,paper,box,assemble,update}
 }

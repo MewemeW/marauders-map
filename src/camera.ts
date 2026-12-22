@@ -23,10 +23,25 @@ export function lens(){
    camera.lookAt(center);camera.updateProjectionMatrix();camera.updateMatrixWorld()
    return Math.abs(zoom-scale/targetZoom)+Math.abs(targetYaw-yaw)+Math.abs(pitch-near[5])+center.distanceTo(goal)>.001
  }
- return {camera,aim,reset(mode){targetYaw=views[mode]?.[6]??(mode==='home'?-.04:-.17);targetZoom=1;pan.set(0,0,0)},
+ return {camera,aim,save(){return {targetYaw,targetZoom,pan:pan.clone()}},
+ reset(mode,pose=null){
+   if(pose){targetYaw=pose.targetYaw;targetZoom=pose.targetZoom;pan.copy(pose.pan);return}
+   targetYaw=views[mode]?.[6]??(mode==='home'?-.04:-.17);targetZoom=1;pan.set(0,0,0)},
  slide(dx,dy){
    const x=-dx*zoom/innerWidth,z=-dy*zoom/innerWidth*Math.hypot(1,pitch)/pitch
    pan.x+=x*Math.cos(yaw)+z*Math.sin(yaw);pan.z+=z*Math.cos(yaw)-x*Math.sin(yaw)
    pan.clampScalar(-22,22)
- },spin(dx){targetYaw+=dx},magnify(k){targetZoom=T.MathUtils.clamp(targetZoom*k,.84,10)}}
+ },spin(dx){targetYaw+=dx},magnify(k,x=innerWidth/2,y=innerHeight/2){
+   const next=T.MathUtils.clamp(targetZoom*k,.84,10)
+   // Hold the paper under the cursor, even across a burst of wheel events.
+   if(x!==innerWidth/2||y!==innerHeight/2){
+     const scale=Math.max(views.page[3],views.page[4]*innerWidth/innerHeight)
+     const step=scale*(1/targetZoom-1/next)/innerWidth
+     const u=(x-innerWidth/2)*step,v=(y-innerHeight/2)*step*Math.hypot(1,pitch)/pitch
+     pan.x+=u*Math.cos(targetYaw)+v*Math.sin(targetYaw)
+     pan.z+=v*Math.cos(targetYaw)-u*Math.sin(targetYaw)
+     pan.clampScalar(-22,22)
+   }
+   targetZoom=next
+ }}
 }

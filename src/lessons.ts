@@ -3,7 +3,7 @@ import {plant,orrery} from './houses'
 import {PI} from './bank'
 const palette=[moss,'#ae4940','#6f4571','#36908d','#d98633']
 const both=[-1,1]
-function chalk(g,w,h){
+export function chalk(g,w,h){
  g.fillStyle='#223e39';g.fillRect(0,0,w,h)
  g.strokeStyle='#e1d2a9';g.fillStyle='#e6dcba';g.lineWidth=2
  for(let j=0;j<3;j++){

@@ -18,7 +18,7 @@ try{seen=!!localStorage.getItem(key)}catch{}
 let time=test||seen?5.7:0,opening=!test&&!seen,mode='home',amount=0,paused=false,enabled=false,mood='dusk',redraw=true
 let dt=1/60,last=0,point=new T.Vector3()
 let updateLabels=true,changePage=false
-const map=guide(camera,go,()=>{updateLabels=redraw=true;if(test)draw(true,true)})
+const map=guide(camera,cam.save,go,()=>{updateLabels=redraw=true;if(test)draw(true,true)})
 function mark(){
  updateLabels=true
  for(const id of ['home','follow','secret'])$(id).setAttribute('aria-pressed',String(mode===id))
@@ -64,11 +64,11 @@ function draw(snap=false,force=false){
  }
  redraw=moving||f.dirty||(!paused&&f.rolling)
 }
-function go(dest,keep=false){
+function go(dest,keep=false,pose=null){
  if(enabled)audio.play(true)
  if(opening)time=3.01
  changePage=mode==='page'||dest==='page'
- opening=false;mode=dest;map.set(dest,keep);cam.reset(dest);mark();redraw=true
+ opening=false;mode=dest;map.set(dest,keep);cam.reset(dest,pose);mark();redraw=true
  if(test)draw(true,true)
 }
 $('home').onclick=$('skip').onclick=()=>go('home')
@@ -91,29 +91,52 @@ canvas.onpointermove=e=>{
  if(!touches.has(e.pointerId))return
  const old=touches.get(e.pointerId),before=touches.size===2?dist():0
  touches.set(e.pointerId,{x:e.clientX,y:e.clientY})
- if(before)cam.magnify(dist()/before)
+ if(before){
+   const [a,b]=[...touches.values()]
+   if(map.focus==='vista')cam.magnify(dist()/before,(a.x+b.x)/2,(a.y+b.y)/2)
+   else cam.magnify(dist()/before)
+ }
  else if(e.buttons===2||e.shiftKey)cam.spin((e.clientX-old.x)*.006)
  else cam.slide(e.clientX-old.x,e.clientY-old.y)
  if(Math.hypot(e.clientX-downX,e.clientY-downY)>3)moved=true
  redraw=true
 }
-canvas.onpointercancel=e=>touches.delete(e.pointerId)
+canvas.onpointercancel=e=>{touches.delete(e.pointerId);moved=true}
+const ray=new T.Raycaster()
+function hit(x,y,objects){
+ ray.setFromCamera(new T.Vector2(x*2/innerWidth-1,1-y*2/innerHeight),camera)
+ return ray.intersectObjects(objects.filter(o=>o.visible&&o.isMesh&&o.count!==0),false)[0]
+}
 canvas.onpointerup=e=>{
- touches.delete(e.pointerId)
- if(moved||opening||e.button!==0)return
- if(map.floor>=0){map.pick(e.clientX,e.clientY);return}
+ if(!touches.delete(e.pointerId)||moved||opening||e.button!==0||e.shiftKey||Math.hypot(e.clientX-downX,e.clientY-downY)>3)return
+ const {clientX:x,clientY:y}=e
+ if(map.floor>=0){
+   const piece=hit(x,y,scene.getObjectByName('castle section').children)
+   if(piece)map.pick(x,y,piece)
+   else map.back()
+   return
+ }
  const shoes=scene.getObjectByName('ink') as T.InstancedMesh
  const matrix=new T.Matrix4(),pos=new T.Vector3()
  for(let i=0;i<shoes.count;i++){
    shoes.getMatrixAt(i,matrix)
    pos.setFromMatrixPosition(matrix).project(camera)
-   if(Math.hypot(e.clientX-innerWidth*(1+pos.x)/2,e.clientY-innerHeight*(1-pos.y)/2)<28){go('follow');break}
+   if(Math.hypot(e.clientX-innerWidth*(1+pos.x)/2,e.clientY-innerHeight*(1-pos.y)/2)<Math.min(28,Math.max(10,innerWidth*.21/(camera.right-camera.left)))){go('follow');return}
+ }
+ if(mode==='home'||mode==='castle'){
+   const piece=hit(x,y,scene.children)
+   if(piece?.object.userData.castle?.[piece.instanceId])$('enter').click()
  }
 }
 canvas.oncontextmenu=e=>e.preventDefault()
 window.addEventListener('wheel',e=>{
  if($('book').hasAttribute('open'))return
- e.preventDefault();cam.magnify(Math.exp(-e.deltaY*.001));redraw=true
+ e.preventDefault()
+ if(touches.size)moved=true
+ const factor=Math.exp(-e.deltaY*.001)
+ if(map.focus==='vista'&&e.target===canvas)cam.magnify(factor,e.clientX,e.clientY)
+ else cam.magnify(factor)
+ redraw=true
 },{passive:false})
 window.onresize=()=>{size();mark();draw(true,true)}
 
@@ -178,6 +201,13 @@ if(test){
    }
    draw(true,true)
    return {count,invalid}
+ },
+ get roomParts(){
+   const counts={}
+   for(const mesh of scene.getObjectByName('castle section').children)if(mesh.visible){
+     mesh.userData.rooms?.forEach((id,i)=>{if(i<mesh.count)counts[id]=(counts[id]||0)+1})
+   }
+   return counts
  },
  get focus(){return map.focus},
  get inventory(){return inspect(scene)},get shoe(){

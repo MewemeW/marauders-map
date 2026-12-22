@@ -159,3 +159,13 @@ body[data-mode=page] #names.ribbons button{
 }
 #names.ribbons button:after{left:auto;right:-10px;transform:scaleX(-1)}
 @media(max-width:1050px){#section button{padding-inline:6px}}
+#options{flex-wrap:wrap}
+#regions{display:none}
+@media(max-width:949px) and (min-height:680px){
+ #regions{display:flex;top:calc(6% + 119px);left:50%;transform:translateX(-50%);padding:2px}
+ #regions button{padding:6px 8px;font-size:12px}
+}
+@media(max-width:700px) and (min-height:680px){
+ #regions{top:calc(7% + 205px)}
+ #regions button{padding:6px min(1.85vw,8px)}
+}

@@ -26,7 +26,7 @@ const button=(parent,title,action)=>{
 }
 const overlap=(a,b)=>a.left<b.right+4&&a.right>b.left-4&&a.top<b.bottom+4&&a.bottom>b.top-4
 const titleOf=f=>titles[f]||'校地'
-export function guide(camera,move,refresh){
+export function guide(camera,save,move,refresh){
  const book=$('book') as HTMLDialogElement,query=$('query') as HTMLInputElement
  const group=$('group') as HTMLInputElement,track=$('track') as HTMLInputElement
  const names=$('names'),entries=$('entries'),floors=$('floors'),route=$('route')
@@ -34,10 +34,35 @@ export function guide(camera,move,refresh){
  party.forEach((el,i)=>signature(el,['夜游者','守林人','巡夜人'][i]))
  let lastCut='vista',overhead=false,showNames=true
  let mode='',floor=-1,focus='',legs=[],index=0,anchors=[],secret=false,caption=''
- function open(f=-1,id=''){
+ let overview=null,whole=null,region=''
+ const regions={
+   西塔:[-118,33,-35,53,68],西翼:[-46,34,-51,72,61],主塔:[-9,50,0,52,118],
+   东翼:[35,38,-51,71,64],东塔:[125,33,-18,53,68],地牢:[-47,-2,40,90,42],湖岸:[45,-2,46,66,42]
+ }
+ for(const name of Object.keys(regions))button($('regions'),name,()=>open(floor,'vista',null,region===name?'':name))
+
+ function back(){
+   if(floor<0||legs.length)return
+   if(focus==='vista'&&!region){
+     if(save().targetZoom>1.01)open(floor,'vista')
+     return
+   }
+   const state=focus&&!doll(focus)?overview||whole:whole
+   if(state){
+     overhead=state.overhead
+     open(state.floor,state.focus,state.pose,state.region)
+   }else open(1,'vista')
+ }
+ function open(f=-1,id='',pose=null,area=''){
    const n=nodes[id]
    if(f<0){move(id||'home',true);return}
-   focus=id;floor=f
+   if(!pose&&floor>=0&&!legs.length&&(doll(focus)||!focus)){
+     const state={focus,floor,overhead,region,pose:save()}
+     if(focus==='vista'&&!region&&(id!=='vista'||area))whole=state
+     if(id&&!doll(id))overview=state
+   }
+   if(id==='vista')overview=null
+   region=area;focus=id;floor=f
    const close=n&&n.kind
    const drum=drums[n?.zone]||drums[stairTower[id.split(':')[1]]]
    const W=Math.max(n?.w||14,n?.d||14,drum?drum.r*1.81:0)/20
@@ -53,7 +78,7 @@ export function guide(camera,move,refresh){
    if(['0:F','8:K','8:D'].includes(id))views.page=[n.x,.115,drum.at[1]/20+.077,drum.r*.144,drum.r*.135,.83,-.32]
    if(doll(id)){
      lastCut=id
-     views.page=id==='vista'?[-.35,1.11,-.06,17.62,11.01,.714,-.353]:[.16,3.04,-.46,16.93,11.84,.151,-.192]
+     views.page=id==='vista'?[-.24,1.36,-.06,17.05,10.95,.551,-.258]:[.16,3.04,-.46,16.93,11.84,.151,-.192]
    }
    else if(overhead){
      const v=views.page
@@ -63,7 +88,8 @@ export function guide(camera,move,refresh){
      v[4]=close?Math.max(v[4],W*1.52):10.28
      v[5]=130;v[6]=0
    }
-   move('page',true)
+   if(region)views.page=[...regions[region].map(v=>v/20),.41,-.16]
+   move('page',true,pose)
  }
  function visit(id){
    legs=[];secret=false;book.close()
@@ -134,11 +160,14 @@ export function guide(camera,move,refresh){
  for(const [button,view] of [['vista','vista'],['front','front'],['middle','cut'],['rear','rear']])$(button).onclick=()=>open(floor,view)
  $('plan').onclick=()=>{overhead=!overhead;open(floor,focus)}
  $('keys').onclick=()=>{showNames=!showNames;$('keys').textContent=showNames?'隐去房名':'标注房名';refresh()}
- group.onchange=track.onchange=refresh
+ const hidePlaces=$('hidePlaces') as HTMLInputElement
+ hidePlaces.onchange=group.onchange=track.onchange=refresh
  function set(next,keep){
    mode=next
    if(!keep){legs=[];secret=false}
-   if(mode!=='page'){floor=-1;focus=''}
+   if(mode!=='page'){floor=-1;focus='';overview=whole=null}
+   $('regions').hidden=focus!=='vista'
+   for(const el of $('regions').children)el.setAttribute('aria-pressed',String(el.textContent===region))
    anchors=[];names.classList.remove("ribbons");names.replaceChildren();floors.replaceChildren()
    floors.hidden=$('section').hidden=floor<0
    if(floor>=0){
@@ -156,9 +185,9 @@ export function guide(camera,move,refresh){
      }
    }
    route.hidden=!legs.length
-   const item=(id,text,pos,click)=>{
+   const item=(id,text,pos,click,detail=false)=>{
      const el=button(names,text,click)
-     el.id=id;anchors.push([el,new T.Vector3(...pos)])
+     el.id=id;anchors.push([el,new T.Vector3(...pos),detail])
    }
    if(floor>=0){
      for(let f=0;f<9;f++){
@@ -166,7 +195,13 @@ export function guide(camera,move,refresh){
        button(floors,titles[f].split(' · ')[0],()=>{legs=[];secret=false;open(j)}).setAttribute('aria-pressed',String(!doll(focus)&&f===floor))
      }
      names.classList.toggle('ribbons',focus==='vista')
-     if(focus==='vista')for(const [id,label,,anchor] of exhibits)if(label)item(id,label,anchor.map(v=>v/20),()=>visit(id))
+     if(focus==='vista')for(const [id,label,[x,y,z,w,h,d],anchor] of exhibits){
+       if(label)item(id,label,anchor.map(v=>v/20),()=>visit(id))
+       if(!['1:S','1:T','1:H','5:A','8:@A','8:@W'].includes(id)){
+         const title=nodes[id].title.replace('公共休息室','休息室')
+         item('bay-'+id,title,[x/20,(y-(w===32?7:5))/20,(z+d*.59)/20],()=>visit(id),true)
+       }
+     }
      const choices=focus?[]:list.filter(n=>n.f===floor&&n.kind!=='loft'&&(n.id!=='8:G'||secret))
      const rank=n=>n.id==='1:T'||n.id==='1:H'||n.id==='5:A'?3:n.kind==='room'?2:1
      choices.sort((a,b)=>rank(b)-rank(a))
@@ -225,11 +260,13 @@ export function guide(camera,move,refresh){
      }
      busy.push(el.getBoundingClientRect())
    }
-   for(const [el,v] of anchors){
+   const detailed=focus==='vista'&&innerWidth/(camera.right-camera.left)>137
+   for(const [el,v,detail] of anchors){
      const node=nodes[el.id]
      const sparse=!focus&&floor>=0&&!overhead&&camera.right-camera.left>9&&!legs.length
      const primary=node&&(/礼堂|前厅|塔|教工室|庭院|大门|中央楼梯|接待|厨房|药课|魔法|禁廊|图书馆|禁书|浴室|格兰|校长|盥洗|医院|赫奇|斯莱|黑魔|占卜|变形|魔咒|工程|入口|星图|肖像|书房|储藏|自习|研究|镜后|密室/.test(node.title))
-     el.hidden=opening||floor>=0&&(!showNames||sparse&&!primary)
+     const hiddenRibbon=focus==='vista'&&(detail!==detailed||!detailed&&innerWidth<950)
+     el.hidden=opening||hiddenRibbon||floor<0&&hidePlaces.checked||floor>=0&&(!showNames||sparse&&!primary)
      if(el.hidden)continue
      if(mode==='home'&&camera.right-camera.left>36&&['grove','hollow','dock','gate','court','field'].includes(el.id)){el.hidden=true;continue}
      const [x,y]=project(v)
@@ -249,11 +286,13 @@ export function guide(camera,move,refresh){
    }
    for(const p of document.querySelectorAll('#thread path'))p.setAttribute('d',d)
  }
- function pick(x,y){
+ function pick(x,y,piece){
    if(floor<0||focus&&!doll(focus))return
    const ray=new T.Raycaster()
    ray.setFromCamera(new T.Vector2(2*x/innerWidth-1,1-2*y/innerHeight),camera)
    if(focus==='vista'){
+     const id=piece.object.userData.rooms?.[piece.instanceId]
+     if(id){visit(id);return}
      const hits=[]
      for(const [id,,[x,y,z,w,h,d]] of exhibits){
        const bounds=new T.Box3().setFromCenterAndSize(new T.Vector3(x,y,z).multiplyScalar(.05),new T.Vector3(w,h,d).multiplyScalar(.05))
@@ -290,10 +329,10 @@ export function guide(camera,move,refresh){
      Math.abs(hit.x-n.x)*40<=(n.w||17)&&Math.abs(hit.z-n.z)*40<=(n.d||14))
    if(n){legs=[];open(floor,n.id)}
  }
- return {layout,set,pick,get floating(){return track.checked},get floor(){return floor},get focus(){return focus},get hint(){
-   if(focus==='vista')return '折页剖景 · 点选房间或标注'
-   if(doll(focus))return '点房间进入 · 左侧可选楼层'
-   if(focus)return nodes[focus].title+(/:@W$/.test(focus)?' · 2F 接西廊':/:@A$/.test(focus)?' · 5F 接高架桥':'')
+ return {layout,set,pick,back,get floating(){return track.checked},get floor(){return floor},get focus(){return focus},get hint(){
+   if(focus==='vista')return region?'点房间细看 · 点空白回剖景':'点房间细看 · 缩放看整堡细节'
+   if(doll(focus))return '点房间进入 · 点空白回剖景'
+   if(focus)return nodes[focus].title+' · 点空白返回'+(/:@W$/.test(focus)?' · 2F 接西廊':/:@A$/.test(focus)?' · 5F 接高架桥':'')
    return titles[floor]||places[mode]?.[0]
  }}
 }

@@ -2,7 +2,7 @@ import {brass,shade,stone,edge,red,moss,dark,timber,slate} from './joinery'
 import {PI} from './bank'
 const gold='#ebbb62',blue='#22447a',wine='#862336',sea='#245047',honey='#ce8539'
 const sides=[-1,1]
-function water(g,w,h){
+export function water(g,w,h){
  const wash=g.createLinearGradient(0,0,0,h)
  for(const [p,c] of [[0,'#abe8ce'],[.28,'#4ba792'],[.85,'#154252'],[1,'#0c2933']])wash.addColorStop(p,c)
  g.fillStyle=wash;g.fillRect(0,0,w,h)
@@ -17,7 +17,7 @@ function water(g,w,h){
    g.ellipse(x,y,13,4,.12,0,2*PI);g.moveTo(x+7,y);g.lineTo(x+18,y+6);g.lineTo(x+18,y-4);g.fill()
  }
 }
-function zodiac(g,w,h){
+export function zodiac(g,w,h){
  g.fillStyle='#172e57';g.fillRect(0,0,w,h);g.translate(w/2,h/2)
  g.strokeStyle='#f4c98a';g.lineWidth=2
  for(const r of [58,66,148,194,219,227,249]){g.beginPath();g.arc(0,0,r,0,PI*2);g.stroke()}
@@ -48,14 +48,14 @@ export function orrery(t,x,z,y,r){
  for(let i=0;i<4;i++)t.hoop(gold,x,y+1.37*r,z,r*(2.06-i*.13),i*.72,.37*i)
  t.ball(gold,x,y+2.49*r,z,r*.119)
 }
-function portrait(t,x,y,z,size,a=0){
+export function portrait(t,x,y,z,size,a=0){
  const draw=(c,h,w,d,off)=>t.box(c,x+Math.sin(a)*off,y+h*size,z+Math.cos(a)*off,w*size,d*size,.11,a)
  draw(dark,0,1,1.37,0);draw(gold,0,.93,1.29,.075);draw('#573035',0,.813,1.17,.141)
  draw(slate,-.29,.59,.56,.212);draw(edge,-.081,.38,.125,.272)
  t.ball('#d99e65',x+.245*Math.sin(a),y+.156*size,z+.245*Math.cos(a),size*.185,.52*size)
  draw('#d5c5a5',.383,.417,.134,.281)
 }
-function fire(t,X,Z,col){
+export function fire(t,X,Z,col){
  const {box,drum,arch,pier,banner}=t
  for(const [w,h,d,c] of [[5.5,6.44,1.65,shade],[4.96,5.62,1.83,stone],[4.33,4.13,2.13,shade],[3.55,2.49,2.33,dark]] as const)
    box(c,X,h/2,Z,w,h,d)
@@ -72,7 +72,7 @@ function fire(t,X,Z,col){
  banner(X,5.26,Z+1,2.03,3.07,col)
  for(const k of [-2,-1,1,2])t.candle(X+k*1.04,3.54,Z+1.32,k%2?.87:1.2)
 }
-function trunk(t,x,z,col){
+export function trunk(t,x,z,col){
  t.box(timber,x,.35,z,1.32,.71,.81)
  t.box(col,x,.68,z,1.39,.23,.85)
  for(const s of sides)t.box(brass,x+s*.47,.43,z,.08,.78,.89)

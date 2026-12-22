@@ -195,47 +195,95 @@
   "bufferBytes": 838036,
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2 Pro, Unspecified Version)",
   "drawCalls": 63,
-  "loadMs": 852,
-  "cycleMs": 6.6,
-  "cycleFps": 60,
-  "frameMs": 6.5,
-  "p95Ms": 10.3,
+  "loadMs": 841,
+  "cycleMs": 7.9,
+  "cycleFps": 60.01,
+  "frameMs": 6.8,
+  "p95Ms": 10.6,
   "fps": 60.01,
-  "openingMs": 6.8,
-  "openingFps": 60,
-  "followMs": 6.4,
-  "followFps": 60.01,
+  "openingMs": 7.1,
+  "openingFps": 60.01,
+  "followMs": 5.7,
+  "followFps": 60,
   "maxTexture": 16384,
   "gpuEstimateMB": 130.53,
-  "heapMB": 15.05,
-  "hash": "f42b4bca80de792b",
+  "heapMB": 14.93,
+  "hash": "14adca81310526e5",
   "viewport": {
     "width": 1280,
     "height": 800
   },
   "chrome": "159.0.8154.113",
-  "projectMB": 0.94,
-  "htmlBytes": 702271,
+  "projectMB": 0.97,
+  "htmlBytes": 715395,
   "deviceMB": 16384,
-  "rssMB": 718.94,
-  "freeMB": 59243.88,
+  "rssMB": 577.41,
+  "freeMB": 60236.68,
   "requiredMB": 314,
   "dependenciesMB": 75,
-  "cacheMB": 288.79,
+  "cacheMB": 470.27,
   "footprintClick": true,
-  "vistaInstances": 13653,
-  "vistaTriangles": 395672,
-  "vistaTiming": {
-    "median": 4.8,
-    "p95": 7.9,
-    "fps": 60
+  "returnDriftPx": 0,
+  "touchSpans": {
+    "width": 17.05,
+    "w": 2.65,
+    "pinch": 7.204225352112676
   },
+  "vistaInstances": 17176,
+  "vistaTriangles": 535372,
+  "vistaTiming": {
+    "median": 6.6,
+    "p95": 7.8,
+    "fps": 60.01
+  },
+  "vistaParts": {
+    "0:D": 301,
+    "0:F": 272,
+    "0:A": 351,
+    "0:G": 311,
+    "0:H": 343,
+    "2:A": 259,
+    "2:M": 253,
+    "8:E": 205,
+    "6:K": 279,
+    "4:F": 254,
+    "2:C": 203,
+    "office": 220,
+    "8:D": 337,
+    "eagleBed": 301,
+    "8:K": 310,
+    "lionBed": 307
+  },
+  "vistaIds": [
+    "1:S",
+    "5:A",
+    "1:T",
+    "8:@A",
+    "8:@W",
+    "8:D",
+    "eagleBed",
+    "8:K",
+    "lionBed",
+    "0:D",
+    "0:F",
+    "0:A",
+    "0:G",
+    "0:H",
+    "2:A",
+    "2:M",
+    "8:E",
+    "6:K",
+    "4:F",
+    "2:C",
+    "office",
+    "1:H"
+  ],
   "frontInstances": 43985,
   "rearInstances": 16969,
   "sectionTiming": {
-    "median": 5.4,
-    "p95": 6.9,
-    "fps": 60.01
+    "median": 5.5,
+    "p95": 6.5,
+    "fps": 60
   },
   "floorInstances": [
     8677,
@@ -260,9 +308,9 @@
     185132
   ],
   "cutTiming": {
-    "median": 5,
-    "p95": 6.7,
-    "fps": 60
+    "median": 6,
+    "p95": 7.3,
+    "fps": 59.99
   },
   "cutBatches": [
     [
@@ -406,8 +454,48 @@
       512
     ],
     [
+      "section board / candlelit card",
+      0,
+      4096
+    ],
+    [
+      "section octagonal drum / candlelit card",
+      0,
+      2048
+    ],
+    [
+      "section lancet rib / candlelit card",
+      0,
+      1280
+    ],
+    [
+      "section ogive / candlelit card",
+      0,
+      1536
+    ],
+    [
+      "section turned ornament / candlelit card",
+      0,
+      1536
+    ],
+    [
       "section board / lake light",
       0,
+      512
+    ],
+    [
+      "section brass bezel / candlelit card",
+      0,
+      512
+    ],
+    [
+      "section board / chalk diagrams",
+      4,
+      512
+    ],
+    [
+      "section keep drum / star atlas",
+      2,
       512
     ],
     [
@@ -451,16 +539,6 @@
       512
     ],
     [
-      "section board / chalk diagrams",
-      4,
-      512
-    ],
-    [
-      "section keep drum / star atlas",
-      2,
-      512
-    ],
-    [
       "section board / contour survey",
       0,
       512
@@ -480,17 +558,17 @@
   "cutTriangles": 585776,
   "roomsChecked": 139,
   "withInterior": {
-    "objects": 114,
-    "meshes": 105,
-    "triangles": 541528,
-    "instances": 19190,
-    "batches": 102,
+    "objects": 120,
+    "meshes": 111,
+    "triangles": 681228,
+    "instances": 22713,
+    "batches": 108,
     "duplicates": 0,
     "invalid": [],
     "heavy": [],
     "uncached": [],
     "geometries": 63,
-    "materials": 43,
+    "materials": 44,
     "textures": [
       {
         "name": "meadow paper",
@@ -697,12 +775,6 @@
         "mips": true
       },
       {
-        "name": "compass inlay",
-        "width": 512,
-        "height": 512,
-        "mips": true
-      },
-      {
         "name": "chalk diagrams",
         "width": 512,
         "height": 256,
@@ -710,6 +782,12 @@
       },
       {
         "name": "star atlas",
+        "width": 512,
+        "height": 512,
+        "mips": true
+      },
+      {
+        "name": "compass inlay",
         "width": 512,
         "height": 512,
         "mips": true
@@ -727,12 +805,16 @@
         "mips": true
       }
     ],
-    "bufferBytes": 6993172
+    "bufferBytes": 7829780
   },
-  "gpuWithInteriorEstimateMB": 143.27,
+  "gpuWithInteriorEstimateMB": 144.07,
   "labelShiftPx": 0,
   "errors": [],
-  "warnings": [],
+  "warnings": [
+    "cacheMB 288.79 → 470.27",
+    "vistaInstances 13653 → 17176",
+    "vistaTriangles 395672 → 535372"
+  ],
   "delta": {
     "objects": 0,
     "meshes": 0,
@@ -744,36 +826,36 @@
     "materials": 0,
     "bufferBytes": 0,
     "drawCalls": 0,
-    "loadMs": 84,
-    "cycleMs": -1,
-    "cycleFps": 0,
-    "frameMs": -0.7,
-    "p95Ms": 0.7,
-    "fps": 0.01,
-    "openingMs": -0.5,
-    "openingFps": -0.01,
-    "followMs": -1.8,
-    "followFps": 0,
+    "loadMs": -11,
+    "cycleMs": 1.3,
+    "cycleFps": 0.01,
+    "frameMs": 0.3,
+    "p95Ms": 0.3,
+    "fps": 0,
+    "openingMs": 0.3,
+    "openingFps": 0.01,
+    "followMs": -0.7,
+    "followFps": -0.01,
     "maxTexture": 0,
     "gpuEstimateMB": 0,
-    "heapMB": 0.65,
-    "projectMB": 0.01,
-    "htmlBytes": 1980,
+    "heapMB": -0.12,
+    "projectMB": 0.03,
+    "htmlBytes": 13124,
     "deviceMB": 0,
-    "rssMB": -7.92,
-    "freeMB": 6.17,
+    "rssMB": -141.53,
+    "freeMB": 992.8,
     "requiredMB": 0,
     "dependenciesMB": 0,
-    "cacheMB": -24.48,
-    "vistaInstances": 735,
-    "vistaTriangles": 14700,
-    "frontInstances": -12,
+    "cacheMB": 181.48,
+    "vistaInstances": 3523,
+    "vistaTriangles": 139700,
+    "frontInstances": 0,
     "rearInstances": 0,
     "cutInstances": 0,
     "cutTriangles": 0,
     "roomsChecked": 0,
-    "gpuWithInteriorEstimateMB": 0.07,
+    "gpuWithInteriorEstimateMB": 0.8,
     "labelShiftPx": 0
   },
-  "compared": "ebc035d8b3de1a68"
+  "compared": "f42b4bca80de792b"
 }
