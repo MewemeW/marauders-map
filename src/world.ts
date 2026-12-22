@@ -1,3 +1,5 @@
+import {rooms} from './rooms'
+import {campus} from './campus'
 import {magic} from './magic'
 import * as T from 'three'
 import {bank} from './bank'
@@ -13,19 +15,29 @@ export function world(){
  const scene=new T.Scene(),b=bank(scene),hinges=folds()
  const buildings=architecture(b,printAssets(b),hinges)
  grounds(scene,b,hinges)
- buildings.castle();buildings.hut()
+ buildings.castle();b.inset(4.34,0,8.1,0,.48,buildings.hut)
  landscape(b,hinges)
  woods(b,hinges)
+ campus(b,hinges)
  b.assemble()
  const atmosphere=magic(scene,b)
  const reduced=matchMedia('(prefers-reduced-motion: reduce)')
  const step=footsteps(scene,b),illuminate=light(scene,b)
- function update(t,secret,follow,cam,hour){
+ const outside=scene.children.filter(o=>o.isMesh),tray=rooms(scene,b)
+ let indoors=false
+ function update(t,secret,follow,cam,hour,floor=-1){
+   const switched=tray(floor)
+   if(indoors!==(floor>=0)){
+     indoors=floor>=0
+     for(const o of outside)o.visible=!indoors
+   }
+   if(indoors)return {point:null,dirty:switched}
+
    const state=step(t,secret>.7)
    const dirty=hinges.update(t,secret,follow?state.point:null,cam)
    if(buildings.clock(hour)||dirty)b.update()
    const ambient=atmosphere(reduced.matches&&t>=3?4:t,scene.userData.glow)
-   return {...state,dirty,ambient}
+   return {...state,dirty:dirty||switched,ambient}
  }
  return {scene,update,illuminate}
 }

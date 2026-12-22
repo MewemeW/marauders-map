@@ -11,7 +11,7 @@ export function architecture(b,prints,folds){
  const flag=shape('swallowtail',()=>cut([[0,0],[1,.1],[.7,.53],[1,1],[0,1]]))
  const fold=(x,z,t)=>{
    const lift=x>2?0:x>0?1.37:x< -8?.58:z> -1.16?gateHeight:x< -6.65?1.08:1.14
-   return Object.assign(folds.create(x,.04+lift,z,t),{lift})
+   return Object.assign(folds.create(x>2?8.1+(x-4.34)*.48:x,.04+lift,x>2?z*.48:z,t),{lift})
  }
  function tower(x,z,r,h,spire,n=8,t=.65,door=false,maroon=false){
    const a=PI/n, side=2*r*Math.tan(a), slope=r*1.21

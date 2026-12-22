@@ -1,3 +1,4 @@
+import {school,extra} from './school.js'
 import {build} from 'esbuild'
 import {chromium} from 'playwright'
 import fs from 'node:fs'
@@ -12,7 +13,7 @@ const size=f=>fs.statSync(f).isDirectory()?fs.readdirSync(f).reduce((a,x)=>a+siz
 const mb=n=>+(n/1048576).toFixed(2),stats=fs.statfsSync('.')
 const frames=process.argv.includes('--frames')
 const viewport={width:1280,height:800}
-const requiredMB=mb(viewport.width*viewport.height*4*(frames?9:20))+64
+const requiredMB=mb(viewport.width*viewport.height*4*(frames?9:36))+64
 const freeMB=mb(stats.bavail*stats.bsize)
 if(freeMB<requiredMB)throw Error('Not enough disk space for this preview')
 fs.mkdirSync('.cache',{recursive:true})
@@ -21,7 +22,7 @@ const license=read('node_modules/three/LICENSE')
 const html=read('src/index.html').replace('/*STYLE*/',()=>read('src/style.css')).replace('/*APP*/',()=>output.outputFiles[0].text.replaceAll('</script','<\\/script'))+'\n<!--\n'+license+'\n-->'
 const hash=digest(html).slice(0,16), candidate='.cache/candidate.html'
 write(candidate,html)
-const release='活点地图·折纸样板.html'
+const release='活点地图·全校.html'
 const browser=await chromium.launch({channel:'chrome',chromiumSandbox:true,args:['--enable-precise-memory-info']})
 try{
  const page=await browser.newPage({viewport})
@@ -61,13 +62,14 @@ try{
    const baseline=json('report.json')
    const comparable=baseline.renderer===r.renderer&&baseline.chrome===r.chrome&&JSON.stringify(baseline.viewport)===JSON.stringify(viewport)
    const prev=comparable?baseline:{}
-   const images=['全景','密道','手机','白昼','月夜','跟拍','钟楼','禁林','林缘']
+   const images=['全景','密道','手机','白昼','月夜','跟拍','钟楼','禁林','林缘',...extra]
    await page.evaluate(()=>window.atlas.seek(4))
    await page.screenshot({path:'.cache/全景.png'})
    for(const [m,file] of [['day','白昼'],['moon','月夜'],['dusk',null]]){
      await page.evaluate(m=>{window.atlas.style(m);window.atlas.seek(4)},m)
      if(file)await page.screenshot({path:'.cache/'+file+'.png'})
    }
+   await school(page,r,errors)
    const labelShift=()=>page.evaluate(()=>{
      const path=[4,5,6,7.5,9.5,11,13,18,21,24].map(t=>{
        window.atlas.seek(t)

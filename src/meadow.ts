@@ -1,18 +1,19 @@
+import {walks,coord} from './site.js'
 import {random,texture,cut,PI} from './bank'
 
 // All the ripples, lily pads and riverbank cutouts use the same shoreline.
 export const river=(z:number)=>-1.03+.45*Math.sin(z*.66-1.32)
-  +Math.max(0,-z-4)*.56*Math.sin((z+4)*.53)
-  -Math.max(0,z-4)*.51*Math.sin((z-4)*.64)
+  +Math.max(0,-z-4)*.178*Math.sin((z+4)*.53)
+  -Math.max(0,z-4)**2*.245
 export const halfWidth=(z:number)=>.92+.067*Math.sin(z*2.1)+.094*Math.sin(z*1.35)+.17*Math.sin(z*.56)**2
 export function fields(c,w,h){
  const r=random(81),tau=2*PI
  c.fillStyle='#c4c483';c.fillRect(0,0,w,h)
- c.scale(w/32,w/32);c.translate(16,16)
+ c.scale(w/64,w/64);c.translate(32,24)
  const wash=c.createLinearGradient(-2,-8,3,7)
  wash.addColorStop(0,'#adb77c');wash.addColorStop(.37,'#b6be74')
  wash.addColorStop(.67,'#d4c479');wash.addColorStop(1,'#d6bc69')
- c.fillStyle=wash;c.fillRect(-16,-16,32,32)
+ c.fillStyle=wash;c.fillRect(-32,-24,64,48)
  // Broad overlapping fields with a narrow paper edge at the join.
  const field=(paint,d)=>{
    const shape=new Path2D(d)
@@ -20,37 +21,43 @@ export function fields(c,w,h){
    c.fillStyle=paint;c.fill(shape)
    c.lineWidth=.023;c.strokeStyle='#ffefb669';c.stroke(shape)
  }
- field('#8fa96e','M-17 -17H17V-9C12 -11 13 -5 6 -7 S-3 -9 -7 -7 S-13 -8 -17 -4Z')
- field('#d6c173','M-17 -12 C-14 -9 -12 -9 -9 -9 S-4 -5 -6 -3 S-13 -3 -17 1Z')
- field('#a3b373','M-17 -3 C-13 -4 -12 -1 -9 -1 S-5 2 -7 3 S-13 4 -17 6Z')
- field('#9eae69','M17 -12 C12 -10 10 -8 7 -7 S2 -5 1 -2 Q1 0 5 1 C8 2 9 -1 13 1 S15 2 17 2Z')
- field('#debf69','M17 -5 C11 -6 8 -4 9 -2 S11 0 8 2 S9 6 12 5 S14 6 17 7Z')
- field('#b6ba6c','M-17 4 Q-13 1 -9 4 C-6 6 -4 6 -3 9 S-7 15 -8 17H-17Z')
- field('#a3b777','M17 4 C14 4 12 7 8 5 S4 2 2 5 S5 10 1 12 L1 17 H17Z')
- field('#dcc66f','M-17 8 Q-10 3 -7 8 T-1 12 V17 H-17Z')
+ field('#8fa96e','M-33 -33H33V-9C12 -11 13 -5 6 -7 S-3 -9 -7 -7 S-13 -8 -33 -4Z')
+ field('#d6c173','M-33 -12 C-14 -9 -12 -9 -9 -9 S-4 -5 -6 -3 S-13 -3 -33 1Z')
+ field('#a3b373','M-33 -3 C-13 -4 -12 -1 -9 -1 S-5 2 -7 3 S-13 4 -33 6Z')
+ field('#9eae69','M33 -12 C12 -10 10 -8 7 -7 S2 -5 1 -2 Q1 0 5 1 C8 2 9 -1 13 1 S15 2 33 2Z')
+ field('#debf69','M33 -5 C11 -6 8 -4 9 -2 S11 0 8 2 S9 6 12 5 S14 6 33 7Z')
+ field('#b6ba6c','M-33 4 Q-13 1 -9 4 C-6 6 -4 6 -3 9 S-7 15 -8 17H-33Z')
+ field('#a3b777','M33 4 C14 4 12 7 8 5 S4 2 2 5 S5 10 1 12 L1 33 H33Z')
+ field('#dcc66f','M-33 8 Q-10 3 -7 8 T-1 12 V25 H-33Z')
  // Pressed fibres and clusters of tiny flecks in the pulp, never a grid.
- for(let j=0;j<13200;j++){
-   const x=r()*32-16,y=r()*32-16
+ for(let j=0;j<23500;j++){
+   const x=r()*58-29,y=r()*58-29
    c.fillStyle=j%3?'#6c713121':'#fff8d439'
    c.beginPath();c.ellipse(x,y,.016+r()*.08,.007+r()*.013,r()*PI,0,tau);c.fill()
  }
- for(let i=0;i<710;i++){
-   const x=r()*32-16,y=r()*30-15,s=.038+.067*r()
+ for(let i=0;i<1490;i++){
+   const x=r()*58-29,y=r()*44-22,s=.038+.067*r()
    c.fillStyle=['#f8f1c1bb','#858f438f','#faf1ba8c','#71894993'][i%4]
    for(let k=-1;k<=1;k++){
      c.beginPath();c.ellipse(x+s*k*.69,y+.03*Math.abs(k),s*.23,s*(1-r()*.37),k*.77,0,tau);c.fill()
    }
  }
  // The walking path retains the original bridge landing coordinates.
- const roads=[
-   'M-4.84 .4 Q-4.95 1.85 -4.04 1.98 C-3.51 2.05 -3.19 2 -2.48 2',
-   'M.43 2 Q1.37 1.98 1.93 2.49 C2.77 3.24 4.49 2.16 4.34 1.12',
-   'M1.63 2.26 Q1.36 1.38 .93 .81 C-.21 -.77 1.53 -2.34 3.33 -3.43 S4.35 -6.6 5.1 -8.24 S10 -10 8 -16',
-   'M2.29 2.64 Q2.92 3.31 2.9 4.24 C2.94 5.84 7.84 5.43 7.46 8.53 S12 13 11 17',
-   'M-4.73 1.48 C-5.56 2.4 -5 4.45 -7.21 5.33 S-8.13 7.83 -10.56 9.6 S-14.11 13.2 -14.5 17'
- ].map(d=>new Path2D(d))
+ const roads=walks.filter((_,i)=>i!==4).map(route=>{
+   const path=new Path2D()
+   const pts=route.map(coord)
+   path.moveTo(...pts[0])
+   for(let i=1;i<pts.length-1;i++){
+     const [x,z]=pts[i],bend=route===walks[0]?.1:.22
+     const toward=([u,v])=>[x+(u-x)*bend,z+(v-z)*bend]
+     path.lineTo(...toward(pts[i-1]))
+     path.quadraticCurveTo(x,z,...toward(pts[i+1]))
+   }
+   path.lineTo(...pts.at(-1))
+   return path
+ })
  c.lineCap='round'
- for(const [size,color] of [[.88,'#a8814338'],[.82,'#ecda98'],[.77,'#f8e5b4']] as const){
+ for(const [size,color] of [[.68,'#a8814338'],[.63,'#ecda98'],[.57,'#f8e5b4']] as const){
    c.lineWidth=size;c.strokeStyle=color
    for(const road of roads)c.stroke(road)
  }

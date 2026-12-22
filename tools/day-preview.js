@@ -4,7 +4,7 @@ import fs from 'node:fs'
 import {pathToFileURL} from 'node:url'
 import {execFileSync} from 'node:child_process'
 import {digest,pending} from './guard.js'
-const src='活点地图·折纸样板.html',width=960,height=600,fps=15,count=fps*8
+const src='活点地图·全校.html',width=960,height=600,fps=15,count=fps*8
 const disk=fs.statfsSync('.'),need=width*height*4*count+64*1024*1024
 if(disk.bavail*disk.bsize<need)throw Error('Insufficient preview space')
 const hash=digest(fs.readFileSync(src)).slice(0,16)

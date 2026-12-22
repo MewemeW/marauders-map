@@ -9,12 +9,12 @@ export function light(scene,b){
  const sky=new T.HemisphereLight(),sun=new T.DirectionalLight(),fill=new T.DirectionalLight(0x80abef,.47)
  sun.castShadow=true
  sun.shadow.mapSize.set(2048,2048)
- Object.assign(sun.shadow.camera,{left:-13,right:13,top:13,bottom:-13,near:.3,far:48})
+ Object.assign(sun.shadow.camera,{left:-25,right:25,top:25,bottom:-25,near:.3,far:85})
  sun.shadow.normalBias=.021;sun.shadow.bias=-.00015;sun.shadow.radius=3.1
  fill.position.set(3,5,-5)
  scene.add(sky,sun,fill)
  const lanterns=[]
- for(let [x,z] of [[4.4,1.34],[-4.8,.7],[2.95,4.18],[-1.03,2.16]]){
+ for(let [x,z] of [[8.1,.67],[-4.8,.7],[2.95,4.18],[-1.03,2.16]]){
    const l=new T.PointLight(0xff9b39,0,2.54,1.65)
    l.position.set(x,z>4?.35:x< -4?1.65:.86,z);scene.add(l);lanterns.push(l)
  }
@@ -41,7 +41,7 @@ export function light(scene,b){
    mix(sky.color,1);mix(sky.groundColor,2);sky.intensity=m.ambient
    mix(sun.color,4);sun.intensity=m.key
    if(Math.abs(hour-lastSun)>.045){
-     sun.position.set(...m.sun);renderer.shadowMap.needsUpdate=true;lastSun=hour
+     sun.position.set(...m.sun).multiplyScalar(2.4);renderer.shadowMap.needsUpdate=true;lastSun=hour
    }
    for(const l of lanterns)l.intensity=(l.position.z>4?.17:l.position.z>2?.187:1)*m.lamps*1.45
    mix(b.ink('folio').color,10);mix(b.ink('stream').color,11)

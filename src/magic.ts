@@ -71,7 +71,7 @@ export function magic(scene,b){
    flight(t,s)
    for(let i=0;i<5;i++){
      const u=(t*.176+i/5)%1,size=s*.39*Math.pow(sin(PI*u),.72)
-     put(smoke,4.93+u*u*.84+.08*sin(9*u),3.32+u*1.49,-.56,size,size*.85,size,-.26,.16,-u*.88)
+     put(smoke,8.383+u*u*.45+.05*sin(9*u),1.59+u*.8,-.269,size*.53,size*.45,size*.53,-.26,.16,-u*.88)
    }
    const lit=glow*s
    if(lit>.002){

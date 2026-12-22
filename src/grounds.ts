@@ -2,14 +2,14 @@ import * as T from 'three'
 import {PI,random,texture,cut} from './bank'
 import {fields,river,halfWidth,hedges} from './meadow'
 const left=-2.5,right=.45
-export const route=[[-4.84,.42],[-4.8,1.55],[-4.02,2.03],[left,2],[right,2],[1.53,2.18],[2.27,2.71],[3.15,2.61],[4.32,1.85],[4.34,1.16]]
+export {route} from './site.js'
 export const roadY=x=>x>left&&x<right?.09+Math.sin(PI*(x-left)/(right-left))*.395:.09
 // Index each face of a paper strip directly. Shared row edges keep the UVs
 // continuous and separate sides preserve a sharp cut without a vertex weld.
 function riverStrip(layer){
  const n=216,positions=[],uv=[],rim=[],indices=[]
  for(let i=0;i<=n;i++){
-   const z=16-32*i/n,x=river(z),w=halfWidth(z)-layer*.065+.019*Math.cos(z*6)
+   const z=9.8-34.8*i/n,x=river(z),w=halfWidth(z)-layer*.065+.019*Math.cos(z*6)
    const corners=[[x-w,.007],[x+w,.007],[x+w,-.007],[x-w,-.007]]
    for(let j=0;j<4;j++){
      const a=positions.length/3
@@ -29,11 +29,11 @@ function riverStrip(layer){
 }
 export function grounds(scene,b,folds){
  hedges(b,folds)
- const map=texture('meadow paper',2048,2048,fields,24)
- const sheet=new T.Shape([[-16,-16],[16,-16],[16,16],[-16,16]].map(([x,y])=>new T.Vector2(x,y)))
+ const map=texture('meadow paper',3072,2304,fields,24)
+ const sheet=new T.Shape([[-32,-24],[32,-24],[32,24],[-32,24]].map(([x,y])=>new T.Vector2(x,y)))
  sheet.holes.push(new T.Path([[1.61,-4.79],[1.61,-3.45],[4.07,-3.45],[4.07,-4.79]].map(([x,y])=>new T.Vector2(x,y))))
  const page=new T.ShapeGeometry(sheet),uv=page.attributes.uv
- for(let i=0;i<uv.count;i++)uv.setXY(i,.5+uv.getX(i)/32,.5+uv.getY(i)/32)
+ for(let i=0;i<uv.count;i++)uv.setXY(i,.5+uv.getX(i)/64,.5+uv.getY(i)/48)
  const plane=new T.Mesh(page,b.ink('folio',()=>({map})))
  const outer=new T.Mesh(new T.PlaneGeometry(138,138),b.ink('edge',()=>({color:0xbfc57e})))
  outer.rotation.x=-PI/2;outer.position.y=-1.1;scene.add(outer)
@@ -84,7 +84,7 @@ export function grounds(scene,b,folds){
    c.fillStyle='#e3c897';c.fillRect(0,0,w,h)
    c.strokeStyle=c.fillStyle='#713e24';c.lineWidth=2;c.strokeRect(13,13,486,230);c.strokeRect(19,19,474,218)
    c.textAlign='center';c.font='22px Georgia';c.fillText('✧     P A S S A G E    I     ✧',256,64)
-   c.font='bold 46px Songti SC';c.fillText('城堡下的密道',256,141)
+   c.font='bold 46px Songti SC';c.fillText('打人柳下的密道',256,141)
    c.font='italic 24px Georgia';c.fillText('Sub terra • vestigia',256,198)
  },20)
  b.add(b.shape('inset',()=>new T.PlaneGeometry(1,1)),b.ink('inscription',()=>({map:sign})),null,x,.09,z,2.47,1.35,1,0,PI/2,0,lid)

@@ -1,62 +1,87 @@
 {
-  "from": "1fa80d72e421be74",
-  "to": "e62a3a6ea69384fc",
+  "from": "e62a3a6ea69384fc",
+  "to": "a695252cd2b5452c",
+  "viewport": {
+    "width": 1280,
+    "height": 800
+  },
+  "chrome": "159.0.8154.113",
+  "median": {
+    "before": {
+      "loadMs": 480,
+      "frameMs": 5.5,
+      "cycleMs": 6.4,
+      "openingMs": 6.6,
+      "followMs": 6,
+      "heapMB": 10.11,
+      "p95Ms": 8.8
+    },
+    "after": {
+      "loadMs": 652,
+      "frameMs": 5.8,
+      "cycleMs": 6.4,
+      "openingMs": 6.7,
+      "followMs": 6.6,
+      "heapMB": 15.35,
+      "p95Ms": 10.3
+    }
+  },
   "before": [
     {
-      "loadMs": 735,
-      "frameMs": 7.5,
-      "cycleMs": 6.1,
-      "openingMs": 5.4,
-      "followMs": 4.3,
-      "heapMB": 9.54,
-      "p95Ms": 10
+      "loadMs": 585,
+      "frameMs": 6.7,
+      "cycleMs": 8.3,
+      "openingMs": 7.1,
+      "followMs": 7.7,
+      "heapMB": 10.11,
+      "p95Ms": 8.8
     },
     {
-      "loadMs": 628,
-      "frameMs": 5.3,
-      "cycleMs": 4.5,
-      "openingMs": 6.6,
-      "followMs": 5.6,
-      "heapMB": 9.54,
-      "p95Ms": 7.3
-    },
-    {
-      "loadMs": 634,
-      "frameMs": 5.9,
+      "loadMs": 478,
+      "frameMs": 5.5,
       "cycleMs": 6.3,
-      "openingMs": 7.2,
-      "followMs": 6.1,
-      "heapMB": 9.54,
-      "p95Ms": 8.6
+      "openingMs": 5.7,
+      "followMs": 5.5,
+      "heapMB": 10.11,
+      "p95Ms": 7.2
+    },
+    {
+      "loadMs": 480,
+      "frameMs": 5.4,
+      "cycleMs": 6.4,
+      "openingMs": 6.6,
+      "followMs": 6,
+      "heapMB": 10.11,
+      "p95Ms": 9.8
     }
   ],
   "after": [
     {
-      "loadMs": 522,
-      "frameMs": 5.5,
-      "cycleMs": 5.9,
+      "loadMs": 657,
+      "frameMs": 6.4,
+      "cycleMs": 7.2,
+      "openingMs": 7.2,
+      "followMs": 6.6,
+      "heapMB": 15.35,
+      "p95Ms": 10.3
+    },
+    {
+      "loadMs": 647,
+      "frameMs": 4.3,
+      "cycleMs": 4.6,
       "openingMs": 5.7,
-      "followMs": 6.2,
-      "heapMB": 10.68,
-      "p95Ms": 8.3
+      "followMs": 8.1,
+      "heapMB": 10.11,
+      "p95Ms": 6.7
     },
     {
-      "loadMs": 481,
-      "frameMs": 6.2,
-      "cycleMs": 6.8,
-      "openingMs": 6.6,
-      "followMs": 6,
-      "heapMB": 10.11,
-      "p95Ms": 8.4
-    },
-    {
-      "loadMs": 495,
-      "frameMs": 6.9,
-      "cycleMs": 6.9,
-      "openingMs": 7.3,
-      "followMs": 6.8,
-      "heapMB": 10.11,
-      "p95Ms": 9.4
+      "loadMs": 652,
+      "frameMs": 5.8,
+      "cycleMs": 6.4,
+      "openingMs": 6.7,
+      "followMs": 4.3,
+      "heapMB": 15.35,
+      "p95Ms": 10.6
     }
   ]
 }
