@@ -169,3 +169,80 @@ body[data-mode=page] #names.ribbons button{
  #regions{top:calc(7% + 205px)}
  #regions button{padding:6px min(1.85vw,8px)}
 }
+#history{font-weight:bold}
+@media(min-width:701px) and (max-width:1140px){body[data-mode=page] #section{left:50%;top:calc(6% + 62px)}}
+@media(max-width:700px){#tabs button{padding-inline:7px}#section button{padding-inline:5px}}
+body.history header,body.history nav#regions,body.history nav,body.history #names,body.history #instructions,body.history #party,body.history #scale,body.history #thread,body.history #skip{display:none}
+#volume{position:fixed;inset:0;z-index:5;pointer-events:none}
+#volume button,#volume input,#volume select{pointer-events:auto;cursor:pointer}
+#volume button,#volume select{font:600 14px Georgia,'Songti SC',serif;color:var(--tone);padding:8px 12px}
+#volume select{background:transparent;border:none;max-width:48%}
+#volume button:hover,#volume button[aria-pressed=true],#volume #read{background:var(--tone);color:var(--base)}
+#mast,#reader{position:absolute;left:50%;transform:translateX(-50%);width:min(91%,880px)}
+#mast{top:5%;display:flex;align-items:center;justify-content:space-between}
+#folioTitle{text-align:center;text-shadow:0 0 10px var(--base);line-height:1.45}
+#folioTitle strong{display:block;letter-spacing:.14em;font-size:23px}
+#folioTitle small{letter-spacing:.1em}
+#reader{bottom:4%;text-align:center}
+#selectors,#reader,#pin,#legs,#volume #leave{
+ background:linear-gradient(110deg,#6030000d,transparent 16%,transparent 80%,#60300010),var(--base);
+ border:1px solid var(--tone);box-shadow:0 0 0 3px var(--base),0 0 0 4px var(--skyline),0 6px 15px #23130055
+}
+#selectors{display:flex;justify-content:center;width:min(49%,420px);padding:2px}
+#selectors select+select{border-left:1px solid var(--skyline)}
+#reader{padding:0 21px 7px;pointer-events:auto}
+#pin,#legs{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(100% + 13px);white-space:nowrap;display:flex;align-items:center;justify-content:center}
+#pin{font-size:14px;font-weight:600;letter-spacing:.06em}
+#where{padding:4px 14px}
+#volume #trailView{border-left:1px solid var(--skyline);padding:5px 11px;font-size:12px}
+#legs{bottom:calc(100% + 56px)}
+#volume #legs button{padding:5px 10px;font-size:13px}
+#leafNote{display:flex;align-items:center;text-align:left;min-height:100px;gap:22px}
+#dateline{flex:0 0 30%;padding:0 13px 0 0;border-right:1px solid var(--skyline)}
+#dateLine,#cast{font-size:13px;letter-spacing:.03em}
+#episode{display:block;font-size:21px;margin:5px 0}
+#narrative{line-height:1.65;font-size:16px}
+#volume #alternate{padding:2px 0;font-size:13px;border-bottom:1px dotted}
+#playback{display:flex;align-items:center;border-top:1px solid var(--skyline);gap:9px;padding:5px 0}
+#minutes{flex:1;min-width:40px;accent-color:var(--tone);touch-action:none}
+#volume #before,#volume #after{font:25px Georgia;padding:0 7px 4px}
+#volume #read,#volume #tempo{padding:5px 10px;min-width:54px}
+#count{font:14px Georgia;white-space:nowrap}
+#edition{font-size:11px;letter-spacing:.12em;opacity:.84}
+#traceMap{position:absolute;inset:0;width:100%;height:100%}
+#traceMap>path{fill:none;stroke:#fff0af;stroke-width:6;stroke-linejoin:round;stroke-linecap:round}
+#traceMap path+path{stroke:#953726;stroke-width:3;stroke-dasharray:4 6}
+#prints path{fill:#481e17;stroke:#ffedba;stroke-width:1;stroke-linejoin:round}
+#traceMap circle{fill:#a63721;stroke:#ffe0a4;stroke-width:3}
+@media(max-width:700px){
+ #mast,#reader{width:86%}
+ #mast{top:4%;flex-wrap:wrap}
+ #volume #leave{font-size:12px;padding:6px}
+ #folioTitle strong{font-size:18px}
+ #selectors{order:3;width:100%;margin-top:14px}
+ #volume select{font-size:12px;padding:6px 1px;flex:1}
+ #reader{padding:7px;bottom:4%}
+ #leafNote{display:block;min-height:130px}
+ #dateline{border:0;padding:0}
+ #dateLine,#cast{font-size:11px}
+ #cast{margin-bottom:5px}
+ #episode{font-size:17px;margin:2px 0}
+ #narrative{font-size:13px;line-height:1.48}
+ #playback{gap:3px;margin-top:5px}
+ #volume #read,#volume #tempo{min-width:36px;font-size:12px;padding:5px}
+ #count,#edition{font-size:10px;letter-spacing:0}
+ #where{padding:4px 6px;max-width:61vw;white-space:normal;font-size:12px}
+ #legs{bottom:calc(100% + 64px);max-width:90vw}
+ #volume #legs button{padding:5px}
+}
+@media(max-height:575px){
+ #mast{top:3%}#reader{bottom:3%}
+ #edition,#cast,#folioTitle small{display:none}
+ #leafNote{min-height:0;display:flex;gap:10px}
+ #narrative,#dateLine{font-size:12px}
+ #episode{font-size:14px}#selectors{margin-top:4px}
+}
+body.history #frame{background:radial-gradient(ellipse,transparent 48%,var(--shade))}
+#pin{width:max-content;max-width:100%}
+#where{min-width:0}
+@media(max-width:700px){#where{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}

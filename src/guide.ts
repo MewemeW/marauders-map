@@ -1,3 +1,4 @@
+import {layers,bays,halls,template} from './display.js'
 import * as T from 'three'
 import {titles,nodes,passages,path,links} from './network.js'
 import {drums,lift,rise,sectionBays,stairTower} from './keep.js'
@@ -34,6 +35,9 @@ export function guide(camera,save,move,refresh){
  party.forEach((el,i)=>signature(el,['夜游者','守林人','巡夜人'][i]))
  let lastCut='vista',overhead=false,showNames=true
  let mode='',floor=-1,focus='',legs=[],index=0,anchors=[],secret=false,caption=''
+ let measured=false
+ const folded=()=>!measured&&!legs.length&&floor>=0&&floor<9
+ const model=()=>folded()?(!focus?'leaf':doll(focus)?focus==='rear'?'rearLeaf':'vista':focus):focus?'survey/'+focus:''
  let overview=null,whole=null,region=''
  const regions={
    西塔:[-118,33,-35,53,68],西翼:[-46,34,-51,72,61],主塔:[-9,50,0,52,118],
@@ -49,7 +53,7 @@ export function guide(camera,save,move,refresh){
    }
    const state=focus&&!doll(focus)?overview||whole:whole
    if(state){
-     overhead=state.overhead
+     overhead=state.overhead;measured=state.measured
      open(state.floor,state.focus,state.pose,state.region)
    }else open(1,'vista')
  }
@@ -57,11 +61,11 @@ export function guide(camera,save,move,refresh){
    const n=nodes[id]
    if(f<0){move(id||'home',true);return}
    if(!pose&&floor>=0&&!legs.length&&(doll(focus)||!focus)){
-     const state={focus,floor,overhead,region,pose:save()}
+     const state={focus,floor,overhead,measured,region,pose:save()}
      if(focus==='vista'&&!region&&(id!=='vista'||area))whole=state
      if(id&&!doll(id))overview=state
    }
-   if(id==='vista')overview=null
+   if(id==='vista'){overview=null;measured=false}
    region=area;focus=id;floor=f
    const close=n&&n.kind
    const drum=drums[n?.zone]||drums[stairTower[id.split(':')[1]]]
@@ -87,6 +91,15 @@ export function guide(camera,save,move,refresh){
      v[3]=close?Math.max(v[3],W*1.42):17.12
      v[4]=close?Math.max(v[4],W*1.52):10.28
      v[5]=130;v[6]=0
+   }
+   if(folded()){
+     const pitch=overhead?130:.66,yaw=overhead?0:-.22
+     if(!id)views.page=[-.16,.56,-.31,17.15,11.7,overhead?130:.91,overhead?0:-.18]
+     if(bays[template(id)])views.page=[0,overhead?0:.18,0,1.26,1.04,pitch,yaw]
+     if(halls[id])views.page=[0,overhead?0:.66,0,3.04,2.67,overhead?130:.46,yaw]
+     if(id==='front')views.page=[-.14,.35,1.99,11.8,6.56,.51,-.21]
+     if(id==='cut')views.page=[-.13,1.88,-.22,17.3,10.55,.314,-.14]
+     if(id==='rear')views.page=[-.13,1.39,-2.18,11.46,7.52,.54,-.13]
    }
    if(region)views.page=[...regions[region].map(v=>v/20),.41,-.16]
    move('page',true,pose)
@@ -155,7 +168,8 @@ export function guide(camera,save,move,refresh){
  book.onclick=e=>{if(e.target===book&&(e.clientX<book.offsetLeft||e.clientX>book.offsetLeft+book.offsetWidth))book.close()}
  $('index').onclick=()=>dialog(false)
  $('pass').onclick=()=>dialog(true)
- $('enter').onclick=()=>{legs=[];secret=false;open(1,'vista')}
+ $('survey').onclick=()=>{measured=!measured;open(floor,focus)}
+ $('enter').onclick=()=>{measured=false;legs=[];secret=false;open(1,'vista')}
  $('cut').onclick=()=>open(floor,doll(focus)?'':lastCut)
  for(const [button,view] of [['vista','vista'],['front','front'],['middle','cut'],['rear','rear']])$(button).onclick=()=>open(floor,view)
  $('plan').onclick=()=>{overhead=!overhead;open(floor,focus)}
@@ -165,7 +179,7 @@ export function guide(camera,save,move,refresh){
  function set(next,keep){
    mode=next
    if(!keep){legs=[];secret=false}
-   if(mode!=='page'){floor=-1;focus='';overview=whole=null}
+   if(mode!=='page'){measured=false;floor=-1;focus='';overview=whole=null}
    $('regions').hidden=focus!=='vista'
    for(const el of $('regions').children)el.setAttribute('aria-pressed',String(el.textContent===region))
    anchors=[];names.classList.remove("ribbons");names.replaceChildren();floors.replaceChildren()
@@ -174,6 +188,9 @@ export function guide(camera,save,move,refresh){
      const level=nodes[focus]?.alt??lift(floor)
      $('story').textContent=floor===9?'地底夹页':titles[floor].split(' · ')[0]+'  /  '+(level>0?'+':'')+level+' m'
      $('plan').textContent=overhead?'斜剖':'俯视'
+     $('survey').hidden=focus==='vista'||floor===9||!!legs.length||!!focus&&!doll(focus)&&!bays[template(focus)]&&!halls[focus]
+     $('survey').textContent=measured?'折页图':'测绘图'
+     if(folded()&&!focus)$('story').textContent=titles[floor].split(' · ')[0]+' · 折页'
      $('keys').hidden=!!focus&&focus!=='vista'
      $('cut').hidden=floor===9||legs.length>0
      $('cut').textContent=doll(focus)?'逐层':'整堡'
@@ -202,7 +219,13 @@ export function guide(camera,save,move,refresh){
          item('bay-'+id,title,[x/20,(y-(w===32?7:5))/20,(z+d*.59)/20],()=>visit(id),true)
        }
      }
-     const choices=focus?[]:list.filter(n=>n.f===floor&&n.kind!=='loft'&&(n.id!=='8:G'||secret))
+     if(folded()&&!focus)for(const {id,x,z,d,y} of layers[floor]){
+       if(id==='8:G')continue
+       const text=nodes[id].title.replace('公共休息室','休息室')
+       const depth=id==='0:F'?d*1.8:id==='0:G'?d*1.18:d*.45
+       item(id,text,[x/20,(y+1.5)/20,(z+depth)/20],()=>visit(id))
+     }
+     const choices=focus||folded()?[]:list.filter(n=>n.f===floor&&n.kind!=='loft'&&(n.id!=='8:G'||secret))
      const rank=n=>n.id==='1:T'||n.id==='1:H'||n.id==='5:A'?3:n.kind==='room'?2:1
      choices.sort((a,b)=>rank(b)-rank(a))
      for(const n of choices)item(n.id,n.title,[n.x,.11,n.z+.125],()=>{
@@ -264,7 +287,7 @@ export function guide(camera,save,move,refresh){
    for(const [el,v,detail] of anchors){
      const node=nodes[el.id]
      const sparse=!focus&&floor>=0&&!overhead&&camera.right-camera.left>9&&!legs.length
-     const primary=node&&(/礼堂|前厅|塔|教工室|庭院|大门|中央楼梯|接待|厨房|药课|魔法|禁廊|图书馆|禁书|浴室|格兰|校长|盥洗|医院|赫奇|斯莱|黑魔|占卜|变形|魔咒|工程|入口|星图|肖像|书房|储藏|自习|研究|镜后|密室/.test(node.title))
+     const primary=node&&(/礼堂|前厅|塔|教工室|庭院|大门|中央楼梯|接待|厨房|药课|魔法|禁廊|图书馆|禁书|浴室|格兰|校长|盥洗|医院|拉文|赫奇|斯莱|黑魔|占卜|变形|魔咒|工程|入口|星图|肖像|书房|储藏|自习|研究|镜后|密室/.test(node.title))
      const hiddenRibbon=focus==='vista'&&(detail!==detailed||!detailed&&innerWidth<950)
      el.hidden=opening||hiddenRibbon||floor<0&&hidePlaces.checked||floor>=0&&(!showNames||sparse&&!primary)
      if(el.hidden)continue
@@ -290,11 +313,26 @@ export function guide(camera,save,move,refresh){
    if(floor<0||focus&&!doll(focus))return
    const ray=new T.Raycaster()
    ray.setFromCamera(new T.Vector2(2*x/innerWidth-1,1-2*y/innerHeight),camera)
-   if(focus==='vista'){
+   if(folded()&&!focus){
+     const id=piece.object.userData.rooms?.[piece.instanceId]
+     if(id&&id!=='8:G'){visit(id);return}
+     // A terrace tile or a shared arcade can sit just in front of the room.
+     // Accept only a ray landing within that room's floor on this sheet.
+     for(const bay of layers[floor]){
+       if(bay.id==='8:G')continue
+       const hit=ray.ray.intersectPlane(new T.Plane(new T.Vector3(0,1,0),-bay.y/20),new T.Vector3())
+       if(hit&&Math.abs(hit.x*20-bay.x)<=bay.w/2&&Math.abs(hit.z*20-bay.z)<=bay.d/2){
+         visit(bay.id);return
+       }
+     }
+     return
+   }
+   if(focus==='vista'||folded()&&doll(focus)){
      const id=piece.object.userData.rooms?.[piece.instanceId]
      if(id){visit(id);return}
      const hits=[]
      for(const [id,,[x,y,z,w,h,d]] of exhibits){
+       if(focus==='rear'&&['office','1:T','1:S','0:A','0:D','0:F','0:G','0:H'].includes(id))continue
        const bounds=new T.Box3().setFromCenterAndSize(new T.Vector3(x,y,z).multiplyScalar(.05),new T.Vector3(w,h,d).multiplyScalar(.05))
        const p=ray.ray.intersectBox(bounds,new T.Vector3())
        if(p)hits.push([p.distanceTo(ray.ray.origin),id])
@@ -329,7 +367,7 @@ export function guide(camera,save,move,refresh){
      Math.abs(hit.x-n.x)*40<=(n.w||17)&&Math.abs(hit.z-n.z)*40<=(n.d||14))
    if(n){legs=[];open(floor,n.id)}
  }
- return {layout,set,pick,back,get floating(){return track.checked},get floor(){return floor},get focus(){return focus},get hint(){
+ return {layout,set,pick,back,get model(){return model()},get floating(){return track.checked},get floor(){return floor},get focus(){return focus},get hint(){
    if(focus==='vista')return region?'点房间细看 · 点空白回剖景':'点房间细看 · 缩放看整堡细节'
    if(doll(focus))return '点房间进入 · 点空白回剖景'
    if(focus)return nodes[focus].title+' · 点空白返回'+(/:@W$/.test(focus)?' · 2F 接西廊':/:@A$/.test(focus)?' · 5F 接高架桥':'')

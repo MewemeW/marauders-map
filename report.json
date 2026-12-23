@@ -195,33 +195,34 @@
   "bufferBytes": 838036,
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2 Pro, Unspecified Version)",
   "drawCalls": 63,
-  "loadMs": 841,
-  "cycleMs": 7.9,
+  "loadMs": 827,
+  "cycleMs": 6.4,
   "cycleFps": 60.01,
-  "frameMs": 6.8,
-  "p95Ms": 10.6,
+  "frameMs": 6.3,
+  "p95Ms": 8.1,
   "fps": 60.01,
-  "openingMs": 7.1,
-  "openingFps": 60.01,
-  "followMs": 5.7,
+  "openingMs": 9.6,
+  "openingFps": 60,
+  "followMs": 7.2,
   "followFps": 60,
   "maxTexture": 16384,
   "gpuEstimateMB": 130.53,
-  "heapMB": 14.93,
-  "hash": "14adca81310526e5",
+  "heapMB": 15.34,
+  "hash": "ec45f61bb3a90feb",
   "viewport": {
     "width": 1280,
     "height": 800
   },
   "chrome": "159.0.8154.113",
-  "projectMB": 0.97,
-  "htmlBytes": 715395,
+  "projectMB": 1.77,
+  "htmlBytes": 755487,
+  "volumeBytes": 755505,
   "deviceMB": 16384,
-  "rssMB": 577.41,
-  "freeMB": 60236.68,
-  "requiredMB": 314,
+  "rssMB": 735.55,
+  "freeMB": 53250.53,
+  "requiredMB": 376.5,
   "dependenciesMB": 75,
-  "cacheMB": 470.27,
+  "cacheMB": 533.06,
   "footprintClick": true,
   "returnDriftPx": 0,
   "touchSpans": {
@@ -232,9 +233,9 @@
   "vistaInstances": 17176,
   "vistaTriangles": 535372,
   "vistaTiming": {
-    "median": 6.6,
-    "p95": 7.8,
-    "fps": 60.01
+    "median": 7.4,
+    "p95": 8,
+    "fps": 60
   },
   "vistaParts": {
     "0:D": 301,
@@ -278,39 +279,39 @@
     "office",
     "1:H"
   ],
-  "frontInstances": 43985,
-  "rearInstances": 16969,
+  "frontInstances": 17176,
+  "rearInstances": 11914,
   "sectionTiming": {
-    "median": 5.5,
-    "p95": 6.5,
-    "fps": 60
+    "median": 6.1,
+    "p95": 6.7,
+    "fps": 60.01
   },
   "floorInstances": [
-    8677,
-    8487,
-    7753,
-    7990,
-    6128,
-    12234,
-    7106,
-    6744,
-    7524
+    9769,
+    11791,
+    9136,
+    10155,
+    9506,
+    16883,
+    10099,
+    9974,
+    9903
   ],
   "floorTriangles": [
-    261136,
-    215252,
-    208168,
-    217692,
-    153992,
-    218088,
-    178896,
-    163768,
-    185132
+    305512,
+    321756,
+    262884,
+    274312,
+    257948,
+    335000,
+    271696,
+    259392,
+    281248
   ],
   "cutTiming": {
-    "median": 6,
-    "p95": 7.3,
-    "fps": 59.99
+    "median": 5.4,
+    "p95": 6.6,
+    "fps": 60
   },
   "cutBatches": [
     [
@@ -519,6 +520,16 @@
       2
     ],
     [
+      "section octagonal drum / rose pavement",
+      0,
+      512
+    ],
+    [
+      "section board / contour survey",
+      0,
+      512
+    ],
+    [
       "section keep drum / card",
       15,
       512
@@ -529,23 +540,8 @@
       512
     ],
     [
-      "section octagonal drum / rose pavement",
-      0,
-      512
-    ],
-    [
       "section open tower 8 / card",
       17,
-      512
-    ],
-    [
-      "section board / contour survey",
-      0,
-      512
-    ],
-    [
-      "section clock gable / card",
-      0,
       512
     ],
     [
@@ -556,18 +552,20 @@
   ],
   "cutInstances": 26978,
   "cutTriangles": 585776,
+  "memories": 66,
+  "chronicleDriftPx": 0,
   "roomsChecked": 139,
   "withInterior": {
-    "objects": 120,
-    "meshes": 111,
-    "triangles": 681228,
-    "instances": 22713,
-    "batches": 108,
+    "objects": 119,
+    "meshes": 110,
+    "triangles": 681018,
+    "instances": 22664,
+    "batches": 107,
     "duplicates": 0,
     "invalid": [],
     "heavy": [],
     "uncached": [],
-    "geometries": 63,
+    "geometries": 62,
     "materials": 44,
     "textures": [
       {
@@ -805,16 +803,13 @@
         "mips": true
       }
     ],
-    "bufferBytes": 7829780
+    "bufferBytes": 7780372
   },
-  "gpuWithInteriorEstimateMB": 144.07,
+  "gpuWithInteriorEstimateMB": 144.03,
   "labelShiftPx": 0,
+  "volumeHash": "fb03823e54b25efa",
   "errors": [],
-  "warnings": [
-    "cacheMB 288.79 → 470.27",
-    "vistaInstances 13653 → 17176",
-    "vistaTriangles 395672 → 535372"
-  ],
+  "warnings": [],
   "delta": {
     "objects": 0,
     "meshes": 0,
@@ -826,36 +821,40 @@
     "materials": 0,
     "bufferBytes": 0,
     "drawCalls": 0,
-    "loadMs": -11,
-    "cycleMs": 1.3,
+    "loadMs": -29,
+    "cycleMs": -0.9,
     "cycleFps": 0.01,
-    "frameMs": 0.3,
-    "p95Ms": 0.3,
-    "fps": 0,
-    "openingMs": 0.3,
-    "openingFps": 0.01,
-    "followMs": -0.7,
-    "followFps": -0.01,
+    "frameMs": -0.7,
+    "p95Ms": -1.4,
+    "fps": 0.01,
+    "openingMs": 1.8,
+    "openingFps": 0,
+    "followMs": -0.3,
+    "followFps": 0,
     "maxTexture": 0,
     "gpuEstimateMB": 0,
-    "heapMB": -0.12,
-    "projectMB": 0.03,
-    "htmlBytes": 13124,
+    "heapMB": 0.25,
+    "projectMB": 0,
+    "htmlBytes": 6,
+    "volumeBytes": 6,
     "deviceMB": 0,
-    "rssMB": -141.53,
-    "freeMB": 992.8,
+    "rssMB": 10.58,
+    "freeMB": 69.74,
     "requiredMB": 0,
     "dependenciesMB": 0,
-    "cacheMB": 181.48,
-    "vistaInstances": 3523,
-    "vistaTriangles": 139700,
+    "cacheMB": -77.41,
+    "returnDriftPx": 0,
+    "vistaInstances": 0,
+    "vistaTriangles": 0,
     "frontInstances": 0,
     "rearInstances": 0,
     "cutInstances": 0,
     "cutTriangles": 0,
+    "memories": 0,
+    "chronicleDriftPx": 0,
     "roomsChecked": 0,
-    "gpuWithInteriorEstimateMB": 0.8,
+    "gpuWithInteriorEstimateMB": 0,
     "labelShiftPx": 0
   },
-  "compared": "f42b4bca80de792b"
+  "compared": "8ab435a71bdfc9f5"
 }

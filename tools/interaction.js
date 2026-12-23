@@ -86,5 +86,20 @@ export async function interaction(page,r,errors,shot){
    const [final,pinch]=await state()
    if(final!=='vista'||pinch>=width*.8)errors.push('Pinch triggered a click or missed zoom')
    r.touchSpans={width,w,pinch}
+   for(const [num,id] of [[9,'lionBed'],[1,'0:F'],[3,'2:A']]){
+     await p.tap('#floors button:nth-child('+num+')')
+     const point=()=>p.evaluate(id=>{window.atlas.seek(5);return window.atlas.layerPoint(id)},id)
+     const [x,y]=await point()
+     await tap(x,y)
+     if((await state())[0]!==id)throw Error('Touch folded room '+id)
+     await tap(28,320)
+     if((await state())[0])throw Error('Touch layer return '+id)
+     const [u,v]=await point()
+     if(Math.hypot(x-u,y-v)>.01)errors.push('Touch layer drift '+id)
+   }
+   await p.tap('#history');await p.tap('#after');await p.tap('#trailView')
+   if(!await p.locator('#traceMap').isVisible()||await p.locator('nav:visible').count())errors.push('Touch chronicle controls')
+   await p.tap('#leave')
+   if(await p.locator('#story').innerText()!=='1F · 折页')errors.push('Touch chronicle return')
  }finally{await p.close()}
 }

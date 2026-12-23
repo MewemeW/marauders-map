@@ -60,7 +60,7 @@ function ribs(){
 // All workshop dimensions are metres. Batches are created on first use and reused across floors.
 export function workshop(scene,b){
  const group=new T.Group();group.name='castle section';group.scale.setScalar(.05);scene.add(group)
- let room="",scale=1,offsetY=0,offsetX=0,offsetZ=0
+ let groupId="",room="",scale=1,offsetY=0,offsetX=0,offsetZ=0
  const batches=new Map(),obj=new T.Object3D(),color=new T.Color()
  obj.rotation.order='YXZ'
  const geo=(name,make)=>b.shape(name,make)
@@ -108,7 +108,7 @@ export function workshop(scene,b){
    }
    if(mesh.count>=mesh.instanceMatrix.count)throw Error('Section capacity '+mesh.name)
    obj.position.set(x*scale+offsetX,y*scale+offsetY,z*scale+offsetZ);obj.scale.set(w*scale,h*scale,d*scale);obj.rotation.set(rx,a,rz)
-   if(room)(mesh.userData.rooms??=[])[mesh.count]=room
+   if(room||groupId)(mesh.userData.rooms??=[])[mesh.count]=groupId||room
    obj.updateMatrix();mesh.setMatrixAt(mesh.count,obj.matrix);mesh.setColorAt(mesh.count++,color.set(c))
    return mesh
  }
@@ -156,7 +156,7 @@ export function workshop(scene,b){
  const ball=(c,x,y,z,r,h=2*r)=>part(orb,b.paper,c,x,y,z,2*r,h,2*r)
  const hoop=(c,x,y,z,d,a=0,p=0)=>part(ring,b.paper,c,x,y,z,d,d,d,a,p)
  return {glow,orb,ring,ball,hoop,print,geo,dodec:geo('keep drum',()=>new T.CylinderGeometry(.5,.5,1,12,1,false,PI/12)),medallion,paper:b.paper,part,panel,box,drum,mat,pier,arch,window,banner,candle,join,tile,rug,round,group,
-   origin(x,z,s=1,id=""){room=id;scale=s;offsetX=x;offsetZ=z},level(y){offsetY=y},start(){offsetY=offsetX=offsetZ=0;for(const m of batches.values()){m.count=0;if(m.userData.rooms)m.userData.rooms.length=0}},
+   tag(id){groupId=id},origin(x,z,s=1,id=""){room=id;scale=s;offsetX=x;offsetZ=z},level(y){offsetY=y},start(){room=groupId='';scale=1;offsetY=offsetX=offsetZ=0;for(const m of batches.values()){m.count=0;if(m.userData.rooms)m.userData.rooms.length=0}},
    finish(){for(const m of batches.values()){
      m.visible=m.count>0;m.boundingSphere=null
      if(m.count){m.instanceMatrix.needsUpdate=true;m.instanceColor.needsUpdate=true}

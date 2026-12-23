@@ -1,3 +1,5 @@
+import {chronicle} from './history'
+import {layers} from './display.js'
 import {nodes} from './network.js'
 import {exhibits} from './vista'
 import {guide} from './guide'
@@ -12,6 +14,7 @@ import {inspect} from './inspect'
 const $=id=>document.getElementById(id)!, test=location.search.includes('test=1')
 const {renderer,size,paint}=render(),{scene,update,illuminate}=world(),cam=lens(),audio=sound()
 const {camera}=cam,canvas=renderer.domElement
+const ink=scene.getObjectByName('ink')
 const key='paper-atlas.opened.v1'
 let seen=false
 try{seen=!!localStorage.getItem(key)}catch{}
@@ -19,6 +22,20 @@ let time=test||seen?5.7:0,opening=!test&&!seen,mode='home',amount=0,paused=false
 let dt=1/60,last=0,point=new T.Vector3()
 let updateLabels=true,changePage=false
 const map=guide(camera,cam.save,go,()=>{updateLabels=redraw=true;if(test)draw(true,true)})
+let saved,frame={floor:-1,model:'',prop:''}
+const book=chronicle(camera,(floor,model,h,prop,detail)=>{
+ frame={floor,model,prop:detail?prop:''};hour=h;sunlight(true)
+ cam.reset('memory');redraw=true;draw(true,true)
+},()=>{
+ ;({time,paused,auto,hour}=saved)
+ cam.reset(mode,saved.pose)
+ sunlight(true);mark();draw(true,true)
+})
+$('history').onclick=()=>{
+ if(opening){opening=false;time=4;mark()}
+ saved={time,paused,hour,auto,pose:cam.save()}
+ time=Math.max(time,4);paused=true;auto=false;book.start()
+}
 function mark(){
  updateLabels=true
  for(const id of ['home','follow','secret'])$(id).setAttribute('aria-pressed',String(mode===id))
@@ -49,18 +66,20 @@ $('cycle').onclick=()=>{auto=!auto;sunlight(true)}
 for(const el of document.querySelectorAll<HTMLButtonElement>('[data-m]'))el.onclick=()=>style(el.dataset.m)
 function draw(snap=false,force=false){
  if(document.body.dataset.mode!==mode)document.body.dataset.mode=mode
- const dest=mode==='secret'?1:0
+ const dest=!book.active&&mode==='secret'?1:0
  amount=snap?dest:T.MathUtils.lerp(amount,dest,.17)
  if(Math.abs(amount-dest)<.001)amount=dest
- const f=update(time,amount,mode==='follow',camera.position,hour,map.floor,map.focus)
+ const f=book.active?update(time,0,false,camera.position,hour,frame.floor,frame.model,frame.prop):
+   update(time,amount,mode==='follow',camera.position,hour,map.floor,map.model)
+ ink.visible=!book.active&&map.floor<0
  if(enabled&&f.changed&&!snap)audio.play()
  point=f.point
- const moving=cam.aim(mode,point,snap||changePage,dt)
+ const moving=cam.aim(book.active?'memory':mode,point,snap||changePage,dt)
  changePage=false
  if(!force&&!updateLabels&&mode!=='follow'&&!redraw&&!moving&&!f.fresh&&!f.dirty&&!f.ambient)return
  paint(scene,camera,f.dirty)
  if(moving||snap||force||updateLabels||map.floating){
-   updateLabels=moving;map.layout(point,opening)
+   updateLabels=moving;if(book.active)book.draw();else map.layout(point,opening)
  }
  redraw=moving||f.dirty||(!paused&&f.rolling)
 }
@@ -79,6 +98,7 @@ $('pause').onclick=()=>{paused=!paused;mark()}
 $('sound').onclick=()=>{enabled=!enabled;if(enabled){audio.toggle();audio.play(true)}mark()}
 for(const id of ['ranger','patrol'])$(id).onclick=$('ink').onclick
 window.addEventListener('keydown',e=>{
+ if(book.active){book.key(e);return}
  if($('book').hasAttribute('open'))return
  if(e.code==='Escape')go('home')
  if(e.code==='Space'&&e.target===document.body){e.preventDefault();$('pause').click()}
@@ -86,14 +106,14 @@ window.addEventListener('keydown',e=>{
 const touches=new Map()
 let moved=false,downX=0,downY=0
 function dist(){const [a,b]=[...touches.values()];return Math.hypot(a.x-b.x,a.y-b.y)}
-canvas.onpointerdown=e=>{downX=e.clientX;downY=e.clientY;canvas.setPointerCapture(e.pointerId);touches.set(e.pointerId,{x:e.clientX,y:e.clientY});moved=touches.size>1}
+canvas.onpointerdown=e=>{if(book.active)book.pause();downX=e.clientX;downY=e.clientY;canvas.setPointerCapture(e.pointerId);touches.set(e.pointerId,{x:e.clientX,y:e.clientY});moved=touches.size>1}
 canvas.onpointermove=e=>{
  if(!touches.has(e.pointerId))return
  const old=touches.get(e.pointerId),before=touches.size===2?dist():0
  touches.set(e.pointerId,{x:e.clientX,y:e.clientY})
  if(before){
    const [a,b]=[...touches.values()]
-   if(map.focus==='vista')cam.magnify(dist()/before,(a.x+b.x)/2,(a.y+b.y)/2)
+   if(!book.active&&(map.focus==='vista'||map.model==='leaf'))cam.magnify(dist()/before,(a.x+b.x)/2,(a.y+b.y)/2)
    else cam.magnify(dist()/before)
  }
  else if(e.buttons===2||e.shiftKey)cam.spin((e.clientX-old.x)*.006)
@@ -109,6 +129,7 @@ function hit(x,y,objects){
 }
 canvas.onpointerup=e=>{
  if(!touches.delete(e.pointerId)||moved||opening||e.button!==0||e.shiftKey||Math.hypot(e.clientX-downX,e.clientY-downY)>3)return
+ if(book.active)return
  const {clientX:x,clientY:y}=e
  if(map.floor>=0){
    const piece=hit(x,y,scene.getObjectByName('castle section').children)
@@ -132,19 +153,26 @@ canvas.oncontextmenu=e=>e.preventDefault()
 window.addEventListener('wheel',e=>{
  if($('book').hasAttribute('open'))return
  e.preventDefault()
+ if(book.active)book.pause()
  if(touches.size)moved=true
  const factor=Math.exp(-e.deltaY*.001)
- if(map.focus==='vista'&&e.target===canvas)cam.magnify(factor,e.clientX,e.clientY)
+ if(!book.active&&(map.focus==='vista'||map.model==='leaf')&&e.target===canvas)cam.magnify(factor,e.clientX,e.clientY)
  else cam.magnify(factor)
  redraw=true
 },{passive:false})
-window.onresize=()=>{size();mark();draw(true,true)}
+window.onresize=()=>{size();mark();if(book.active)book.resize();else draw(true,true)}
 
 map.set(mode,false);cam.reset(mode);sunlight(true);mark();draw(true,true)
+if(!test&&document.body.hasAttribute('data-volume'))$('history').click()
 if(!test)try{localStorage.setItem(key,'1')}catch{}
 const reduced=matchMedia('(prefers-reduced-motion: reduce)')
 let lastStep=-1,ambientTick=-1
 function loop(t){
+ if(book.active){
+   book.tick(t);last=t
+   if(redraw)draw()
+   requestAnimationFrame(loop);return
+ }
  if(!paused&&last){
    dt=Math.min(.05,(t-last)/1000)
    time+=dt
@@ -180,6 +208,12 @@ if(test){
  }
  function seek(t){time=t;draw(true,true)}
  window.atlas={get tray(){const root=scene.getObjectByName('castle section');return {...inspect(root),batchesUsed:root.children.map(m=>[m.name,m.count,m.instanceMatrix.count])}},
+ get memory(){return book.active&&(frame.floor<0||scene.getObjectByName('castle section').children.some(o=>o.visible&&o.count>0))},
+ layerPoint(id){
+   const {x,z,y}=layers[map.floor].find(n=>n.id===id)
+   const p=new T.Vector3(x/20,(y+3)/20,z/20).project(camera)
+   return [(p.x+1)*innerWidth/2,(1-p.y)*innerHeight/2]
+ },
  sectionTiming(){return benchmark(4,.05)},
  exhibitPoints(){return exhibits.map(([id,,[x,y,z]])=>{
    const p=new T.Vector3(x,y,z).multiplyScalar(.05).project(camera)

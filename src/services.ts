@@ -160,7 +160,7 @@ export function services(t,n,X,Z,w,d,detail,F){
        for(let j=-2;j<=2;j++)box(timber,X+s*w*.344,.576,Z+j*1.491,1.051,1.15,1.44)
      }
    }else if(/闲置|有求/.test(name)){
-     for(let k of both)for(let j=0;j<6;j++){
+     for(let k of both)for(let j=0;j<Math.min(6,Math.floor((d-.4)/4.05));j++){
        const z=back+2.4+j*4.05,x=X+k*4.17
        for(let i=0;i<=j%4;i++)box(i%2?timber:shade,x,.537+i*1.05,z,3.8,1.06,2.11,i*.14)
        if(j%2===0)chair(x,z+1.27)

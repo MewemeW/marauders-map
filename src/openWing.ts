@@ -1,3 +1,4 @@
+import {bays,wings,template} from './display.js'
 import {PI} from './bank'
 import {edge,shade,dark,timber,stone,brass,slate,red} from './joinery'
 import {portrait,fire,trunk,zodiac,water,plant,orrery} from './houses'
@@ -134,7 +135,6 @@ function common(t,i){
  for(const k of both)chair(t,k*4.94,.76,-k*.85,c)
 }
 export function residenceTower(t,s,west,x,z,b){
- const i=west?1:0,c=houses[i]
  t.box(stone,x,9.59,z,33.6,9.47,17)
  for(let k=-2;k<=2;k++)t.panel(b.ink("tracery"),edge,x+6.57*k,10,z+8.58,6.58,8.64,.36)
  t.box(dark,x,49.78,z+8.72,34,.46,.56)
@@ -147,7 +147,7 @@ export function residenceTower(t,s,west,x,z,b){
    t.arch(u,10.68,z+8.93,6.52,3.47)
    for(const k of both)t.box(edge,u+k*3.19,10,z+8.87,.43,8.97,.62)
  }
- for(let j=0;j<2;j++)stage(t,west?(j?"eagleBed":"8:D"):(j?"lionBed":"8:K"),x,15+j*17,z,2,8.5,c,()=>j?dorm(t,i):common(t,i))
+ for(const id of west?['8:D','eagleBed']:['8:K','lionBed'])sharedBay(t,id,x,bays[id][2],z)
  t.box(stone,x,49,z,33.5,1.45,17.6)
  for(const k of both)s.spire(x+16*k,z-6,2.51,6,48,14)
 }
@@ -274,19 +274,20 @@ function lesson(t,id){
    }
  }
 }
-// Drawing and clicking use the same cut centres.
-export const wings=[
- ['0:D',-73,-9,40,1.53,9.6,2],['0:F',-47,-9,40,1.55,9.6,2],['0:A',-21,-9,40,1.54,9.6],
- ['0:G',32,-9,46,1.56,9.6,3],['0:H',58,-9,46,1.56,9.6,3],
- ['2:A',-59,21,-51,1.6,9],['2:M',-32,21,-51,1.6,9],
- ['8:E',-59,35.4,-51,1.6,9],['6:K',-32,35.4,-51,1.6,9],
- ['4:F',22,21,-52,1.67,10],['2:C',49.8,21,-52,1.67,10],['office',-9,63,0,1.65,9]
-] as const
-export function openWings(t,b,s){
+// Detail, unfolded floors and the castle assembly all use this same bill of parts.
+export function sharedBay(t,id,x,y,z,size=bays[template(id)][4]){
+ const [,,,,,height,house]=bays[template(id)]
+ stage(t,id,x,y,z,size,height,houses[house]||timber,()=>{
+   if(house===undefined)lesson(t,id)
+   else if(['0:D','0:H','lionBed','eagleBed'].includes(template(id)))dorm(t,house)
+   else common(t,house)
+ })
+}
+export function openWings(t,b,s,rear=false){
  const {box,panel,arch}=t
- for(const [id,x,y,z,size,h,i] of wings){
-   const c=houses[i]||timber
-   stage(t,id,x,y,z,size,h,c,()=>i===undefined?lesson(t,id):id==='0:D'||id==='0:H'?dorm(t,i):common(t,i))
+ for(const [id,x,y,z,size] of wings){
+   if(rear&&z>=0)continue
+   sharedBay(t,id,x,y,z)
    if(y<0){
      box(shade,x,-13.55,z,16.82*size,7.2,8.99*size)
      for(let j=-1;j<=1;j++){

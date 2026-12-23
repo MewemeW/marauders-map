@@ -13,7 +13,7 @@ const size=f=>fs.statSync(f).isDirectory()?fs.readdirSync(f).reduce((a,x)=>a+siz
 const mb=n=>+(n/1048576).toFixed(2),stats=fs.statfsSync('.')
 const frames=process.argv.includes('--frames')
 const viewport={width:1280,height:800}
-const requiredMB=mb(viewport.width*viewport.height*4*(frames?9:64))+64
+const requiredMB=mb(viewport.width*viewport.height*4*(frames?9:80))+64
 const freeMB=mb(stats.bavail*stats.bsize)
 if(freeMB<requiredMB)throw Error('Not enough disk space for this preview')
 fs.mkdirSync('.cache',{recursive:true})
@@ -22,12 +22,13 @@ const license=read('node_modules/three/LICENSE')
 const html=read('src/index.html').replace('/*STYLE*/',()=>read('src/style.css')).replace('/*APP*/',()=>output.outputFiles[0].text.replaceAll('</script','<\\/script'))+'\n<!--\n'+license+'\n-->'
 const hash=digest(html).slice(0,16), candidate='.cache/candidate.html'
 write(candidate,html)
-const release='活点地图·全校.html'
+const release='活点地图·全校.html',volume='活点地图之魔法石.html'
+const story=html.replace('<body>','<body data-volume>').replace('活点地图 · 纸上霍格沃茨','活点地图之魔法石 · 第一学年')
 const browser=await chromium.launch({channel:'chrome',chromiumSandbox:true,args:['--enable-precise-memory-info']})
 try{
  const page=await browser.newPage({viewport})
  const errors=[]
- page.on('pageerror',e=>errors.push(e.message))
+ page.on('pageerror',e=>{console.error(e.message);errors.push(e.message)})
  page.on('console',m=>{if(m.type()==='error')errors.push(m.text())})
  await page.route('https://**/*',r=>r.abort())
  page.setDefaultTimeout(15000)
@@ -57,8 +58,8 @@ try{
    const cdp=await browser.newBrowserCDPSession()
    const {processInfo}=await cdp.send('SystemInfo.getProcessInfo')
    const rss=execFileSync('ps',['-o','rss=','-p',processInfo.map(p=>p.id).join(',')],{encoding:'utf8'}).trim().split(/\s+/).map(Number)
-   const projectMB=mb(['src','checks','tools','package.json','package-lock.json','AGENTS.md'].reduce((n,f)=>n+size(f),0)+Buffer.byteLength(html))
-   Object.assign(r,{hash,viewport,chrome:browser.version(),projectMB,htmlBytes:Buffer.byteLength(html),deviceMB:mb(os.totalmem()),rssMB:mb(rss.reduce((a,x)=>a+x,0)*1024),freeMB,requiredMB,dependenciesMB:mb(size('node_modules')),cacheMB:mb(size('.cache'))})
+   const projectMB=mb(['src','checks','tools','package.json','package-lock.json','AGENTS.md'].reduce((n,f)=>n+size(f),0)+Buffer.byteLength(html)+Buffer.byteLength(story))
+   Object.assign(r,{hash,viewport,chrome:browser.version(),projectMB,htmlBytes:Buffer.byteLength(html),volumeBytes:Buffer.byteLength(story),deviceMB:mb(os.totalmem()),rssMB:mb(rss.reduce((a,x)=>a+x,0)*1024),freeMB,requiredMB,dependenciesMB:mb(size('node_modules')),cacheMB:mb(size('.cache'))})
    const baseline=json('report.json')
    const comparable=baseline.renderer===r.renderer&&baseline.chrome===r.chrome&&JSON.stringify(baseline.viewport)===JSON.stringify(viewport)
    const prev=comparable?baseline:{}
@@ -128,17 +129,26 @@ try{
    if(await page.locator('#time').textContent()!=='22:00')errors.push('Moon preset drifted')
    await page.locator('#cycle').click()
    await page.waitForFunction(()=>document.querySelector('#time').textContent!=='22:00')
+   write('.cache/memory.html',story)
+   await page.goto(pathToFileURL('.cache/memory.html').href)
+   await page.waitForSelector('#volume:visible')
+   await page.click('#tempo');await page.click('#read')
+   await page.waitForFunction(()=>document.getElementById('minutes').value==='1')
+   await page.click('#read');await page.click('#leave')
+   if(!(await page.locator('#enter').isVisible()))errors.push('Cannot exit book')
+   r.volumeHash=digest(story).slice(0,16)
    r.invalid.push(...errors)
    Object.assign(r,review(r,prev),{compared:prev.hash||null})
    console.log(JSON.stringify(r,null,2))
    if(r.errors.length){save('.cache/failed.json',r);throw Error('Blocked. Last release unchanged.')}
    if(baseline.hash&&baseline.hash!==hash){
-     for(const name of ['report.json',release,...images.map(n=>n+'.png')]){
+     for(const name of ['report.json',release,volume,...images.map(n=>n+'.png')]){
        if(fs.existsSync(name))fs.copyFileSync(name,'.cache/previous-'+name)
      }
    }
    for(const name of images)fs.renameSync('.cache/'+name+'.png',name+'.png')
    if(!fs.existsSync(release)||digest(read(release))!==digest(html))write(release,html)
+   write(volume,story)
    save('report.json',r)
    fs.unlinkSync(candidate)
  }

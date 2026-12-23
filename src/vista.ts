@@ -1,4 +1,5 @@
-import {residenceTower,openWings,wings} from './openWing'
+import {wings,halls} from './display.js'
+import {residenceTower,openWings} from './openWing'
 import * as T from 'three'
 import {PI,cut,random} from './bank'
 import {brass,stone,edge,shade,dark,slate,timber,red,moss} from './joinery'
@@ -22,7 +23,7 @@ export const exhibits=[
  ['1:H','',[1,5,55,23,28,14],[]]
 ] as const
 const sides=[-1,1]
-function headland(t,b){
+export function headland(t,b,leaf=false){
  const {part,box,drum,join}=t
  const rand=random(602)
  const rock=b.shape('cliff fold',()=>new T.CylinderGeometry(.36,.5,1,7))
@@ -91,6 +92,7 @@ function headland(t,b){
  // Tiny folded silhouettes indicate the scale of the courts and arcades.
  const cape=b.shape('folded cloak',()=>cut([[-.51,0],[-.22,.89],[0,1],[.22,.89],[.51,0]],.21))
  for(const [x,z] of [[-33,9],[-34.1,10.3],[-39,-19],[-37.3,-20],[-24,12],[4,17],[5.6,16],[19,26],[20.3,28],[22,27.5],[26,-20],[28,-21],[-49,16]]){
+   if(leaf&&z>0)continue
    const y=z<0?6.84:6.53,a=Math.sin(x)*1.5
    part(cape,t.paper,slate,x,y,z,.82,1.51,1,a)
    drum(timber,x,y+1.62,z,.171,.32)
@@ -181,13 +183,10 @@ function cloisters(t,b,shell){
    shell.spire(x,z,r,5,y,h)
  }
 }
-function stairs(t,b,s){
- t.origin(-9,0)
- const {box,part,window,panel}=t
- for(let f=1;f<=7;f++){
-   t.level(lift(f)+6.5)
+export function stairLevel(t,b,f){
+ const {box,window,panel}=t
    const H=lift(f+1)-lift(f)
-   if(f<8)well(t,f)
+   well(t,f)
    if(f===1)box(stone,0,-.37,3,24,.74,9)
    for(let i=-3;i<=3;i++){
      const a=PI*i/6,u=12.1*Math.sin(a),v=-12.1*Math.cos(a)
@@ -201,6 +200,12 @@ function stairs(t,b,s){
      box(edge,9*k,H/2,8.97,.72,H,1)
      box(shade,9*k,H-.23,8.97,.86,.49,1.22)
    }
+}
+function stairs(t,b,s){
+ t.origin(-9,0)
+ for(let f=1;f<=7;f++){
+   t.level(lift(f)+6.5)
+   stairLevel(t,b,f)
  }
  t.level(0)
  for(const y of [78.1,79.3,80.64])t.drum(y===79.3?shade:edge,0,y,0,14.21,1.32)
@@ -209,7 +214,7 @@ function stairs(t,b,s){
  t.origin(0,0)
 }
 // The near leaf of each steep roof has been lifted, leaving the rafters, ribs and end gables.
-function vault(t,b,s,X,Z,Y,library=false){
+export function vault(t,b,s,X,Z,Y,library=false,trim=false){
  const {part,box,arch,pier,drum,panel,window}=t
  const H=library?15:21.48,D=library?9:7.1,L=38.6,P=10
  t.level(Y)
@@ -277,6 +282,7 @@ function vault(t,b,s,X,Z,Y,library=false){
  }
  for(const y of [-.26,-.83])box(y>-.6?edge:dark,X,y,Z+D,L+.7,.46,.83)
  t.level(0)
+ if(trim)return
  if(library){
    box(stone,X,13,Z,L,14,2*D)
    for(let i=-2;i<=2;i++)panel(b.ink('tracery'),edge,X+i*7.6,15.5,Z+D,7.64,9,.59)
@@ -287,7 +293,7 @@ function vault(t,b,s,X,Z,Y,library=false){
    s.spire(X+19.6,Z+7,3.54,-11,28,14)
  }
 }
-function crossing(t,b,s){
+export function crossing(t,b,s,leaf=false){
  const {part,box,arch,drum,window,panel}=t
  for(const west of [true,false]){
    const [x,z,u,v,y,r]=west?[-118,-35,-74,-3,50.66,11.4]:[125,-18,65,-3,50.66,11.8]
@@ -301,6 +307,7 @@ function crossing(t,b,s){
      box(slate,cx,Y+5.51,cz,8.83,.56,7.28,a)
      for(const k of sides)box(stone,cx+k*3*Math.sin(a),Y+2.56,cz+k*3*Math.cos(a),.74,5.34,.74,a)
    }
+   if(leaf)continue
    residenceTower(t,s,west,x,z,b)
    const span=r*2*Math.tan(PI/8)
    drum(stone,x,-4.65,z,r*1.18,22)
@@ -366,15 +373,20 @@ function crossing(t,b,s){
 
  drum(brass,1,10.17,60.36,.38,.72)
 }
-export function vista(t,b){
+export function vista(t,b,rear=false){
  const s=shell(t,b)
  headland(t,b)
  cloisters(t,b,s)
- stairs(t,b,s)
- vault(t,b,s,46,31,6.5)
- vault(t,b,s,33,-52,38,true)
- openWings(t,b,s)
+ if(!rear){
+   stairs(t,b,s)
+   vault(t,b,s,halls['1:T'][0],halls['1:T'][1],6.5)
+ }
+ vault(t,b,s,halls['5:A'][0],halls['5:A'][1],38,true)
+ openWings(t,b,s,rear)
  crossing(t,b,s)
+ return gateClock(t,b)
+}
+export function gateClock(t,b){
  // Isolate the hands so a change of minute never rebuilds the castle.
  const material=b.ink('gate hands',()=>({}))
  let mesh,shown=-1

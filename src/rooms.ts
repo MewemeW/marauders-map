@@ -1,9 +1,13 @@
+import {relics} from './relics'
 import * as T from 'three'
 import {nodes,edges} from './network.js'
 import {drums,hallBay,bridges,metres,lift,rise,bridgeDoor,stairTower} from './keep.js'
 import {workshop,stone,edge,shade,dark,brass,slate,red,timber,houses} from './joinery'
 import {PI,texture} from './bank'
-import {vista} from './vista'
+import {vista,vault,gateClock} from './vista'
+import {leaf} from './leaf'
+import {bays,halls,template} from './display.js'
+import {sharedBay} from './openWing'
 import {dollhouse} from './dollhouse'
 import {loft} from './houses'
 import {well} from './section'
@@ -370,7 +374,7 @@ export function rooms(scene,b){
  const sun=scene.children.find(o=>o.isDirectionalLight&&o.castShadow)
  const lights=scene.children.filter(o=>o.isPointLight)
  let current='',indoor=false,clock=null
- return (f,id,glow,hour)=>{
+ return (f,id,glow,hour,prop="")=>{
    t.lamps(glow)
    if(indoor!==(f>=0)){
      indoor=f>=0
@@ -381,25 +385,30 @@ export function rooms(scene,b){
      for(const l of lights)l.visible=!indoor
      t.group.visible=backdrop.visible=scene.userData.section=indoor
    }
-   const key=f+'/'+id
+   const key=f+'/'+id+'/'+prop
    if(current===key){clock?.(hour);return false}
    clock=null;current=key
    if(f<0)return true
    t.start()
+   const measured=id.startsWith('survey/')
+   if(measured)id=id.slice(7)
    const selected=nodes[id],focus=selected?.kind?selected:null
    backdrop.position.y=focus?-.205:f===9?-.216:-1.013
    const include=k=>!focus||focus.id===k
-   if(id==='vista'){clock=vista(t,b);clock(hour)}
+   if(id==='vista'||id==='rearLeaf'){clock=vista(t,b,id==='rearLeaf');clock(hour)}
+   else if(id==='leaf'){leaf(t,b,f,{chamber,nave,spiral});clock=gateClock(t,b);clock(hour)}
+   else if(!measured&&bays[template(id)])sharedBay(t,id,0,0,0,1)
+   else if(!measured&&halls[id])vault(t,b,null,0,0,0,id==='5:A',true)
    else if(['cut','front','rear'].includes(id)){
      backdrop.position.y=-.96
      dollhouse(t,b,id,all,{chamber,nave})
    }else if(focus?.kind==='loft'){
      loft(t,focus,true)
    }else if(f===9){
-     for(const n of all.filter(n=>n.f===9&&include(n.id))){
+     for(const n of all.filter(n=>n.f===9&&include(n.id)&&(id!=='trials'||n.id.startsWith('trial')))){
        chamber(t,{...n,w:n.id==='chamber'?38:17,d:14},!!focus)
      }
-     for(const [p,q] of edges)if(!focus&&p.f===9&&q.f===9)t.join(p.x*20,p.z*20,q.x*20,q.z*20,-.49,.89,4,stone)
+     for(const [p,q] of edges)if(!focus&&p.f===9&&q.f===9&&(id!=='trials'||p.id.startsWith('trial')))t.join(p.x*20,p.z*20,q.x*20,q.z*20,-.49,.89,4,stone)
    }else{
      if(!focus)passages(t,f)
      if(id.endsWith(':S'))backdrop.position.y=-1.18
@@ -430,6 +439,7 @@ export function rooms(scene,b){
        }
      }
    }
+   if(prop)relics(t,prop)
    t.finish();return true
  }
 }

@@ -2,11 +2,29 @@
 <body>
 <div id="frame"></div>
 <header><small>✧ &nbsp; H O G W A R T S &nbsp; ✧</small><h1>活点地图</h1><div class="line">校地卷 &nbsp; · &nbsp; 霍格沃茨全图</div></header>
+<section id="volume" hidden aria-label="魔法石编年史">
+ <svg id="traceMap" hidden aria-hidden="true"><path/><path/><g id="prints"><path/></g><circle r="10"/></svg>
+ <div id="mast">
+  <div id="folioTitle"><small>H O G W A R T S　·　Ⅰ</small><strong>魔法石编年史</strong></div>
+  <div id="selectors"><select id="chapters" aria-label="篇章"></select><select id="beats" aria-label="场景"></select></div>
+  <button id="leave">返回地图</button>
+ </div>
+ <div id="reader">
+  <div id="legs" hidden></div>
+  <div id="pin"><span id="where"></span><button id="trailView">看行迹</button></div>
+  <div id="leafNote">
+   <div id="dateline"><div id="dateLine"></div><strong id="episode"></strong><div id="cast"></div></div>
+   <div id="narrative"><div id="account"></div><button id="alternate" hidden></button></div>
+  </div>
+  <div id="playback"><button id="before" aria-label="上一幕">‹</button><button id="read">播放</button><button id="after" aria-label="下一幕">›</button><input id="minutes" aria-label="学年时间轴" type="range" min="0" step="1"><span id="count"></span><button id="tempo">1×</button></div>
+  <div id="edition">据《哈利·波特与魔法石》整理　✦　钟点、路线及未注明的房间位置为推演</div>
+ </div>
+</section>
 <nav id="looks" aria-label="光色"><button id="cycle" title="开始或停止自动昼夜循环">昼夜 <span id="time"></span></button><button data-m="day">白昼</button><button data-m="dusk">黄昏</button><button data-m="moon">月夜</button></nav>
 <svg id="thread" aria-hidden="true"><path/><path/></svg>
 <div id="names"></div>
-<nav id="tabs"><button id="index">地点索引</button><button id="enter">城堡分层</button><button id="pass">密道册</button></nav>
-<nav id="section" aria-label="城堡视图" hidden><span id="story"></span><button id="plan">俯视</button><button id="cut">整堡</button><button id="vista">剖景</button><button id="front">门楼</button><button id="middle">主翼</button><button id="rear">后塔</button><button id="keys">隐去房名</button></nav>
+<nav id="tabs"><button id="index">地点索引</button><button id="enter">城堡分层</button><button id="pass">密道册</button><button id="history">魔法石</button></nav>
+<nav id="section" aria-label="城堡视图" hidden><span id="story"></span><button id="plan">俯视</button><button id="cut">整堡</button><button id="vista">剖景</button><button id="front">门楼</button><button id="middle">主翼</button><button id="rear">后塔</button><button id="survey">测绘图</button><button id="keys">隐去房名</button></nav>
 <nav id="regions" aria-label="整堡局部放大" hidden></nav>
 <nav id="floors" hidden aria-label="楼层"></nav>
 <div id="scale"><span></span></div>
@@ -16,7 +34,7 @@
 <h2>校 地 索 引</h2>
 <section id="search"><input id="query" type="search" placeholder="找房间、庭院或校外地点" aria-label="查找地点">
 <div id="options"><label><input type="checkbox" id="group">三人同行</label><label><input type="checkbox" id="track">名签沿路线移动</label><label><input type="checkbox" id="hidePlaces">隐藏地名</label></div>
-<p>校地按旧图方位推算，参见左下比例尺。剖景展开了部分翼楼，查位置与距离请切换到逐层图。右键拖动旋转，滚轮缩放。</p></section>
+<p>校地按旧图方位推算，参见左下比例尺。剖景展开了部分翼楼，查位置与距离请在逐层页选择「测绘图」。右键拖动旋转，滚轮缩放。</p></section>
 <div id="entries"></div>
 </dialog>
 <button id="skip">跳过开场 &nbsp;›</button>

@@ -25,8 +25,8 @@ export function world(){
  const step=footsteps(scene,b),illuminate=light(scene,b)
  const outside=scene.children.filter(o=>o.isMesh),tray=rooms(scene,b)
  let indoors=false
- function update(t,secret,follow,cam,hour,floor=-1,focus=''){
-   const switched=tray(floor,focus,scene.userData.glow,hour)
+ function update(t,secret,follow,cam,hour,floor=-1,focus='',prop=''){
+   const switched=tray(floor,focus,scene.userData.glow,hour,prop)
    if(indoors!==(floor>=0)){
      indoors=floor>=0
      for(const o of outside)o.visible=!indoors

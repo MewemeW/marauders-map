@@ -1,6 +1,8 @@
+import {pictures,readBook} from './chronicle.js'
+import {layers,bays} from '../src/display.js'
 import {interaction} from './interaction.js'
 const samples=[['0:F', '斯莱特林'], ['0:G', '赫奇帕奇'], ['8:D', '拉文克劳'], ['lionBed', '格兰芬多宿舍'], ['eagleBed', '拉文克劳宿舍'], ['0:D', '斯莱特林宿舍'], ['0:H', '赫奇帕奇宿舍'], ['office', '校长室'], ['0:A', '魔药课'], ['2:M', '黑魔法防御'], ['2:A', '变形术'], ['4:F', '魔咒课'], ['8:E', '占卜教室']]
-export const extra=['西塔内景','东塔内景','教室连廊','校长室与书库','湖岸剖景','手机整堡','手机西塔',...samples.map(s=>s[1]),'大楼梯','月夜剖景','城堡剖景','白昼剖景','整堡剖面','门楼剖面','后塔剖面','门厅','天文塔桥门','白昼前厅','月夜礼堂','东西纵剖','楼层俯视','挑空','西廊','双桥','前厅','校医院','公共休息室','厨房','图书馆','礼堂','球场','湖畔','村庄','同行','地底','跨层','手机分层']
+export const extra=[...Object.values(pictures),'关卡行迹','手机编年史','湖岸分层','塔楼分层','教学分层','西塔内景','东塔内景','教室连廊','校长室与书库','湖岸剖景','手机整堡','手机西塔',...samples.map(s=>s[1]),'大楼梯','月夜剖景','城堡剖景','白昼剖景','整堡剖面','门楼剖面','后塔剖面','门厅','天文塔桥门','白昼前厅','月夜礼堂','东西纵剖','楼层俯视','挑空','西廊','双桥','前厅','校医院','公共休息室','厨房','图书馆','礼堂','球场','湖畔','村庄','同行','地底','跨层','手机分层']
 export async function school(page,r,errors){
  const click=s=>page.locator(s).first().click()
  const shot=file=>page.screenshot({path:'.cache/'+file+'.png'})
@@ -43,6 +45,7 @@ export async function school(page,r,errors){
  for(const [id,x,y] of points){
    await page.mouse.click(x,y)
    if(await page.evaluate(()=>window.atlas.focus)!==id)errors.push('Diorama hit '+id)
+   if(bays[id]&&await page.evaluate(id=>window.atlas.roomParts[id],id)!==r.vistaParts[id])errors.push('Detail mismatch '+id)
    if(id==='1:S')await shot('大楼梯')
    await page.mouse.click(91,182)
    if(await page.evaluate(()=>window.atlas.focus)!=='vista')errors.push('Failed to return from '+id)
@@ -61,7 +64,7 @@ export async function school(page,r,errors){
  await click('#keys');await click('#plan');await verify('plan')
  if(await page.locator('#names button:visible').count())errors.push('Room keys still visible')
  await shot('楼层俯视')
- await page.mouse.click(752,394)
+ await page.mouse.click(...await page.evaluate(()=>window.atlas.layerPoint('1:T')))
  if(await page.evaluate(()=>window.atlas.focus)!=='1:T')errors.push('Hall hit test')
  await page.mouse.click(91,182)
  if(!await page.locator('#plan').isVisible()||await page.locator('#plan').textContent()!=='斜剖')errors.push('Lost plan')
@@ -75,8 +78,32 @@ export async function school(page,r,errors){
    if(n.instances<100||!n.triangles)errors.push('Empty floor '+f)
    errors.push(...n.invalid)
    r.floorInstances.push(n.instances);r.floorTriangles.push(n.triangles)
-   const frame={2:'挑空',3:'西廊',6:'双桥'}[f]
+   const counts=await page.evaluate(()=>window.atlas.roomParts)
+   for(const {id} of layers[f]){
+     if(id!=='8:G'&&!counts[id])errors.push('Absent from leaf '+id)
+     if(bays[id]&&counts[id]!==r.vistaParts[id])errors.push('Leaf mismatch '+id)
+   }
+   const frame={0:'湖岸分层',2:'教学分层',8:'塔楼分层'}[f]
    if(frame)await shot(frame)
+   for(const id of f===0?['0:F','0:G']:f===8?['8:D','8:K']:[]){
+     if(!await page.locator('[id="'+id+'"]').isVisible())errors.push('Missing house label '+id)
+   }
+   const rooms=layers[f].filter(n=>bays[n.id])
+   if(rooms.length){
+     await click('#keys')
+     for(const {id} of rooms){
+       await page.mouse.click(...await page.evaluate(id=>window.atlas.layerPoint(id),id))
+       if(await page.evaluate(()=>window.atlas.focus)!==id)throw Error('Leaf hit '+id)
+       await page.mouse.click(91,182)
+       if(await page.evaluate(()=>window.atlas.focus))errors.push('Leaf return '+id)
+     }
+     await click('#keys')
+   }
+ }
+ await click('#survey')
+ for(const [f,file] of [[2,'挑空'],[3,'西廊'],[6,'双桥']]){
+   await click('#floors button:nth-child('+(f+1)+')')
+   await shot(file)
  }
  await click('#cut')
  await click('#middle')
@@ -92,7 +119,7 @@ export async function school(page,r,errors){
  await click('[data-m=moon]');await seek(5);await shot('月夜礼堂')
  await page.mouse.click(91,182)
  if(await page.evaluate(()=>window.atlas.focus)!=='cut')errors.push('Lost cut')
- await click('[data-m=day]')
+ await click('#survey');await click('[data-m=day]')
  await click('#index');await click('[data-id="1:H"]')
  await shot('白昼前厅')
  await click('[data-m=dusk]')
@@ -105,6 +132,7 @@ export async function school(page,r,errors){
    await click('#enter');await verify('tablet '+w)
  }
  await page.setViewportSize({width:1280,height:800})
+ await readBook(page,r,errors,shot)
  const audit=await page.evaluate(()=>window.atlas.auditRooms())
  r.roomsChecked=audit.count
  if(audit.count<139)errors.push('Missing room detail')

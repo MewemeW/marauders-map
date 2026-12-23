@@ -17,7 +17,8 @@ export function lens(){
    zoom+=((1/targetZoom)*scale-zoom)*settle(5.7)
    yaw+=(targetYaw-yaw)*settle(7.8)
    const w=zoom/2,h=w/aspect
-   Object.assign(camera,{left:-w,right:w,top:h,bottom:-h})
+   const shift=mode==='memory'?h*(innerWidth<660?.18:.155):0
+   Object.assign(camera,{left:-w,right:w,top:h-shift,bottom:-h-shift})
    pitch+=(near[5]-pitch)*settle(6)
    camera.position.set(Math.sin(yaw),pitch,Math.cos(yaw)).normalize().multiplyScalar(70).add(center)
    camera.lookAt(center);camera.updateProjectionMatrix();camera.updateMatrixWorld()
