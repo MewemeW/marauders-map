@@ -25,3 +25,13 @@ test('九张折页核对同层房间、楼梯占地和剖景锚点',()=>{
    }
  }
 })
+import {castAt} from '../src/signatories.js'
+import glyphs from '../src/brush.json' with {type:'json'}
+test('每幕和关联地点都有可书写的角色签名',()=>{
+ assert.deepEqual(castAt(events[0],false),['哈利·波特','罗恩·韦斯莱','赫敏·格兰杰','纳威·隆巴顿'])
+ for(const e of events)for(const branch of e.other?[false,true]:[false]){
+   const names=castAt(e,branch)
+   assert.ok(names.length>0&&names.length===new Set(names).size)
+   for(const c of names.join(''))assert.ok(glyphs[c]?.startsWith('M'),c)
+ }
+})

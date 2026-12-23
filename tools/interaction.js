@@ -97,7 +97,11 @@ export async function interaction(page,r,errors,shot){
      const [u,v]=await point()
      if(Math.hypot(x-u,y-v)>.01)errors.push('Touch layer drift '+id)
    }
-   await p.tap('#history');await p.tap('#after');await p.tap('#trailView')
+   await p.tap('#history')
+   await p.tap('#autographs button:first-child')
+   if(await p.locator('#steps .chosen').count()!==1)errors.push('Touch signature')
+   await p.tap('#autographs button:first-child')
+   await p.tap('#after');await p.tap('#trailView')
    if(!await p.locator('#traceMap').isVisible()||await p.locator('nav:visible').count())errors.push('Touch chronicle controls')
    await p.tap('#leave')
    if(await p.locator('#story').innerText()!=='1F · 折页')errors.push('Touch chronicle return')

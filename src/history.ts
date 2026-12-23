@@ -1,3 +1,4 @@
+import {traces} from './traces'
 import * as T from 'three'
 import {chapters,events} from './chronicle.js'
 import {nodes,path,titles} from './network.js'
@@ -27,6 +28,7 @@ function sceneView(id){
 }
 export function chronicle(camera,change,leave){
  let current=0,branch=false,leg=-1,parts=[],running=false,elapsed=0,speed=1,active=false,stamp=-1
+ const signatures=traces(camera)
  const select=$('chapters'),beat=$('beats'),slider=$('minutes'),play=$('read'),flip=$('alternate')
  chapters.forEach(([title],i)=>select.add(new Option(['Ⅰ','Ⅱ','Ⅲ','Ⅳ','Ⅴ','Ⅵ','Ⅶ'][i]+'　'+title,i)))
  function pause(on=true){
@@ -47,7 +49,6 @@ export function chronicle(camera,change,leave){
    $('before').disabled=!current;$('after').disabled=current===events.length-1
    $('episode').textContent=e.title;$('account').textContent=e.text
    $('dateLine').textContent=e.date+'　'+e.time
-   $('cast').textContent=e.cast
    flip.hidden=!e.other
    pause(!running)
    show()
@@ -79,10 +80,12 @@ export function chronicle(camera,change,leave){
    $('traceMap').toggleAttribute('hidden',leg<0)
    const prop=id==='1:T'?({2:'pumpkins',3:'tree',6:'cup'}[e.c]||''):
      id==='lionBed'&&e.c===3?'presents':id==='8:@A'?'crate':['5:F','trial5'].includes(id)?id:''
+   signatures.set(e,branch,id,parts[leg])
    change(f,model,e.hour,prop,leg<0)
  }
  function floorTitle(f){return f<0?'校地':f===9?'活板门下':titles[f].split(' · ')[0]}
  function draw(){
+   signatures.draw()
    if(leg<0)return
    const pts=parts[leg].map(p=>{
      const v=new T.Vector3(p.x,p.f<0?.28:.18,p.z).project(camera)
@@ -134,6 +137,7 @@ export function chronicle(camera,change,leave){
    tick(t){
      if(running&&stamp>=0&&!document.hidden){
        elapsed+=Math.min(120,t-stamp)*speed
+       signatures.advance(elapsed)
        if(elapsed>=6900){
          if(current===events.length-1)pause()
          else go(current+1,true)

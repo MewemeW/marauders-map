@@ -2,10 +2,11 @@ import {chromium} from 'playwright'
 import {pathToFileURL} from 'node:url'
 import fs from 'node:fs'
 import {digest} from './guard.js'
-const unfolded=process.argv.includes("--unfolded")
+const autographs=process.argv.includes("--autographs")
+const unfolded=autographs||process.argv.includes("--unfolded")
 const courts=unfolded||process.argv.includes("--courts")
 const interior=courts||process.argv.includes('--interior')
-const prefix=unfolded?'.cache/open-22a87a5/':courts?'.cache/courts-8ac7e0e/':interior?'.cache/interior-0a3ab72/':process.argv.includes('--school')?'.cache/school-77400ff/':process.argv.includes('--approved')?'.cache/approved-eca6f52/':process.argv.includes('--v2')?'.cache/v2/':process.argv.includes('--baseline')?'.cache/baseline/':'.cache/previous-'
+const prefix=autographs?'.cache/volume-65cf73c/':unfolded?'.cache/open-22a87a5/':courts?'.cache/courts-8ac7e0e/':interior?'.cache/interior-0a3ab72/':process.argv.includes('--school')?'.cache/school-77400ff/':process.argv.includes('--approved')?'.cache/approved-eca6f52/':process.argv.includes('--v2')?'.cache/v2/':process.argv.includes('--baseline')?'.cache/baseline/':'.cache/previous-'
 const name='活点地图·全校.html'
 const paths={before:prefix+(fs.existsSync(prefix+name)?name:'活点地图·折纸样板.html'),after:name}
 const [from,to]=[prefix,''].map(k=>JSON.parse(fs.readFileSync(k+'report.json')).hash)
