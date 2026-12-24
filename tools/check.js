@@ -1,6 +1,6 @@
 import {lockBuild} from './lock.js'
+import {bundle} from './bundle.js'
 import {school,extra} from './school.js'
-import {build} from 'esbuild'
 import {chromium} from 'playwright'
 import fs from 'node:fs'
 import {pathToFileURL} from 'node:url'
@@ -19,13 +19,9 @@ const freeMB=mb(stats.bavail*stats.bsize)
 if(freeMB<requiredMB)throw Error('Not enough disk space for this preview')
 fs.mkdirSync('.cache',{recursive:true})
 await lockBuild()
-const output=await build({entryPoints:['src/main.ts'],bundle:true,write:false,minify:true,legalComments:'inline',metafile:true})
-const license=read('node_modules/three/LICENSE')+'\n'+read('src/brush-license.txt')+'\n'+read('src/quill-license.txt')
-const html=read('src/index.html').replace('/*PAPER*/',fs.readFileSync('src/vellum.jpg').toString('base64')).replace('/*STYLE*/',()=>read('src/style.css')).replace('/*APP*/',()=>output.outputFiles[0].text.replaceAll('</script','<\\/script'))+'\n<!--\n'+license+'\n-->'
-const hash=digest(html).slice(0,16), candidate='.cache/candidate.html'
+const {html,story,hash}=await bundle(), candidate='.cache/candidate.html'
 write(candidate,html)
 const release='活点地图·全校.html',volume='活点地图之魔法石.html'
-const story=html.replace('<body>','<body data-volume>').replace('活点地图 · 纸上霍格沃茨','活点地图之魔法石 · 第一学年')
 const browser=await chromium.launch({channel:'chrome',chromiumSandbox:true,args:['--enable-precise-memory-info']})
 try{
  const page=await browser.newPage({viewport})
