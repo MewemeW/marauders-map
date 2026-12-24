@@ -1,9 +1,9 @@
+import {english,onLanguageChange,t} from './language.js'
+import {passageSteps,left,right,roadY} from './steps.js'
+import {hollowRimPoints} from './hollowShape.js'
 import * as T from 'three'
 import {PI,random,texture,cut} from './bank'
 import {fields,river,halfWidth,hedges} from './meadow'
-const left=-2.5,right=.45
-export {route} from './site.js'
-export const roadY=x=>x>left&&x<right?.09+Math.sin(PI*(x-left)/(right-left))*.395:.09
 // Index each face of a paper strip directly. Shared row edges keep the UVs
 // continuous and separate sides preserve a sharp cut without a vertex weld.
 function riverStrip(layer){
@@ -32,6 +32,7 @@ export function grounds(scene,b,folds){
  const map=texture('meadow paper',3072,2304,fields,24)
  const sheet=new T.Shape([[-32,-24],[32,-24],[32,24],[-32,24]].map(([x,y])=>new T.Vector2(x,y)))
  sheet.holes.push(new T.Path([[1.61,-4.79],[1.61,-3.45],[4.07,-3.45],[4.07,-4.79]].map(([x,y])=>new T.Vector2(x,y))))
+ sheet.holes.push(new T.Path(hollowRimPoints(48,1).map(([x,z])=>new T.Vector2(x,-z))))
  const page=new T.ShapeGeometry(sheet),uv=page.attributes.uv
  for(let i=0;i<uv.count;i++)uv.setXY(i,.5+uv.getX(i)/64,.5+uv.getY(i)/48)
  const plane=new T.Mesh(page,b.ink('folio',()=>({map})))
@@ -76,7 +77,17 @@ export function grounds(scene,b,folds){
    b.block('#694633',x,-.43,z+s*.67,2.47,.9,.04)
    b.block('#614029',x+s*1.23,-.43,z,.045,.9,1.36)
  }
- for(let i=0;i<10;i++)b.block(new T.Color('#efbf87').multiplyScalar(.26+i*.084),x-1.105+i*.246,-.8+i*.086,z,.247,.1,1.34)
+ for(const [i,t] of passageSteps.entries())b.block(new T.Color('#efbf87').multiplyScalar(.26+i*.084),t.x,t.y-.05,t.z,.247,.1,1.34)
+ // A dark stone throat at the bottom of the real stairs, below the shut flap.
+ for(let i=0;i<9;i++){
+   const a=(i+.5)*PI/9
+   b.block(i%2?'#53433c':'#816141',1.79,-.57+.48*Math.sin(a),z+.49*Math.cos(a),.34,.14,.193,0,-a+PI/2)
+ }
+ for(const k of [-1,1]){
+   b.block('#432919',1.79,-.67,z+.49*k,.33,.25,.14)
+   for(let i=0;i<8;i++)b.block(i%2?'#573e30':'#866853',1.82+i*.271,-.104,z+.63*k,.263,.151,.116)
+ }
+ b.block('#130f17',1.674,-.492,z,.05,.595,.89)
  b.block('#9b6935',x,.11,z,2.54,.034,1.42,0,0,0,lid)
  b.block('#d6b477',x,.134,z,2.43,.022,1.32,0,0,0,lid)
  for(let s of [-1,1])b.block('#97512b',x+s*.88,.15,z,.09,.018,1.36,0,0,0,lid)
@@ -84,9 +95,9 @@ export function grounds(scene,b,folds){
    c.fillStyle='#e3c897';c.fillRect(0,0,w,h)
    c.strokeStyle=c.fillStyle='#713e24';c.lineWidth=2;c.strokeRect(13,13,486,230);c.strokeRect(19,19,474,218)
    c.textAlign='center';c.font='22px Georgia';c.fillText('✧     P A S S A G E    I     ✧',256,64)
-   c.font='bold 46px Songti SC';c.fillText('打人柳下的密道',256,141)
+   c.font=english?'bold 39px Georgia':'bold 46px Songti SC';c.fillText(t('打人柳下的密道'),256,141,440)
    c.font='italic 24px Georgia';c.fillText('Sub terra • vestigia',256,198)
- },20)
+ },20,onLanguageChange)
  b.add(b.shape('inset',()=>new T.PlaneGeometry(1,1)),b.ink('inscription',()=>({map:sign})),null,x,.09,z,2.47,1.35,1,0,PI/2,0,lid)
  b.block('#8e3620',x,.169,z,.39,.045,.39,PI*.25,0,0,lid)
 }

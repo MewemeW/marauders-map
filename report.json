@@ -1,15 +1,15 @@
 {
-  "objects": 72,
-  "meshes": 63,
-  "triangles": 145856,
-  "instances": 5537,
-  "batches": 60,
+  "objects": 105,
+  "meshes": 96,
+  "triangles": 188582,
+  "instances": 7574,
+  "batches": 93,
   "duplicates": 0,
   "invalid": [],
   "heavy": [],
   "uncached": [],
-  "geometries": 41,
-  "materials": 32,
+  "geometries": 57,
+  "materials": 54,
   "textures": [
     {
       "name": "meadow paper",
@@ -139,8 +139,62 @@
     },
     {
       "name": "pitch",
-      "width": 768,
+      "width": 1024,
+      "height": 512,
+      "mips": true
+    },
+    {
+      "name": "grandstand",
+      "width": 512,
+      "height": 128,
+      "mips": true
+    },
+    {
+      "name": "check 0",
+      "width": 192,
       "height": 384,
+      "mips": true
+    },
+    {
+      "name": "shield 0",
+      "width": 128,
+      "height": 144,
+      "mips": true
+    },
+    {
+      "name": "check 1",
+      "width": 192,
+      "height": 384,
+      "mips": true
+    },
+    {
+      "name": "shield 1",
+      "width": 128,
+      "height": 144,
+      "mips": true
+    },
+    {
+      "name": "check 2",
+      "width": 192,
+      "height": 384,
+      "mips": true
+    },
+    {
+      "name": "shield 2",
+      "width": 128,
+      "height": 144,
+      "mips": true
+    },
+    {
+      "name": "check 3",
+      "width": 192,
+      "height": 384,
+      "mips": true
+    },
+    {
+      "name": "shield 3",
+      "width": 128,
+      "height": 144,
       "mips": true
     },
     {
@@ -156,21 +210,93 @@
       "mips": true
     },
     {
-      "name": "蜂蜜公爵",
+      "name": "setts",
+      "width": 512,
+      "height": 256,
+      "mips": true
+    },
+    {
+      "name": "half timber",
       "width": 256,
-      "height": 64,
+      "height": 256,
+      "mips": true
+    },
+    {
+      "name": "蜂蜜公爵",
+      "width": 384,
+      "height": 80,
       "mips": true
     },
     {
       "name": "三把扫帚",
-      "width": 256,
-      "height": 64,
+      "width": 384,
+      "height": 80,
       "mips": true
     },
     {
       "name": "猪头酒吧",
+      "width": 384,
+      "height": 80,
+      "mips": true
+    },
+    {
+      "name": "fern glass",
       "width": 256,
-      "height": 64,
+      "height": 384,
+      "mips": true
+    },
+    {
+      "name": "hothouse 0",
+      "width": 128,
+      "height": 128,
+      "mips": true
+    },
+    {
+      "name": "hothouse 1",
+      "width": 128,
+      "height": 128,
+      "mips": true
+    },
+    {
+      "name": "hothouse 2",
+      "width": 128,
+      "height": 128,
+      "mips": true
+    },
+    {
+      "name": "celestial wheel",
+      "width": 512,
+      "height": 512,
+      "mips": true
+    },
+    {
+      "name": "woven shelter",
+      "width": 256,
+      "height": 320,
+      "mips": true
+    },
+    {
+      "name": "constellation",
+      "width": 128,
+      "height": 256,
+      "mips": true
+    },
+    {
+      "name": "saddle cloth",
+      "width": 376,
+      "height": 364,
+      "mips": true
+    },
+    {
+      "name": "hollow floor",
+      "width": 256,
+      "height": 256,
+      "mips": true
+    },
+    {
+      "name": "misty web",
+      "width": 512,
+      "height": 512,
       "mips": true
     },
     {
@@ -192,63 +318,70 @@
       "mips": true
     }
   ],
-  "bufferBytes": 838036,
+  "bufferBytes": 1116064,
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2 Pro, Unspecified Version)",
-  "drawCalls": 63,
-  "loadMs": 921,
-  "cycleMs": 7.8,
+  "drawCalls": 97,
+  "loadMs": 980,
+  "cycleMs": 7.7,
   "cycleFps": 60.01,
-  "frameMs": 6,
-  "p95Ms": 11.7,
-  "fps": 60.01,
-  "openingMs": 9.4,
+  "frameMs": 6.9,
+  "p95Ms": 8.8,
+  "fps": 60,
+  "openingMs": 7.7,
   "openingFps": 60,
-  "followMs": 7.3,
-  "followFps": 60,
+  "followMs": 6.9,
+  "followFps": 60.01,
   "maxTexture": 16384,
-  "gpuEstimateMB": 130.53,
-  "heapMB": 9.67,
-  "hash": "9155b8669cbb6463",
+  "gpuEstimateMB": 140.42,
+  "heapMB": 14.25,
+  "exploreZoom": 2.15,
+  "hash": "5bc44ff33cf0fd10",
   "viewport": {
     "width": 1280,
     "height": 800
   },
   "chrome": "159.0.8154.113",
-  "projectMB": 2.28,
-  "htmlBytes": 931075,
-  "volumeBytes": 931093,
+  "projectMB": 5.09,
+  "htmlBytes": 1946368,
+  "volumeBytes": 1946386,
   "deviceMB": 16384,
-  "rssMB": 649.75,
-  "freeMB": 53890.98,
+  "rssMB": 767.16,
+  "freeMB": 46747.58,
   "requiredMB": 376.5,
   "dependenciesMB": 75,
-  "cacheMB": 732.24,
+  "cacheMB": 1678.65,
   "footprintClick": true,
   "returnDriftPx": 0,
   "touchSpans": {
     "width": 17.05,
-    "w": 2.65,
+    "w": 2.3043478260869565,
     "pinch": 7.204225352112676
   },
-  "vistaInstances": 17176,
-  "vistaTriangles": 535372,
+  "castleHinges": 53,
+  "modelScale": {
+    "facade": 3,
+    "interior": 0.15000000000000002,
+    "shoe": 0.34500001479748793
+  },
+  "vistaInstances": 18740,
+  "vistaTriangles": 626328,
   "vistaTiming": {
-    "median": 5,
-    "p95": 8.4,
-    "fps": 60.01
+    "median": 7.2,
+    "p95": 9.5,
+    "fps": 59.99
   },
   "vistaParts": {
     "0:D": 301,
     "0:F": 272,
-    "0:A": 351,
+    "0:A": 577,
     "0:G": 311,
     "0:H": 343,
-    "2:A": 259,
-    "2:M": 253,
-    "8:E": 205,
-    "6:K": 279,
-    "4:F": 254,
-    "2:C": 203,
+    "2:A": 461,
+    "2:M": 293,
+    "8:E": 658,
+    "6:K": 517,
+    "4:F": 447,
+    "2:C": 415,
     "office": 220,
     "8:D": 337,
     "eagleBed": 301,
@@ -279,244 +412,267 @@
     "office",
     "1:H"
   ],
-  "frontInstances": 17176,
-  "rearInstances": 11914,
   "sectionTiming": {
-    "median": 3.9,
-    "p95": 6.9,
+    "median": 6.2,
+    "p95": 7.7,
     "fps": 60
   },
   "floorInstances": [
-    9769,
-    11791,
-    9136,
-    10155,
-    9506,
-    16883,
-    10099,
-    9974,
-    9903
+    9893,
+    13132,
+    14635,
+    16948,
+    17744,
+    26721,
+    23538,
+    25144,
+    27584
   ],
   "floorTriangles": [
-    305512,
-    321756,
-    262884,
-    274312,
-    257948,
-    335000,
-    271696,
-    259392,
-    281248
+    306232,
+    387140,
+    434908,
+    486796,
+    502024,
+    616828,
+    634708,
+    660944,
+    762652
   ],
   "cutTiming": {
-    "median": 5.2,
-    "p95": 8.6,
-    "fps": 60
+    "median": 6.4,
+    "p95": 9,
+    "fps": 60.01
   },
   "cutBatches": [
     [
       "section inked bank / card",
-      0,
+      1,
       512
     ],
     [
       "section inlet / card",
-      0,
+      1,
       512
     ],
     [
       "section board / card",
-      17090,
+      6550,
       36864
     ],
     [
       "section rock core / card",
-      0,
+      1,
       512
     ],
     [
       "section rock ledge / card",
-      0,
-      512
-    ],
-    [
-      "section rock strata / card",
-      0,
-      1024
-    ],
-    [
-      "section cliff fold / card",
-      0,
-      512
-    ],
-    [
-      "section octagonal drum / card",
-      7508,
-      16384
-    ],
-    [
-      "section pleated bough / card",
-      0,
-      512
-    ],
-    [
-      "section folded cloak / card",
-      0,
-      512
-    ],
-    [
-      "section lancet rib / card",
-      318,
-      1280
-    ],
-    [
-      "section board / tracery",
-      522,
-      1536
-    ],
-    [
-      "section board / shingles",
-      8,
-      512
-    ],
-    [
-      "section ridge end / card",
-      0,
-      512
-    ],
-    [
-      "section hood / dormer",
-      66,
-      512
-    ],
-    [
-      "section roof fold / shingles",
-      156,
-      512
-    ],
-    [
-      "section ogive / card",
-      340,
-      1536
-    ],
-    [
-      "section ogive / stained glass",
-      170,
-      1536
-    ],
-    [
-      "section castle silk / card",
-      6,
-      512
-    ],
-    [
-      "section board / inlaid limestone",
-      246,
-      1536
-    ],
-    [
-      "section pennon / woven arms",
-      30,
-      512
-    ],
-    [
-      "section board / brocade",
-      47,
-      512
-    ],
-    [
-      "section octagonal drum / beeswax light",
-      210,
-      512
-    ],
-    [
-      "section vault gable 21.48 / card",
-      0,
-      512
-    ],
-    [
-      "section board / portal",
-      0,
-      512
-    ],
-    [
-      "section board / rose",
-      0,
-      512
-    ],
-    [
-      "section turned ornament / card",
-      151,
-      1536
-    ],
-    [
-      "section vault gable 15 / card",
-      0,
-      512
-    ],
-    [
-      "section board / candlelit card",
-      0,
-      4096
-    ],
-    [
-      "section octagonal drum / candlelit card",
-      0,
-      2048
-    ],
-    [
-      "section lancet rib / candlelit card",
-      0,
-      1280
-    ],
-    [
-      "section ogive / candlelit card",
-      0,
-      1536
-    ],
-    [
-      "section turned ornament / candlelit card",
-      0,
-      1536
-    ],
-    [
-      "section board / lake light",
-      0,
-      512
-    ],
-    [
-      "section brass bezel / candlelit card",
-      0,
-      512
-    ],
-    [
-      "section board / chalk diagrams",
-      4,
-      512
-    ],
-    [
-      "section keep drum / star atlas",
       2,
       512
     ],
     [
+      "section rock strata / card",
+      690,
+      1024
+    ],
+    [
+      "section cliff fold / card",
+      272,
+      512
+    ],
+    [
+      "section octagonal drum / card",
+      3003,
+      16384
+    ],
+    [
+      "section pleated bough / card",
+      132,
+      512
+    ],
+    [
+      "section folded cloak / card",
+      13,
+      512
+    ],
+    [
+      "section lancet rib / card",
+      732,
+      1280
+    ],
+    [
+      "section board / tracery",
+      580,
+      1536
+    ],
+    [
+      "section board / shingles",
+      24,
+      512
+    ],
+    [
+      "section ridge end / card",
+      12,
+      512
+    ],
+    [
+      "section hood / dormer",
+      33,
+      512
+    ],
+    [
+      "section roof fold / shingles",
+      236,
+      512
+    ],
+    [
+      "section ogive / card",
+      158,
+      1536
+    ],
+    [
+      "section ogive / stained glass",
+      201,
+      1536
+    ],
+    [
+      "section castle silk / card",
+      1,
+      512
+    ],
+    [
+      "section board / inlaid limestone",
+      29,
+      1536
+    ],
+    [
+      "section pennon / woven arms",
+      12,
+      512
+    ],
+    [
+      "section board / brocade",
+      17,
+      512
+    ],
+    [
+      "section octagonal drum / beeswax light",
+      179,
+      512
+    ],
+    [
+      "section vault gable 21.48 / card",
+      2,
+      512
+    ],
+    [
+      "section board / portal",
+      2,
+      512
+    ],
+    [
+      "section board / rose",
+      1,
+      512
+    ],
+    [
+      "section turned ornament / card",
+      38,
+      1536
+    ],
+    [
+      "section vault gable 15 / card",
+      2,
+      512
+    ],
+    [
+      "section board / candlelit card",
+      2471,
+      4096
+    ],
+    [
+      "section octagonal drum / candlelit card",
+      2234,
+      3072
+    ],
+    [
+      "section lancet rib / candlelit card",
+      471,
+      1280
+    ],
+    [
+      "section ogive / candlelit card",
+      244,
+      1536
+    ],
+    [
+      "section turned ornament / candlelit card",
+      287,
+      1536
+    ],
+    [
+      "section board / lake light",
+      2,
+      512
+    ],
+    [
+      "section brass bezel / candlelit card",
+      82,
+      512
+    ],
+    [
+      "section board / lesson Transfiguration",
+      1,
+      512
+    ],
+    [
+      "section board / lesson Defence",
+      1,
+      512
+    ],
+    [
+      "section turned ornament / beeswax light",
+      9,
+      1536
+    ],
+    [
+      "section board / lesson Arithmancy",
+      1,
+      512
+    ],
+    [
+      "section board / lesson Charms",
+      1,
+      512
+    ],
+    [
+      "section board / lesson History of Magic",
+      1,
+      512
+    ],
+    [
+      "section keep drum / star atlas",
+      1,
+      512
+    ],
+    [
       "section brass bezel / card",
-      72,
+      5,
       512
     ],
     [
       "section gate pediment / card",
-      0,
+      2,
       512
     ],
     [
       "section board / dial",
-      0,
+      1,
       512
     ],
     [
       "section board / gate hands",
-      0,
+      2,
       2
     ],
     [
@@ -530,43 +686,36 @@
       512
     ],
     [
-      "section keep drum / card",
-      15,
-      512
-    ],
-    [
-      "section keep drum / rose pavement",
-      0,
-      512
-    ],
-    [
-      "section open tower 8 / card",
-      17,
-      512
-    ],
-    [
-      "section open tower 12 / card",
+      "section board / chalk diagrams",
       0,
       512
     ]
   ],
-  "cutInstances": 26978,
-  "cutTriangles": 585776,
+  "cutInstances": 18740,
+  "cutTriangles": 626328,
+  "movingScenes": 66,
   "memories": 66,
+  "ferrySeats": [
+    4,
+    1,
+    4,
+    4
+  ],
+  "disembarked": 13,
   "chronicleDriftPx": 0,
   "roomsChecked": 139,
   "withInterior": {
-    "objects": 119,
-    "meshes": 110,
-    "triangles": 681018,
-    "instances": 22664,
-    "batches": 107,
+    "objects": 156,
+    "meshes": 147,
+    "triangles": 814910,
+    "instances": 26314,
+    "batches": 144,
     "duplicates": 0,
     "invalid": [],
     "heavy": [],
     "uncached": [],
-    "geometries": 62,
-    "materials": 44,
+    "geometries": 76,
+    "materials": 71,
     "textures": [
       {
         "name": "meadow paper",
@@ -696,8 +845,62 @@
       },
       {
         "name": "pitch",
-        "width": 768,
+        "width": 1024,
+        "height": 512,
+        "mips": true
+      },
+      {
+        "name": "grandstand",
+        "width": 512,
+        "height": 128,
+        "mips": true
+      },
+      {
+        "name": "check 0",
+        "width": 192,
         "height": 384,
+        "mips": true
+      },
+      {
+        "name": "shield 0",
+        "width": 128,
+        "height": 144,
+        "mips": true
+      },
+      {
+        "name": "check 1",
+        "width": 192,
+        "height": 384,
+        "mips": true
+      },
+      {
+        "name": "shield 1",
+        "width": 128,
+        "height": 144,
+        "mips": true
+      },
+      {
+        "name": "check 2",
+        "width": 192,
+        "height": 384,
+        "mips": true
+      },
+      {
+        "name": "shield 2",
+        "width": 128,
+        "height": 144,
+        "mips": true
+      },
+      {
+        "name": "check 3",
+        "width": 192,
+        "height": 384,
+        "mips": true
+      },
+      {
+        "name": "shield 3",
+        "width": 128,
+        "height": 144,
         "mips": true
       },
       {
@@ -713,21 +916,93 @@
         "mips": true
       },
       {
-        "name": "蜂蜜公爵",
+        "name": "setts",
+        "width": 512,
+        "height": 256,
+        "mips": true
+      },
+      {
+        "name": "half timber",
         "width": 256,
-        "height": 64,
+        "height": 256,
+        "mips": true
+      },
+      {
+        "name": "蜂蜜公爵",
+        "width": 384,
+        "height": 80,
         "mips": true
       },
       {
         "name": "三把扫帚",
-        "width": 256,
-        "height": 64,
+        "width": 384,
+        "height": 80,
         "mips": true
       },
       {
         "name": "猪头酒吧",
+        "width": 384,
+        "height": 80,
+        "mips": true
+      },
+      {
+        "name": "fern glass",
         "width": 256,
-        "height": 64,
+        "height": 384,
+        "mips": true
+      },
+      {
+        "name": "hothouse 0",
+        "width": 128,
+        "height": 128,
+        "mips": true
+      },
+      {
+        "name": "hothouse 1",
+        "width": 128,
+        "height": 128,
+        "mips": true
+      },
+      {
+        "name": "hothouse 2",
+        "width": 128,
+        "height": 128,
+        "mips": true
+      },
+      {
+        "name": "celestial wheel",
+        "width": 512,
+        "height": 512,
+        "mips": true
+      },
+      {
+        "name": "woven shelter",
+        "width": 256,
+        "height": 320,
+        "mips": true
+      },
+      {
+        "name": "constellation",
+        "width": 128,
+        "height": 256,
+        "mips": true
+      },
+      {
+        "name": "saddle cloth",
+        "width": 376,
+        "height": 364,
+        "mips": true
+      },
+      {
+        "name": "hollow floor",
+        "width": 256,
+        "height": 256,
+        "mips": true
+      },
+      {
+        "name": "misty web",
+        "width": 512,
+        "height": 512,
         "mips": true
       },
       {
@@ -773,7 +1048,31 @@
         "mips": true
       },
       {
-        "name": "chalk diagrams",
+        "name": "lesson Transfiguration",
+        "width": 512,
+        "height": 256,
+        "mips": true
+      },
+      {
+        "name": "lesson Defence",
+        "width": 512,
+        "height": 256,
+        "mips": true
+      },
+      {
+        "name": "lesson Arithmancy",
+        "width": 512,
+        "height": 256,
+        "mips": true
+      },
+      {
+        "name": "lesson Charms",
+        "width": 512,
+        "height": 256,
+        "mips": true
+      },
+      {
+        "name": "lesson History of Magic",
         "width": 512,
         "height": 256,
         "mips": true
@@ -797,25 +1096,68 @@
         "mips": true
       },
       {
+        "name": "chalk diagrams",
+        "width": 512,
+        "height": 256,
+        "mips": true
+      },
+      {
         "name": "section ground",
         "width": 512,
         "height": 512,
         "mips": true
       }
     ],
-    "bufferBytes": 7780372
+    "bufferBytes": 8364512
   },
-  "gpuWithInteriorEstimateMB": 144.03,
-  "labelShiftPx": 0,
-  "volumeHash": "c02961c52700e1b4",
-  "errors": [],
-  "warnings": [
-    "p95Ms 8.1 → 11.7",
-    "projectMB 1.77 → 2.28",
-    "htmlBytes 755487 → 931075",
-    "volumeBytes 755505 → 931093",
-    "cacheMB 533.06 → 732.24"
+  "gpuWithInteriorEstimateMB": 157.54,
+  "landmarks": {
+    "glass-1280": 3,
+    "grove-1280": 2,
+    "pitch-1280": 6,
+    "village-1280": 3,
+    "glass-390": 3,
+    "pitch-390": 6,
+    "grove-390": 2,
+    "village-390": 3
+  },
+  "tunnels": [
+    {
+      "destination": "sweets",
+      "span": 446
+    },
+    {
+      "destination": "shack",
+      "span": 447
+    },
+    {
+      "destination": "chamber",
+      "span": 624
+    },
+    {
+      "destination": "trial5",
+      "span": 858
+    },
+    {
+      "destination": "inn",
+      "span": 573
+    }
   ],
+  "walkedDestinations": 231,
+  "keyboardShift": 17.80865478515625,
+  "roomKeyboard": true,
+  "continuousPlayback": true,
+  "labelDistancePx": 49.42786283840894,
+  "cover": {
+    "width": 1536,
+    "height": 1024,
+    "bytes": 615096,
+    "decodedEstimateMB": 6
+  },
+  "willowPlayback": true,
+  "volumeHash": "91e92808ecd9d2b0",
+  "errors": [],
+  "warnings": [],
   "delta": {
     "objects": 0,
     "meshes": 0,
@@ -827,40 +1169,44 @@
     "materials": 0,
     "bufferBytes": 0,
     "drawCalls": 0,
-    "loadMs": 94,
-    "cycleMs": 1.4,
-    "cycleFps": 0,
-    "frameMs": -0.3,
-    "p95Ms": 3.6,
-    "fps": 0,
-    "openingMs": -0.2,
+    "loadMs": 63,
+    "cycleMs": -0.9,
+    "cycleFps": 0.01,
+    "frameMs": -1.3,
+    "p95Ms": -4.2,
+    "fps": -0.01,
+    "openingMs": -1,
     "openingFps": 0,
-    "followMs": 0.1,
-    "followFps": 0,
+    "followMs": -1.1,
+    "followFps": 0.01,
     "maxTexture": 0,
     "gpuEstimateMB": 0,
-    "heapMB": -5.67,
-    "projectMB": 0.51,
-    "htmlBytes": 175588,
-    "volumeBytes": 175588,
+    "heapMB": -3.82,
+    "exploreZoom": 0,
+    "projectMB": 0,
+    "htmlBytes": 0,
+    "volumeBytes": 0,
     "deviceMB": 0,
-    "rssMB": -85.8,
-    "freeMB": 640.45,
+    "rssMB": 2.78,
+    "freeMB": -2062.8,
     "requiredMB": 0,
     "dependenciesMB": 0,
-    "cacheMB": 199.18,
+    "cacheMB": 1.81,
     "returnDriftPx": 0,
+    "castleHinges": 0,
     "vistaInstances": 0,
     "vistaTriangles": 0,
-    "frontInstances": 0,
-    "rearInstances": 0,
     "cutInstances": 0,
     "cutTriangles": 0,
+    "movingScenes": 0,
     "memories": 0,
+    "disembarked": 0,
     "chronicleDriftPx": 0,
     "roomsChecked": 0,
     "gpuWithInteriorEstimateMB": 0,
-    "labelShiftPx": 0
+    "walkedDestinations": 0,
+    "keyboardShift": 0,
+    "labelDistancePx": 0
   },
-  "compared": "ec45f61bb3a90feb"
+  "compared": "5bc44ff33cf0fd10"
 }

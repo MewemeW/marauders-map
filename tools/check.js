@@ -1,3 +1,4 @@
+import {lockBuild} from './lock.js'
 import {school,extra} from './school.js'
 import {build} from 'esbuild'
 import {chromium} from 'playwright'
@@ -17,9 +18,10 @@ const requiredMB=mb(viewport.width*viewport.height*4*(frames?9:80))+64
 const freeMB=mb(stats.bavail*stats.bsize)
 if(freeMB<requiredMB)throw Error('Not enough disk space for this preview')
 fs.mkdirSync('.cache',{recursive:true})
+await lockBuild()
 const output=await build({entryPoints:['src/main.ts'],bundle:true,write:false,minify:true,legalComments:'inline',metafile:true})
 const license=read('node_modules/three/LICENSE')+'\n'+read('src/brush-license.txt')
-const html=read('src/index.html').replace('/*STYLE*/',()=>read('src/style.css')).replace('/*APP*/',()=>output.outputFiles[0].text.replaceAll('</script','<\\/script'))+'\n<!--\n'+license+'\n-->'
+const html=read('src/index.html').replace('/*PAPER*/',fs.readFileSync('src/vellum.jpg').toString('base64')).replace('/*STYLE*/',()=>read('src/style.css')).replace('/*APP*/',()=>output.outputFiles[0].text.replaceAll('</script','<\\/script'))+'\n<!--\n'+license+'\n-->'
 const hash=digest(html).slice(0,16), candidate='.cache/candidate.html'
 write(candidate,html)
 const release='活点地图·全校.html',volume='活点地图之魔法石.html'
@@ -54,7 +56,13 @@ try{
    console.log({dir,recomputed:missing,cached:list.length-missing.length})
    fs.unlinkSync(candidate)
  }else{
+   const closeSpan=await page.evaluate(()=>{window.atlas.seek(11.1);return window.atlas.span})
+   await page.screenshot({path:'.cache/校地近览.png'})
    const r=await page.evaluate(()=>window.atlas.measure())
+   r.exploreZoom=+(await page.evaluate(()=>window.atlas.span)/closeSpan).toFixed(2)
+   if(r.exploreZoom<2)errors.push('Missing enlarged campus')
+   const shoe=await page.locator('#overviewInk path').first().boundingBox()
+   if(!shoe||Math.max(shoe.width,shoe.height)<10)errors.push('Overview ink is too small')
    const cdp=await browser.newBrowserCDPSession()
    const {processInfo}=await cdp.send('SystemInfo.getProcessInfo')
    const rss=execFileSync('ps',['-o','rss=','-p',processInfo.map(p=>p.id).join(',')],{encoding:'utf8'}).trim().split(/\s+/).map(Number)
@@ -63,7 +71,7 @@ try{
    const baseline=json('report.json')
    const comparable=baseline.renderer===r.renderer&&baseline.chrome===r.chrome&&JSON.stringify(baseline.viewport)===JSON.stringify(viewport)
    const prev=comparable?baseline:{}
-   const images=['全景','密道','手机','白昼','月夜','跟拍','钟楼','禁林','林缘',...extra]
+   const images=['手机口令','羊皮纸','校地近览','全景','密道','手机','白昼','月夜','跟拍','钟楼','禁林','林缘',...extra]
    await page.evaluate(()=>window.atlas.seek(4))
    await page.screenshot({path:'.cache/全景.png'})
    for(const [m,file] of [['day','白昼'],['moon','月夜'],['dusk',null]]){
@@ -75,12 +83,13 @@ try{
      const path=[4,5,6,7.5,9.5,11,13,18,21,24].map(t=>{
        window.atlas.seek(t)
        const el=document.querySelector('#ink'),rect=el.getBoundingClientRect()
-       return [rect.x,rect.y,rect.width]
+       const [u,v]=window.atlas.shoe
+       return [rect.x+rect.width/2-u,rect.y+rect.height/2-v,rect.width]
      })
      if(path.some(p=>p[2]<=0))return Infinity
-     return Math.max(...path.map(([x,y])=>Math.hypot(x-path[0][0],y-path[0][1])))
+     return Math.max(...path.map(([x,y])=>Math.hypot(x,y)))
    })
-   r.labelShiftPx=await labelShift()
+   r.labelDistancePx=await labelShift()
    await page.evaluate(()=>window.atlas.seek(4))
    for(const [id,image] of [['castle','钟楼'],['forest','禁林'],['hut','林缘']]){
      await page.locator('#'+id).click()
@@ -90,14 +99,15 @@ try{
      await page.locator('#home').click()
    }
    await page.locator('#follow').click()
-   r.labelShiftPx=Math.max(r.labelShiftPx,await labelShift())
-   if(r.labelShiftPx>.5)errors.push('Unstable walker label')
-   await page.evaluate(()=>window.atlas.seek(5.5))
+   r.labelDistancePx=Math.max(r.labelDistancePx,await labelShift())
+   if(r.labelDistancePx>52)errors.push('Detached walker label '+r.labelDistancePx)
+   await page.evaluate(()=>window.atlas.seek(11.1))
    await page.screenshot({path:'.cache/跟拍.png'})
    if(!await page.evaluate(()=>window.atlas.following))errors.push('Follow unavailable')
-   await page.locator('#secret').click()
+   await page.click('#pass');await page.click('#entries button:last-child')
    await page.evaluate(()=>window.atlas.seek(9))
    if(!await page.evaluate(()=>window.atlas.open))errors.push('Tunnel inaccessible')
+   await page.evaluate(()=>atlas.travel(2.14))
    await page.screenshot({path:'.cache/密道.png'})
    await page.locator('#home').click()
    await page.setViewportSize({width:390,height:844})
@@ -111,38 +121,101 @@ try{
    if(overlaps)errors.push('Overlapping location labels')
    // Exercise the real offline entry, without the deterministic test clock.
    await page.goto(pathToFileURL(candidate).href)
-   if(!await page.locator('#skip').isVisible())errors.push('No first-run reveal')
-   await page.locator('#skip').click()
+   await page.waitForSelector('#vellum[open]')
+   r.cover={width:1536,height:1024,bytes:fs.statSync('src/vellum.jpg').size,decodedEstimateMB:6}
+   if(await page.locator('#vellum img').evaluate(async el=>{await el.decode();return el.naturalWidth!==1536||el.naturalHeight!==1024}))errors.push('Parchment texture')
+   const cover=async()=>page.evaluate(async()=>{
+     const root=document.getElementById('vellum')
+     const vow=root.querySelector('#vow'),ink=vow.querySelector('svg')
+     const words=[...ink.querySelectorAll('g')]
+     const delays=words.map(g=>parseFloat(getComputedStyle(g).animationDelay))
+     await Promise.all(root.getAnimations({subtree:true}).map(a=>a.finished))
+     const box=el=>el.getBoundingClientRect()
+     const text='I solemnly swear that I am up to no good.'
+     const trail=box(root.querySelector('#imprints'))
+     return !root.querySelector('#unseal')&&getComputedStyle(vow).outlineStyle==='none'&&
+       vow.lang==='en'&&vow.getAttribute('aria-label')===text&&vow.querySelectorAll('svg').length===1&&
+       words.length===10&&delays.every((d,i)=>!i||d>delays[i-1])&&
+       words.every((g,i)=>getComputedStyle(g).opacity==='1'&&g.children.length===text.split(' ')[i].length&&
+         [...g.children].every(letter=>letter.getBBox().width>0))&&
+       box(root.querySelector('#plate')).top>0&&box(ink).left>0&&box(ink).right<innerWidth&&
+       box(ink).bottom<trail.top&&trail.bottom<innerHeight
+   })
+   await page.emulateMedia({reducedMotion:'no-preference'})
+   if(!await cover())errors.push('Phone cover reveal')
+   await page.screenshot({path:'.cache/手机口令.png'})
+   await page.setViewportSize(viewport)
+   if(!await cover())errors.push('Desktop cover reveal')
+   await page.screenshot({path:'.cache/羊皮纸.png'})
+   await page.mouse.click(18,viewport.height-18)
+   if(!await page.locator('body.opening').isVisible())errors.push('No first-run reveal')
+   await page.waitForSelector('body:not(.opening) #tabs:visible')
    await page.reload()
-   if(await page.locator('#skip').isVisible())errors.push('Intro repeated on reload')
+   if(await page.locator('#vellum').isVisible()||await page.locator('body.opening').isVisible())errors.push('Intro repeated on reload')
    await page.locator('#replay').click()
-   if(!await page.locator('#skip').isVisible())errors.push('Replay failure')
-   await page.locator('#skip').click()
-   await page.locator('#pause').click()
-   if(await page.locator('#pause').textContent()!=='继续')errors.push('Pause failure')
-   const stopped=await page.locator('#time').textContent()
+   await page.keyboard.press('Enter')
+   if(!await page.locator('body.opening').isVisible())errors.push('Replay failure')
+   await page.waitForSelector('body:not(.opening) #tabs:visible')
+   if(await page.locator('#pause,#sound,#secret').count())errors.push('Legacy controls')
+   await page.evaluate(()=>document.activeElement.blur())
+   await page.keyboard.press('Space')
+   const lightState=()=>page.evaluate(()=>document.body.dataset.look)
+   const stopped=await lightState()
    await page.waitForTimeout(225)
-   if(await page.locator('#time').textContent()!==stopped)errors.push('Clock runs when paused')
-   await page.locator('#pause').click()
+   if(await lightState()!==stopped)errors.push('Light changed when paused')
+   await page.keyboard.press('Space')
+   await page.click('#pass')
+   await page.click('.passage:nth-child(2)')
+   await page.waitForSelector('body[data-below]')
+   await page.keyboard.press('Space')
+   const stamp=()=>page.getAttribute('#journey path','transform')
+   const frozen=await stamp()
+   await page.waitForTimeout(440)
+   if(!frozen||frozen!==await stamp())errors.push('Moving tunnel while paused')
+   await page.keyboard.press('Space')
+   await page.waitForTimeout(840)
+   if(frozen===await stamp())errors.push('Stalled tunnel on resume')
+   await page.waitForSelector('body[data-mode=shack]')
+   if(!await page.locator('#journey').isVisible())errors.push('No exit prints')
+   r.willowPlayback=true
    await page.locator('[data-m=moon]').click()
    await page.waitForTimeout(225)
-   if(await page.locator('#time').textContent()!=='22:00')errors.push('Moon preset drifted')
+   if(await lightState()!=='moon')errors.push('Moon preset drifted')
    await page.locator('#cycle').click()
-   await page.waitForFunction(()=>document.querySelector('#time').textContent!=='22:00')
+   if(await page.locator('#cycle').getAttribute('aria-pressed')!=='true')errors.push('Cycle disabled')
+   await page.setViewportSize(viewport)
+   await page.click('#home')
+   await page.waitForTimeout(600)
+   await page.emulateMedia({reducedMotion:'no-preference'})
+   await page.mouse.click(492,274)
+   await page.waitForSelector('body[data-rising]')
+   await page.waitForSelector('body[data-rising]',{state:'detached'})
+   await page.click('#cut')
+   await page.click('#cut')
+   if(await page.locator('body[data-rising]').count())errors.push('Repeated castle fold')
+   await page.emulateMedia({reducedMotion:'reduce'})
+   await page.click('#home');await page.click('#enter')
+   if(await page.locator('body[data-rising]').count())errors.push('Reduced motion fold')
+   await page.emulateMedia({reducedMotion:'no-preference'})
    write('.cache/memory.html',story)
    await page.goto(pathToFileURL('.cache/memory.html').href)
    await page.waitForSelector('#volume:visible')
    await page.waitForSelector('#autographs button:visible')
-   const step=()=>page.locator('#steps use').first().getAttribute('transform')
-   const initial=await step()
-   await page.click('#tempo');await page.click('#read')
-   await page.waitForFunction(x=>document.querySelector('#steps use').getAttribute('transform')!==x,initial)
+   if(await page.locator('#steps .leader,#time,#survey,#traceMap > path').count())errors.push('Unwanted leader or legacy controls')
+   const inkPose=()=>page.evaluate(()=>[...document.querySelectorAll('#steps use')].map(m=>m.getAttribute('transform')).join('|'))
+   const fixed=await inkPose()
+   if(await page.getAttribute('#read','aria-pressed')!=='true')errors.push('No automatic playback')
+   await page.click('#tempo')
+   await page.waitForTimeout(790)
    await page.click('#read')
-   const freeze=await step()
+   const freeze=await inkPose()
+   if(fixed===freeze)errors.push('Ferry did not leave')
    await page.waitForTimeout(430)
-   if(freeze!==await step())errors.push('Paused ink moved')
+   if(freeze!==await inkPose())errors.push('Paused ink moved')
    await page.click('#read')
    await page.waitForFunction(()=>document.getElementById('minutes').value==='1')
+   await page.waitForFunction(()=>document.getElementById('minutes').value==='2')
+   if(await page.getAttribute('#read','aria-pressed')!=='true')errors.push('Playback interrupted after landing')
    await page.click('#read');await page.click('#leave')
    if(!(await page.locator('#enter').isVisible()))errors.push('Cannot exit book')
    r.volumeHash=digest(story).slice(0,16)
@@ -161,4 +234,7 @@ try{
    save('report.json',r)
    fs.unlinkSync(candidate)
  }
+}catch(error){
+ save('.cache/check-error.json',{hash,message:error.message,stack:error.stack})
+ throw error
 }finally{await browser.close()}

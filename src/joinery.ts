@@ -60,7 +60,8 @@ function ribs(){
 // All workshop dimensions are metres. Batches are created on first use and reused across floors.
 export function workshop(scene,b){
  const group=new T.Group();group.name='castle section';group.scale.setScalar(.05);scene.add(group)
- let groupId="",room="",scale=1,offsetY=0,offsetX=0,offsetZ=0
+ let groupId="",room="",scale=1,offsetY=0,offsetX=0,offsetZ=0,hingeId=0,buildId=0
+ const hingeSpecs=[{id:'page'}],hingeByName=new Map([['page',0]])
  const batches=new Map(),obj=new T.Object3D(),color=new T.Color()
  obj.rotation.order='YXZ'
  const geo=(name,make)=>b.shape(name,make)
@@ -100,7 +101,7 @@ export function workshop(scene,b){
    const key=g.id+'/'+m.id
    let mesh=batches.get(key)
    if(!mesh){
-     const capacity=m.name==='gate hands'?2:g.name==='rock strata'?1024:g===b.box&&m===interior?4096:g===round&&m===interior?2048:g===b.box&&m===b.paper?36864:g===round&&m===b.paper?16384:g===rib?1280:g===crown||m===tile||m.name==='tracery'||g===orb?1536:512
+     const capacity=m.name==='gate hands'?2:g.name==='rock strata'?1024:g===b.box&&m===interior?4096:g===round&&m===interior?3072:g===b.box&&m===b.paper?36864:g===round&&m===b.paper?16384:g===rib?1280:g===crown||m===tile||m.name==='tracery'||g===orb?1536:512
      mesh=new T.InstancedMesh(g,m,capacity)
      mesh.name='section '+(g.name||'board')+' / '+m.name;mesh.frustumCulled=false
      mesh.castShadow=m!==glow;mesh.receiveShadow=true;mesh.count=0
@@ -109,6 +110,7 @@ export function workshop(scene,b){
    if(mesh.count>=mesh.instanceMatrix.count)throw Error('Section capacity '+mesh.name)
    obj.position.set(x*scale+offsetX,y*scale+offsetY,z*scale+offsetZ);obj.scale.set(w*scale,h*scale,d*scale);obj.rotation.set(rx,a,rz)
    if(room||groupId)(mesh.userData.rooms??=[])[mesh.count]=groupId||room
+   if(hingeSpecs.length>1)(mesh.userData.hinges??=[])[mesh.count]=hingeId
    obj.updateMatrix();mesh.setMatrixAt(mesh.count,obj.matrix);mesh.setColorAt(mesh.count++,color.set(c))
    return mesh
  }
@@ -156,11 +158,30 @@ export function workshop(scene,b){
  const ball=(c,x,y,z,r,h=2*r)=>part(orb,b.paper,c,x,y,z,2*r,h,2*r)
  const hoop=(c,x,y,z,d,a=0,p=0)=>part(ring,b.paper,c,x,y,z,d,d,d,a,p)
  return {glow,orb,ring,ball,hoop,print,geo,dodec:geo('keep drum',()=>new T.CylinderGeometry(.5,.5,1,12,1,false,PI/12)),medallion,paper:b.paper,part,panel,box,drum,mat,pier,arch,window,banner,candle,join,tile,rug,round,group,
-   tag(id){groupId=id},origin(x,z,s=1,id=""){room=id;scale=s;offsetX=x;offsetZ=z},level(y){offsetY=y},start(){room=groupId='';scale=1;offsetY=offsetX=offsetZ=0;for(const m of batches.values()){m.count=0;if(m.userData.rooms)m.userData.rooms.length=0}},
-   finish(){for(const m of batches.values()){
-     m.visible=m.count>0;m.boundingSphere=null
-     if(m.count){m.instanceMatrix.needsUpdate=true;m.instanceColor.needsUpdate=true}
-   }},
+   hinge(id,spec){
+     if(hingeByName.has(id))return hingeByName.get(id)!
+     const idx=hingeSpecs.length
+     if(idx>=64)throw Error('Castle hinge mask capacity exceeded')
+     hingeSpecs.push({id,kind:'card',from:-PI/2,...spec})
+     hingeByName.set(id,idx)
+     return idx
+   },
+   fold(id){
+     hingeId=typeof id==='number'?id:hingeByName.get(id)
+     if(hingeId===undefined){
+       if(hingeSpecs.length>1)throw Error('Unknown castle hinge '+id)
+       hingeId=0 // The same builders also supply the static floor plans.
+     }
+   },
+   tag(id){groupId=id},origin(x,z,s=1,id=""){room=id;scale=s;offsetX=x;offsetZ=z},level(y){offsetY=y},start(){room=groupId='';scale=1;offsetY=offsetX=offsetZ=0;hingeId=0;hingeSpecs.length=1;hingeByName.clear();hingeByName.set('page',0);for(const m of batches.values()){m.count=0;if(m.userData.rooms)m.userData.rooms.length=0;if(m.userData.hinges)m.userData.hinges.length=0}},
+   finish(){
+     group.userData.buildId=++buildId
+     group.userData.hinges=hingeSpecs.slice()
+     for(const m of batches.values()){
+       m.visible=m.count>0;m.boundingSphere=null
+       if(m.count){m.instanceMatrix.needsUpdate=true;m.instanceColor.needsUpdate=true}
+     }
+   },
    lamps(k){interior.emissiveIntensity=.09+.26*k;lead.emissiveIntensity=.24+k*.95;glow.emissiveIntensity=1+k*2}
  }
 }

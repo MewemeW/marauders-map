@@ -67,7 +67,7 @@ export function shell(t,b){
      for(let k=1;k<4;k++)stoneDrum(8,X,h-19-k*2.64,Z,r*(.609+k*.012),.29,'#b9a087')
    }
  }
- function bridge(deck,alt){
+ function bridge(deck,alt,drop=0){
    const [X1,Z1]=metres(deck),[X2,Z2]=metres(deck.slice(2))
    const step=11.8/Math.hypot(X2-X1,Z2-Z1)
    const x=X1+step*(X2-X1),z=Z1+step*(Z2-Z1),u=X2-step*(X2-X1),v=Z2-step*(Z2-Z1)
@@ -86,7 +86,7 @@ export function shell(t,b){
      }
      if(i!==0){
        const X0=X-w/2*Math.cos(a),Z0=Z+w/2*Math.sin(a)
-       box(stone,X0,(alt-19)/2,Z0,3.52,alt+19,1.86,a)
+       box(stone,X0,(alt-19-drop)/2,Z0,3.52,alt+19+drop,1.86,a)
        box(edge,X0,alt-h-2,Z0,4.23,1.11,2.33,a)
      }
    }

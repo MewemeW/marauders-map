@@ -23,7 +23,7 @@ export const layers=Array.from({length:9},(_,f)=>{
  for(const [id,x,,z,s] of Object.values(bays)){
    if(nodes[id].f!==f)continue
    // The two lofts hinge out behind their lounges, clear of the cut below.
-   put(id,x,z-(id.endsWith('Bed')?19:0),16.6*s,8.6*s,id.endsWith('Bed')?21.6:Math.abs(x)>100?15:6.74)
+   put(id,x,z-(id.endsWith('Bed')?19:0),16.6*s,(id!=='office'&&bays[id][6]===undefined?11.3:8.6)*s,id.endsWith('Bed')?29.6:Math.abs(x)>100?15:6.74)
  }
  for(const [id,p] of Object.entries(halls))if(nodes[id].f===f)put(id,...p)
  if(f===1)put('1:H',1,35,16,30)
@@ -37,7 +37,13 @@ export const layers=Array.from({length:9},(_,f)=>{
    if(!slot)throw Error('No free paper bay '+n.id)
    put(n.id,...slot,16.9,16.9)
  }
- if(f!==8)put(f+':S',-9,0,23,13)
+ if(f!==8)put(f+':S',f>1?0:-9,f>1?25:0,23,13)
  for(const [k,x,z] of [['@W',-118,-35],['@A',125,-18]])put(f+':'+k,x,f===8?z+18:z,16,15,15)
  return parts
 })
+
+// Keep routing costs in the original network. Project stops onto their displayed rooms.
+export function paperStop(p){
+ const bay=layers[p.f]?.find(b=>b.id===p.id)
+ return bay?{x:bay.x/20,y:(bay.y+2)/20,z:bay.z/20}:{x:p.x,y:p.f<0?.28:.35,z:p.z}
+}

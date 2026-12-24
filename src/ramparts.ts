@@ -1,8 +1,7 @@
 import {bridges} from './keep.js'
 import {cut,PI,random} from './bank'
-export const gateHeight=.81
-export const stairHeight=(x,z)=>x< -4.32&&x> -5.39&&z<=1.76?
-  Math.max(0,gateHeight-Math.max(0,Math.floor((z-.37)/.158))*.089):0
+import {gateHeight,gateSteps} from './steps.js'
+export {gateHeight}
 export function ramparts(b,folds,slate){
  const {shape,block,add,paper}=b
  const r=random(714)
@@ -33,11 +32,11 @@ export function ramparts(b,folds,slate){
      add(shard,paper,['#877963','#ae9678','#706754','#948364'][i%4],x+f*w,0,z+r()*.26,.32+r()*.37,h*(.48+r()*.59),1.25,r()-.5,0,-f*.46)
    }
  }
- for(let j=0;j<9;j++){
-   const z=.447+j*.158,Y=gateHeight-j*.089
-   block('#927050',-4.83,Y/2,z,1.02,Y,.164)
-   block('#e4c89a',-4.83,Y+.028,z,1.045,.051,.17)
-   for(let k of [-1,1])block('#d5b47f',-4.83+k*.542,Y+.16,z,.104,.33,.166)
+ for(const {x,y,z} of gateSteps){
+   const Y=y-.0535
+   block('#927050',x,Y/2,z,1.02,Y,.164)
+   block('#e4c89a',x,Y+.028,z,1.045,.051,.17)
+   for(let k of [-1,1])block('#d5b47f',x+k*.542,Y+.16,z,.104,.33,.166)
  }
  const arch=shape('viaduct',()=>cut([[-.5,0],[-.34,0],[-.34,.62],[-.275,.76],[-.125,.851],[0,.89],[.125,.851],[.275,.76],[.34,.62],[.34,0],[.5,0],[.5,1],[-.5,1]],.09))
  function span(x,z,endX,endZ,n,height,start){

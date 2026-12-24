@@ -1,54 +1,19 @@
+import {village} from './village'
+import {glade} from './glade'
+import {stadium} from './stadium'
+import {glasshouses} from './glasshouses'
+import {lakeEdge} from './ferry.js'
+import {english,onLanguageChange,t} from './language.js'
 import {PI,cut,texture,random} from './bank'
-import * as T from 'three'
 const cream='#fce4ac',oak='#885335',slate='#405668',gold='#e7aa3c'
 export function campus(b,folds){
  const {add,block,paper,shape,ink}=b
  const oval=shape('oval',()=>cut(Array.from({length:80},(_,i)=>[.5*Math.sin(i*PI/40),.5*Math.cos(i*PI/40)]),.025))
  const flag=shape('swallowtail')
- const hoop=shape('goal ring',()=>new T.TorusGeometry(.146,.023,5,24))
  const colours=['#a43726','#266562','#e29a26','#345488']
- const pitch=ink('striped turf',()=>({map:texture('pitch',768,384,(g,w,h)=>{
-   for(let j=0;j<16;j++){
-     g.fillStyle=j%2?'#8ca551':'#788e4d';g.fillRect(j*48,0,48,h)
-   }
-   g.strokeStyle='#f9e3ae';g.lineWidth=4
-   g.beginPath();g.ellipse(384,192,362,173,0,0,2*PI);g.stroke()
-   g.beginPath();g.arc(384,192,69,0,2*PI);g.moveTo(384,19);g.lineTo(384,365);g.stroke()
-   for(const x of [50,718]){g.beginPath();g.arc(x,192,94,0,PI*2);g.stroke()}
- },34)}))
- const x=-16.84,z=-5.55
- for(const [i,m] of [paper,paper,pitch].entries())add(oval,m,[oak,cream,null][i],x,.03+.029*i,z,8.65-i*.2,4.43-i*.17,1,0,-PI/2)
- for(const s of [-1,1])for(let k=-1;k<=1;k++){
-   const X=x+s*3.12,Z=z+.49*k,h=.92-.13*Math.abs(k)
-   block(oak,X,h/2,Z,.052,h,.052)
-   add(hoop,paper,gold,X,h+.13,Z,1,1,1,.83*s)
- }
- for(let i=0;i<40;i++){
-   const a=2*PI*i/40,X=x+4.53*Math.sin(a),Z=z+2.38*Math.cos(a),yaw=Math.atan2(Math.sin(a),1.9*Math.cos(a))
-   if(i===4||i===5)continue
-   const base=folds.create(X,0,Z,.51+i*.018)
-   const box=(c,y,w,h,d,offset=0)=>block(c,X+offset*Math.sin(yaw),y,Z+offset*Math.cos(yaw),w,h,d,yaw,0,0,base)
-   if(i%4){
-     for(let j=0;j<3;j++)box(j===2?cream:oak,.16+.079*j,.78-.36*Math.abs(Math.sin(a)),.12,.145,.13*j)
-     continue
-   }
-   const c=colours[Math.floor(i/4)%4],H=i%8?1.5:1.86
-   for(let j=0;j<6;j++)box(j%2?cream:c,(j+.5)*H/6,.55,H/6,.51)
-   for(let k of [-1,1])box(oak,H*.5,.59,H,.035,k*.26)
-   box(c,H,.71,.26,.68);box(cream,H+.14,.75,.06,.72)
-   for(const k of [-1,1])for(const l of [-1,1]){
-     const dx=.28*(k*Math.cos(yaw)+l*Math.sin(yaw)),dz=.28*(l*Math.cos(yaw)-k*Math.sin(yaw))
-     block(oak,X+dx,H+.32,Z+dz,.044,.38,.044,yaw,0,0,base)
-   }
-   for(let j=0;j<4;j++){
-     const r=yaw+j*PI/2
-     add(shape('roof fold'),paper,j%2?c:slate,X+.427*Math.sin(r),H+.49,Z+.427*Math.cos(r),.86,.69,1,r,-.67,0,base)
-   }
-   box(gold,H+1.09,.032,.6,.032)
-   add(flag,paper,c,X,H+1.19,Z,.48,.19,1,0,0,0,base)
- }
+ stadium(b,folds,oval)
  // Lake contour, inlet and deeper paper inlays. The last two bends meet the river strip.
- const shore=shape('lake edge',()=>cut([[-10,1],[-9,2.7],[-6,3.42],[-4,3.54],[-3,3.24],[-1,2.6],[1,3.16],[2.3,2.87],[3.5,2.65],[4.8,2.08],[6,1.52],[6.58,.94],[6.5,-.06],[7,-1.32],[5.4,-1.67],[4.54,-2.66],[3,-3.71],[.11,-3.3],[-1.5,-4],[-3,-4.1],[-6,-3.8],[-9,-2.35]],.016))
+ const shore=shape('lake edge',()=>cut(lakeEdge,.016))
  const water=ink('stream')
  for(let i=0;i<5;i++){
    const s=[1.035,1.02,1,.92,.78][i]
@@ -59,8 +24,14 @@ export function campus(b,folds){
    const a=r()*PI*2,v=r()**.5
    block(j%3?'#9fcec1':cream,-12+Math.cos(a)*v*6.15,.106,8+Math.sin(a)*v*2.48,.09+r()*.33,.009,.025,-.15+r()*.3)
  }
- for(let i=0;i<20;i++)block(i%2?oak:'#ab8356',-7.85,.145,5+i*.098,.82,.08,.09)
- for(let s of [-1,1])for(let j=0;j<4;j++)block(oak,-7.85+s*.39,.17,5+j*.61,.06,.34,.07)
+ for(let i=0;i<27;i++)block(i%2?oak:'#ab8356',-7.85,.145,5+i*.098,.82,.08,.09)
+ for(let s of [-1,1])for(let j=0;j<4;j++)if(s<0||j!==1)block(oak,-7.85+s*.39,.17,5+j*.61,.06,.34,.07)
+ // An open gangway between the two rows of boats. Both sides are flush
+ // with their gunwales at the end of the crossing.
+ for(let j=0;j<43;j++)block(j%2?oak:'#ab8356',-8.31-j*.098,.145,7.35,.093,.08,.42)
+ // The side landing clears the boathouse. Leave its entrance free of posts.
+ for(let j=0;j<5;j++)block(j%2?oak:'#ab8356',-7.39+j*.1,.145,5.64,.095,.08,.4)
+ for(let j=0;j<4;j++)block(j%2?oak:'#ab8356',-7.19+j*.037,.105-j*.035,5.38-j*.12,.46,.077,.114)
  const slateRoof=shape('slate face'),gable=shape('roof fold')
  function house(x,z,w,h,d,c,mark=''){
    const base=folds.create(x,0,z,1+r()*.78)
@@ -83,8 +54,8 @@ export function campus(b,folds){
    if(mark){
      const m=ink('placard '+mark,()=>({map:texture(mark,256,64,g=>{
        g.fillStyle='#693123';g.fillRect(0,0,256,64);g.fillStyle=cream;g.strokeStyle=cream;g.lineWidth=3;g.strokeRect(4,4,248,56)
-       g.font='bold 43px Songti SC';g.textAlign='center';g.fillText(mark,128,47)
-     })}))
+       g.font=english?'bold 33px Georgia':'bold 43px Songti SC';g.textAlign='center';g.fillText(t(mark),128,english?43:47,234)
+     },12,onLanguageChange)}))
      add(b.box,m,null,x,h*.934,z+d*.64,w*.85,w*.2,.055,0,0,0,base)
    }
  }
@@ -95,31 +66,10 @@ export function campus(b,folds){
    block(oak,X,.046,Z,.079,.064,.71,.066)
  }
  for(let k of [-1,1])block(slate,0,.098,14.51+k*.223,64,.064,.068,.066)
- house(10,9,1.54,1.27,1,'#ff9974','蜂蜜公爵')
- house(12.2,8.42,1.8,1.42,.98,'#bed1f2','三把扫帚')
- house(14,9.47,1.45,1.02,1.06,'#aea282','猪头酒吧')
- house(17.6,6.45,1.57,1.53,.99,'#99988d')
- house(18.19,6.78,.82,.82,.84,'#897b6c')
- for(const [X,Z,W,H] of [[8.83,10.91,1.27,.82],[9.8,11.5,.78,.99],[12.82,11.66,1.41,1.04],[14.52,11.29,1.35,.93],[15.27,8.18,1.06,1.31],[8.4,8.04,1.2,.75],[11.12,7.24,.95,1.21]])
-   house(X,Z,W,H,.82,r()>.5?'#e39669':'#afc4c8')
- // Conservatories framed in cream paper, printed alternating panes.
- for(let j=0;j<3;j++){
-   const X=-10.11+1.95*j,Z=-9.77,h=folds.create(X,0,Z,.69+j*.18)
-   block(oak,X,.12,Z,1.62,.24,2.63,0,0,0,h)
-   for(let s of [-1,1]){
-     block('#9ac6a6',X+s*.76,.5,Z,.055,.63,2.56,0,0,0,h)
-     add(gable,paper,'#7eb294',X,.78,Z+s*1.26,1.58,.53,1,0,0,0,h)
-     for(let i=0;i<9;i++){
-       const z=Z+(i-4)*.31
-       block(cream,X+s*.79,.5,z,.046,.66,.051,0,0,0,h)
-       block(cream,X+s*.42,1.046,z,.99,.055,.048,0,0,-s*.579,h)
-       if(i<8)block((i+j)%2?'#8dbfaa':'#accfc6',X+s*.42,1.026,z+.156,.99,.028,.311,0,0,-s*.579,h)
-     }
-     for(let k=0;k<4;k++)add(b.box,ink('lancet'),'#d5ffdc',X+(k-1.5)*.39,.49,Z+s*1.25,.37,.64,.055,0,0,0,h)
-   }
-   block(cream,X,1.32,Z,.082,.091,2.64,0,0,0,h)
-   add(b.box,ink('portal'),null,X,.42,Z+1.32,.51,.83,.05,0,0,0,h)
- }
+ village(b,folds)
+ // Preserve the seeded willow silhouette after separating the village.
+ for(let i=0;i<19;i++)r()
+ glasshouses(b,folds)
  // Cloister and gate posts.
  block('#c1a16f',-10.72,.052,.49,2.74,.09,2.62)
  for(let i=0;i<6;i++)for(let j=0;j<6;j++)block((i+j)%2?'#e4ce9e':'#f4ddad',-11.82+i*.44,.107,-.61+j*.44,.43,.036,.43)
@@ -149,11 +99,5 @@ export function campus(b,folds){
    add(willow,paper,['#596b3b','#879342','#bda445'][i%3],5.18,.38+r()*.52,3.98,(Math.cos(a)<-.5?.87:1+r()*.69),1.69+r()*.65,1,a,0,0,h)
    block(oak,5.18+.13*Math.sin(a),.84,3.98+.13*Math.cos(a),.113,1.64,.12,a,.13,0,h)
  }
- // Forest landmarks
- for(let j=0;j<6;j++){
-   const a=j*PI/3
-   block('#968062',10.35+1.13*Math.sin(a),.45,-10.3+1.13*Math.cos(a),.3,.85+r()*.42,.32,a)
-   add(hoop,paper,'#f2e3bd',15,1,-8.1,1+j,1+j,.42)
-   block(cream,15,1,-8.1,1.92,.018,.02,0,0,a/2)
- }
+ glade(b,folds)
 }

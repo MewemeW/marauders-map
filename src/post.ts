@@ -1,3 +1,4 @@
+import {mapScale} from './scale.js'
 import {moods} from './light'
 export function grade(name){
  const m=moods[name]
@@ -81,7 +82,7 @@ export function macro(renderer){
  function draw(scene,camera){
    u.glow.value=scene.userData.glow
    u.section.value=scene.userData.section?1:0
-   u.span.value=camera.right-camera.left
+   u.span.value=(camera.right-camera.left)/mapScale
    u.closeUp.value=scene.userData.section?0:Math.min(1,Math.max(0,(21-u.span.value)/12))
    u.exposure.value=renderer.toneMappingExposure
    renderer.setRenderTarget(rt);renderer.render(scene,camera)

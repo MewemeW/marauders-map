@@ -1,3 +1,8 @@
+import {dropAt} from './storeys'
+import {portals} from './passage.js'
+import {doorway} from './entry'
+import {spiralFlight} from './treads.js'
+import {mapScale} from './scale.js'
 import {relics} from './relics'
 import * as T from 'three'
 import {nodes,edges} from './network.js'
@@ -18,9 +23,9 @@ function spiral(t,x,z,r,f){
  const {box,drum}=t
  drum(dark,x,.026,z,r,.088)
  drum(stone,x,rise(f)/2,z,.226,rise(f)+.5)
- for(let i=0;i<28;i++){
-   const a=i*PI/15,y=rise(f)*(i+1)/28,s=Math.sin(a),c=Math.cos(a)
-   box(i%2?edge:stone,x+r*s*.51,y,z+r*c*.51,.211*r,.166,r,a)
+ for(const [i,step] of spiralFlight(f,r).entries()){
+   const {a,s,c}=step,y=step.y-.083
+   box(i%2?edge:stone,x+step.x,y,z+step.z,step.depth,.166,r,a)
    if(i%2===0)drum(dark,x+r*s*.91,y+.442,z+r*c*.91,.055,.873)
    box(timber,x+r*s*.91,y+.936,z+r*c*.91,r*.212,.088,.105,a,0,.39)
  }
@@ -378,10 +383,10 @@ export function rooms(scene,b){
    t.lamps(glow)
    if(indoor!==(f>=0)){
      indoor=f>=0
-     const span=indoor?9:25
+     const span=(indoor?9:25)*mapScale
      Object.assign(sun.shadow.camera,{left:-span,right:span,top:span,bottom:-span})
      sun.shadow.camera.updateProjectionMatrix()
-     sun.shadow.normalBias=indoor?.002:.021;sun.shadow.bias=indoor?-.000017:-.00015
+     sun.shadow.normalBias=(indoor?.002:.021)*mapScale;sun.shadow.bias=indoor?-.000017:-.00015
      for(const l of lights)l.visible=!indoor
      t.group.visible=backdrop.visible=scene.userData.section=indoor
    }
@@ -390,15 +395,18 @@ export function rooms(scene,b){
    clock=null;current=key
    if(f<0)return true
    t.start()
-   const measured=id.startsWith('survey/')
-   if(measured)id=id.slice(7)
-   const selected=nodes[id],focus=selected?.kind?selected:null
+   const selected=nodes[id],focus=selected?.kind||portals.includes(id)?selected:null
    backdrop.position.y=focus?-.205:f===9?-.216:-1.013
    const include=k=>!focus||focus.id===k
    if(id==='vista'||id==='rearLeaf'){clock=vista(t,b,id==='rearLeaf');clock(hour)}
-   else if(id==='leaf'){leaf(t,b,f,{chamber,nave,spiral});clock=gateClock(t,b);clock(hour)}
-   else if(!measured&&bays[template(id)])sharedBay(t,id,0,0,0,1)
-   else if(!measured&&halls[id])vault(t,b,null,0,0,0,id==='5:A',true)
+   else if(portals.includes(id))doorway(t,selected)
+   else if(id==='leaf'){
+     const drop=dropAt(f)
+     backdrop.position.y-=drop/20
+     leaf(t,b,f,{chamber,nave,spiral});clock=gateClock(t,b,drop);clock(hour)
+   }
+   else if(bays[template(id)])sharedBay(t,id,0,0,0,1)
+   else if(halls[id])vault(t,b,null,0,0,0,id==='5:A',true)
    else if(['cut','front','rear'].includes(id)){
      backdrop.position.y=-.96
      dollhouse(t,b,id,all,{chamber,nave})

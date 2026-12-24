@@ -257,8 +257,11 @@ export function furnish(t,n,X,Z,w,d,detail){
      }
    }
    if(/禁廊/.test(name)){
-     box(timber,X,.084,Z,2.2,.12,2.5)
-     for(const s of [-1,1])box(dark,X,.154,Z+s*.91,2.17,.051,.177)
+     box(timber,X,.06,Z,3.42,.12,3.25)
+     box('#14121a',X,.13,Z,3.01,.035,2.88)
+     for(let i=-3;i<=3;i++)box(timber,X+i*.41,1.64,Z-1.77,.39,3.05,.14,0,-.16)
+     for(const s of [-1,1])box(dark,X,1.64+s,Z-1.65-s*.16,3.15,.21,.11,0,-.16)
+     t.hoop(brass,X,2.33,Z-1.63,.69)
    }
  }else if(/音乐/.test(name)){
    for(let j=-10;j<=10;j++){

@@ -1,6 +1,6 @@
 {
-  "from": "ec45f61bb3a90feb",
-  "to": "9155b8669cbb6463",
+  "from": "fb88e59c9cdd2194",
+  "to": "77d996badd9f4e7c",
   "viewport": {
     "width": 1280,
     "height": 800
@@ -8,104 +8,80 @@
   "chrome": "159.0.8154.113",
   "median": {
     "before": {
-      "loadMs": 672,
-      "frameMs": 7.7,
-      "cycleMs": 7.1,
-      "openingMs": 8.2,
-      "followMs": 6.5,
-      "heapMB": 15.35,
-      "p95Ms": 9.6,
-      "vistaMs": 6.1,
-      "groundFloorMs": 5,
-      "sectionMs": 6.7
+      "loadMs": 807,
+      "frameMs": 8.7,
+      "cycleMs": 9.2,
+      "openingMs": 10.6,
+      "followMs": 7,
+      "heapMB": 16.31,
+      "p95Ms": 14.9
     },
     "after": {
-      "loadMs": 695,
-      "frameMs": 6.6,
-      "cycleMs": 6.6,
-      "openingMs": 6.8,
-      "followMs": 6.5,
-      "heapMB": 15.35,
-      "p95Ms": 8.3,
-      "vistaMs": 6.2,
-      "groundFloorMs": 5.2,
-      "sectionMs": 5.7
+      "loadMs": 873,
+      "frameMs": 10.6,
+      "cycleMs": 10.3,
+      "openingMs": 12.6,
+      "followMs": 7.9,
+      "heapMB": 17.36,
+      "p95Ms": 15.3
     }
   },
   "before": [
     {
-      "loadMs": 703,
-      "frameMs": 7.7,
-      "cycleMs": 6.7,
-      "openingMs": 8.7,
-      "followMs": 5.4,
-      "heapMB": 15.35,
-      "p95Ms": 10.6,
-      "vistaMs": 5.8,
-      "groundFloorMs": 4.1,
-      "sectionMs": 4.9
+      "loadMs": 812,
+      "frameMs": 8.7,
+      "cycleMs": 9.2,
+      "openingMs": 11.6,
+      "followMs": 7.3,
+      "heapMB": 17.36,
+      "p95Ms": 14.9
     },
     {
-      "loadMs": 672,
-      "frameMs": 7.7,
-      "cycleMs": 7.1,
-      "openingMs": 7.4,
-      "followMs": 6.5,
-      "heapMB": 15.35,
-      "p95Ms": 9.5,
-      "vistaMs": 6.3,
-      "groundFloorMs": 6.3,
-      "sectionMs": 7.1
+      "loadMs": 807,
+      "frameMs": 11.2,
+      "cycleMs": 10.1,
+      "openingMs": 10.6,
+      "followMs": 7,
+      "heapMB": 16.31,
+      "p95Ms": 15.2
     },
     {
-      "loadMs": 658,
-      "frameMs": 7.4,
-      "cycleMs": 7.8,
+      "loadMs": 777,
+      "frameMs": 7.6,
+      "cycleMs": 8.1,
       "openingMs": 8.2,
-      "followMs": 8,
-      "heapMB": 9.54,
-      "p95Ms": 9.6,
-      "vistaMs": 6.1,
-      "groundFloorMs": 5,
-      "sectionMs": 6.7
+      "followMs": 6.1,
+      "heapMB": 12.78,
+      "p95Ms": 12.6
     }
   ],
   "after": [
     {
-      "loadMs": 874,
-      "frameMs": 6,
-      "cycleMs": 6.4,
-      "openingMs": 6.8,
-      "followMs": 6.9,
-      "heapMB": 11.35,
-      "p95Ms": 7.7,
-      "vistaMs": 6.2,
-      "groundFloorMs": 5.2,
-      "sectionMs": 5.7
+      "loadMs": 873,
+      "frameMs": 9,
+      "cycleMs": 10.2,
+      "openingMs": 12.6,
+      "followMs": 7.8,
+      "heapMB": 17.36,
+      "p95Ms": 15.3
     },
     {
-      "loadMs": 695,
-      "frameMs": 7,
-      "cycleMs": 7.6,
-      "openingMs": 8.2,
-      "followMs": 6.4,
-      "heapMB": 15.35,
-      "p95Ms": 9.6,
-      "vistaMs": 5.7,
-      "groundFloorMs": 4.8,
-      "sectionMs": 5.3
+      "loadMs": 847,
+      "frameMs": 10.6,
+      "cycleMs": 10.3,
+      "openingMs": 10.7,
+      "followMs": 8.9,
+      "heapMB": 17.36,
+      "p95Ms": 13.3
     },
     {
-      "loadMs": 648,
-      "frameMs": 6.6,
-      "cycleMs": 6.6,
-      "openingMs": 6.7,
-      "followMs": 6.5,
-      "heapMB": 16.31,
-      "p95Ms": 8.3,
-      "vistaMs": 6.6,
-      "groundFloorMs": 5.8,
-      "sectionMs": 6.2
+      "loadMs": 1060,
+      "frameMs": 12.7,
+      "cycleMs": 10.4,
+      "openingMs": 13.3,
+      "followMs": 7.9,
+      "heapMB": 14.5,
+      "p95Ms": 16.7
     }
   ]
 }

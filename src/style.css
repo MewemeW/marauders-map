@@ -4,7 +4,7 @@ canvas{display:block;cursor:grab}canvas:active{cursor:grabbing}
 #frame{background:radial-gradient(ellipse farthest-corner,transparent 49%,var(--shade) 87%,#41160070);box-shadow:inset 0 0 55px #44200935}
 #frame:before{inset:14px;border:1px solid var(--skyline);outline:1px solid var(--skyline);outline-offset:4px}
 #frame:after{inset:19px;border:1px solid var(--skyline);border-radius:28px;opacity:.78}
-header,nav,#skip,#hint,#names>*{position:fixed}
+header,nav,#hint,#names>*{position:fixed}
 header{top:6%;left:5%;text-align:center;text-shadow:0 0 12px var(--base);pointer-events:none}
 h1{font-size:clamp(34px,3.5vw,65px);font-weight:700;margin:3px 0 5px;letter-spacing:.18em;padding-left:.18em}
 small{font:600 11px Georgia;letter-spacing:2px}
@@ -14,24 +14,28 @@ nav{display:flex;align-items:center;gap:0;background:var(--base);border:1px soli
 button{font:600 15px 'Songti SC',serif;color:inherit;cursor:pointer;background:none;padding:9px 17px;border:none;white-space:nowrap;letter-spacing:.05em}
 #looks button{font-size:13px;padding:7px 15px}
 button:hover{background:#a987553a}
-button[aria-pressed=true],#skip{color:var(--base);background:var(--tone)}
-#controls,#instructions,#skip{bottom:5%;left:50%;transform:translateX(-50%);white-space:nowrap}
+button[aria-pressed=true]{color:var(--base);background:var(--tone)}
+#controls,#instructions{bottom:5%;left:50%;transform:translateX(-50%);white-space:nowrap}
 #controls button+button,#looks button+button{border-left:1px solid var(--skyline)}
 #instructions{position:fixed;display:flex;align-items:center;gap:5px;bottom:calc(5% + 61px);pointer-events:none}
 #hint{position:static;font-size:13px;letter-spacing:.14em;bottom:calc(5% + 61px);padding:3px 11px;background:radial-gradient(ellipse,var(--base),transparent);text-shadow:0 0 4px var(--base)}
-#skip{bottom:15%}
+@media(min-width:980px) and (min-height:680px){
+ body[data-mode=home] #actions{left:auto;right:5%;transform:none;bottom:6%}
+ body:is([data-mode=page],[data-mode=castle]) #actions{left:auto;right:5%;transform:none;bottom:calc(5% + 65px)}
+}
 #names>*{transform:translate(-50%,-50%);padding:4px 14px 5px;letter-spacing:.08em;white-space:nowrap;font-size:14px;font-weight:700;color:var(--tone);background:var(--base);border:1px solid var(--tone);box-shadow:0 3px 4px #37170936}
 #names span{pointer-events:none}
 [hidden]{display:none!important}
 @media(max-width:700px){
  #controls{width:calc(100% - 58px);justify-content:center;flex-wrap:wrap}
  #controls button{padding:9px 7px;font-size:13px;flex:1 0 32%}
- #hint{bottom:calc(5% + 93px);font-size:11px}#skip{bottom:23%}
+ #hint{bottom:calc(5% + 93px);font-size:11px}
  header{top:7%;left:50%;transform:translateX(-50%);white-space:nowrap}
  #looks{top:calc(7% + 118px);right:50%;transform:translateX(50%)}
  #names>*{font-size:10px;padding:2px 4px}#ink{font-size:11px}
 }
 body:not([data-mode=home]) header{display:none}
+body[data-mode=explore].opening header{display:block}
 body[data-look=moon] #frame{box-shadow:inset 0 0 120px #030a2eaa}
 @media(max-width:700px){
  #frame{background:linear-gradient(var(--base) 0%,var(--base) max(26%,calc(50% - 30vw)),transparent max(38%,calc(50% - 18vw)),transparent min(62%,calc(50% + 18vw)),var(--base) min(73%,calc(50% + 40vw))),radial-gradient(ellipse,transparent 50%,var(--shade))}
@@ -40,7 +44,6 @@ body[data-look=moon] #frame{box-shadow:inset 0 0 120px #030a2eaa}
  body:not([data-mode=home]) #frame{background:radial-gradient(ellipse,transparent 50%,var(--shade))}
 }
 
-#time{display:inline-block;min-width:39px;font:14px Georgia;font-variant-numeric:tabular-nums}
 @media(max-width:700px){#looks button{padding:8px 10px}#looks{max-width:94vw}}
 
 #names>button{background:linear-gradient(96deg,#ac7e484d,transparent 16%,transparent 84%,#ac7e484d),var(--base);outline:1px solid var(--skyline);outline-offset:-4px;border-radius:2px;transition:filter .2s}
@@ -64,9 +67,8 @@ body:not([data-mode=home]) #tabs{top:6%}
 button:disabled{opacity:.35;cursor:default}
 #floors{top:50%;left:4%;transform:translateY(-50%);flex-direction:column-reverse}
 #floors button{width:42px;padding:9px 4px;font-family:Georgia}
-#thread{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
-#thread path{stroke:#fff0b5;stroke-width:6;stroke-linejoin:round;stroke-linecap:round;fill:none}
-#thread path+path{stroke:#ab3524;stroke-width:3;stroke-dasharray:5 7}
+#overviewInk{fill:#351c11;opacity:.78;paint-order:stroke;stroke-linejoin:round}
+#overviewInk{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
 #scale{position:fixed;bottom:6%;left:5%;border:solid currentColor;border-width:0 1px 2px;height:7px;text-align:center;font-size:12px;text-shadow:0 0 5px var(--base);white-space:nowrap;pointer-events:none}
 #scale span{position:relative;top:-16px}
 .opening #tabs,.opening #scale,.opening #controls{display:none}
@@ -83,12 +85,8 @@ h3{font-size:15px;margin:16px 0 4px;padding:8px 0;border-top:1px solid var(--sky
 #options input{accent-color:#873517}
 #book p{font-size:12px;line-height:1.6}
 #party{display:flex;pointer-events:auto}
-#party button{display:block;width:78px;height:28px;background:none;padding:0;filter:drop-shadow(0 0 2px #ffecba) drop-shadow(0 0 3px #fff4cc)}
 #party svg{display:block;width:100%;height:100%;stroke:#2e1812;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round;fill:none}
-body[data-look=moon] #party button{filter:drop-shadow(0 1px 2px #060e27) drop-shadow(0 0 3px #16132c)}
-body[data-look=moon] #party svg{stroke:#fff0b3}
 #party.floating{width:78px;pointer-events:none}
-.floating button{position:fixed;transform:translateX(-50%);pointer-events:auto}
 #names>button{font-size:13px;padding:4px 11px}
 body[data-mode=page] #names button{font-size:12px;padding:3px 8px}
 @media(max-width:700px){
@@ -96,7 +94,6 @@ body[data-mode=page] #names button{font-size:12px;padding:3px 8px}
  body:not([data-mode=home]) #tabs{top:calc(7% + 53px)}
  #floors{top:calc(7% + 105px);left:50%;transform:translateX(-50%);flex-direction:row}
  #floors button{width:32px}
- #party button{width:60px;height:25px}
  #instructions{flex-direction:column;gap:5px}
  #actions,#route{bottom:calc(5% + 153px)}
  #route{font-size:11px}
@@ -116,9 +113,8 @@ body[data-mode=page] #names button{font-size:12px;padding:3px 8px}
  body[data-mode=home] #tabs{top:calc(4.6% + 44px + clamp(45px,4.8vw,90px))}
 }
 #party.floating{position:fixed;left:0;top:0;z-index:2}
-#party.floating button{margin:0}
+#party.floating button{margin:0;pointer-events:auto}
 #route span{max-width:calc(100vw - 153px);overflow:hidden;text-overflow:ellipsis}
-#thread{z-index:1}
 #instructions{z-index:2}
 @media(max-width:700px) and (max-height:675px){
  #looks,body:not([data-mode=home]) #looks{top:24px}
@@ -172,7 +168,7 @@ body[data-mode=page] #names.ribbons button{
 #history{font-weight:bold}
 @media(min-width:701px) and (max-width:1140px){body[data-mode=page] #section{left:50%;top:calc(6% + 62px)}}
 @media(max-width:700px){#tabs button{padding-inline:7px}#section button{padding-inline:5px}}
-body.history header,body.history nav#regions,body.history nav,body.history #names,body.history #instructions,body.history #party,body.history #scale,body.history #thread,body.history #skip{display:none}
+body.history header,body.history nav#regions,body.history nav,body.history #names,body.history #instructions,body.history #party,body.history #scale{display:none}
 #volume{position:fixed;inset:0;z-index:5;pointer-events:none}
 #volume button,#volume input,#volume select{pointer-events:auto;cursor:pointer}
 #volume button,#volume select{font:600 14px Georgia,'Songti SC',serif;color:var(--tone);padding:8px 12px}
@@ -180,7 +176,7 @@ body.history header,body.history nav#regions,body.history nav,body.history #name
 #volume button:hover,#volume button[aria-pressed=true],#volume #read{background:var(--tone);color:var(--base)}
 #mast,#reader{position:absolute;left:50%;transform:translateX(-50%);width:min(91%,880px)}
 #mast{top:5%;display:flex;align-items:center;justify-content:space-between}
-#folioTitle{text-align:center;text-shadow:0 0 10px var(--base);line-height:1.45}
+#folioTitle{text-align:center;color:var(--tone);text-shadow:0 0 3px var(--base),0 0 7px var(--base),0 0 14px var(--base);line-height:1.45}
 #folioTitle strong{display:block;letter-spacing:.14em;font-size:23px}
 #folioTitle small{letter-spacing:.1em}
 #reader{bottom:4%;text-align:center}
@@ -210,9 +206,6 @@ body.history header,body.history nav#regions,body.history nav,body.history #name
 #count{font:14px Georgia;white-space:nowrap}
 #edition{font-size:11px;letter-spacing:.12em;opacity:.84}
 #traceMap{position:absolute;inset:0;width:100%;height:100%}
-#traceMap>path{fill:none;stroke:#fff0af;stroke-width:6;stroke-linejoin:round;stroke-linecap:round}
-#traceMap path+path{stroke:#953726;stroke-width:3;stroke-dasharray:4 6}
-#prints path{fill:#481e17;stroke:#ffedba;stroke-width:1;stroke-linejoin:round}
 #traceMap circle{fill:#a63721;stroke:#ffe0a4;stroke-width:3}
 @media(max-width:700px){
  #mast,#reader{width:86%}
@@ -248,19 +241,138 @@ body.history #frame{background:radial-gradient(ellipse,transparent 48%,var(--sha
 @media(max-width:700px){#where{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
 #actorInk,#autographs{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #steps g{color:#281306}
-#steps .chosen{color:#961c0e}
+#steps .chosen{color:#961c0e}#steps .chosen use{fill-opacity:1;stroke:#ffedbae0;stroke-width:1.3}
 #steps .muted{opacity:.33}
-#steps use{fill:currentColor;stroke:#ffe9b0;stroke-width:1.9;paint-order:stroke;filter:drop-shadow(0 1px 1px #200c0355)}
-#steps .leader{stroke:currentColor;stroke-width:1.4;fill:none;filter:drop-shadow(0 0 1px #fff0c8)}
-#volume #autographs button{
- --size:20px;position:absolute;transform:translate(-50%,-50%);width:calc(var(--letters)*var(--size) + 24px);
- background:linear-gradient(#f2cd8e,#fff0c8 32%,#ffebbb 66%,#efc385);color:#3d1c0b;height:32px;
- padding:1px 10px;border:1px solid #794725;box-shadow:0 0 0 2px #ffe4aa,0 3px 5px #35160980;
- border-radius:2px 5px 3px 5px;pointer-events:auto
+#prints path{stroke-linejoin:round;fill:#421d12;opacity:.76;paint-order:stroke}
+#steps use{fill:currentColor;fill-opacity:.78;paint-order:stroke}
+#volume #autographs button,#party button{
+ --size:13px;position:absolute;transform:translate(-50%,-50%);width:calc(var(--letters)*var(--size) + 5px);
+ height:18px;line-height:1;padding:0;border:0;box-shadow:none;background:none;color:#402313;
+ pointer-events:auto;filter:drop-shadow(0 0 1px #ffe9b5) drop-shadow(0 0 2px #ffe5ad);opacity:.83
 }
-#autographs button:before,#autographs button:after{content:'';position:absolute;top:-3px;bottom:-3px;width:6px;background:linear-gradient(90deg,#b47743,#ffe5a1 51%,#b26a31);border:1px solid #74401c;border-radius:3px}
-#autographs button:before{left:-4px}
-#autographs button:after{right:-4px}
-#autographs svg{display:block;width:100%;height:100%;fill:currentColor;transform:rotate(-2deg)}
-#volume #autographs button:hover,#volume #autographs button[aria-pressed=true]{background:#832919;color:#fff0c0;border-color:#f0c679}
-@media(max-width:700px){#volume #autographs button{--size:min(15px,3.7vw);height:26px;padding:1px 8px}}
+#volume #autographs button.lead{color:#611e10;opacity:1;--size:14px}
+#volume #autographs button:hover,#volume #autographs button[aria-pressed=true],#party button:hover{color:#9e210d;opacity:1}
+#party button{display:block;position:relative;transform:none;width:64px;height:19px;opacity:1}
+#party.floating button{position:fixed;transform:translateX(-50%)}
+#autographs svg,#party svg{display:block;width:100%;height:100%;fill:currentColor}
+#party svg{fill:none;stroke:currentColor}
+#party em,#autographs em{font:italic 600 var(--size)/1 Georgia,'Kaiti SC',STKaiti,serif;letter-spacing:-.035em}
+#autographs button:has(em){width:max-content!important;padding-inline:2px!important}
+body[data-look=moon] #volume #autographs button,body[data-look=moon] #party button{
+ color:#f8e5bf;filter:drop-shadow(0 0 1px #230d02) drop-shadow(0 0 2px #180b05)
+}
+body[data-look=moon] #volume #autographs button.lead{color:#ffcf84}
+body[data-look=moon] #steps g{color:#ffdfa3}
+body[data-look=moon] #steps .chosen{color:#ff9368}
+@media(max-width:700px){
+ #volume #autographs button,#party button{--size:10.5px;height:15px}
+ #volume #autographs button.lead{--size:11.5px}
+ #party button{width:51px;height:17px}
+}
+body[data-rising] :is(#names,#party,#journey,#section,#floors,#instructions){visibility:hidden}
+
+#bookTools{display:flex;gap:12px;align-items:center}
+#volume .language,#book .language{background:var(--base);border:1px solid var(--skyline);font:600 13px Georgia,serif;padding:7px}
+#book .language{position:absolute;right:62px;top:19px}
+#companions,#journey{position:fixed;inset:0;width:100%;height:100%;fill:#301909;pointer-events:none;opacity:.82;paint-order:stroke;z-index:1}
+body.history #companions,body.history #journey{display:none}
+:lang(en) button{font-family:Georgia,serif;letter-spacing:0}
+html:lang(en) h1{font-size:clamp(23px,2.55vw,44px);letter-spacing:.02em}
+html:lang(en) #folioTitle strong{font-size:19px;letter-spacing:0}
+
+html:lang(en) #hint{letter-spacing:0;overflow:hidden;text-overflow:ellipsis}
+html:lang(en) #where,html:lang(en) #edition,html:lang(en) #names button{letter-spacing:0}
+html:lang(en) #section button{padding-inline:6px}
+html:lang(en) #narrative{font:15px/1.45 Georgia}
+html:lang(en) #episode{font-size:18px}
+html:lang(en) #book h2{margin-right:77px;font-size:18px}
+#book #options label{display:flex;align-items:center;gap:3px}
+#book #options{gap:6px}
+#ink{pointer-events:auto}
+@media(min-width:701px) and (max-width:1350px){
+ body[data-mode=page] #section{top:calc(6% + 54px);left:50%}
+}
+@media(min-width:701px) and (max-width:925px){
+ #looks button,#tabs button{padding-inline:6px;font-size:12px}
+}
+@media(max-width:700px){
+ #tabs button{padding-inline:6px;font-size:12px}
+ #looks button{padding-inline:9px}
+ html:lang(en) #tabs button{font-size:11px;padding-inline:5px}
+ html:lang(en) #section button{font-size:10px;padding-inline:4px}
+ html:lang(en) #regions button{font-size:10px;padding-inline:5px}
+ html:lang(en) #regions{max-width:88vw;overflow:auto}
+ html:lang(en) #volume #folioTitle strong{font-size:15px}
+ html:lang(en) #volume #leave{font-size:11px;padding-inline:5px}
+ #volume .language{font-size:11px;padding:5px}
+ #bookTools{gap:7px}
+ html:lang(en) #narrative{font:12px/1.35 Georgia}
+ html:lang(en) #episode{font-size:15px}
+ html:lang(en) #autographs em{font-size:min(2.85vw,12px)}
+ #party em{font-size:11px}
+ #controls button{flex:1 0 auto}
+ #instructions{bottom:calc(5% + 55px)}
+ #actions,#route{bottom:calc(5% + 119px)}
+ #scale{bottom:calc(5% + 92px)}
+ #actions button{font-size:11px;padding-inline:6px}
+}
+/* A wash of the underlying paper leaves the ink legible over dark water. */
+#volume #autographs button,#party button{background:linear-gradient(90deg,transparent,#fae3b4c4 12%,#fae3b4c4 88%,transparent);border-radius:44%;filter:drop-shadow(0 0 2px #ffeac2b0);opacity:.94}
+#volume #autographs button.lead,#party button{background:linear-gradient(90deg,transparent,#ffedbfe6 13%,#ffedbfe6 87%,transparent)}
+body[data-look=moon] :is(#volume #autographs button,#party button){background:linear-gradient(90deg,transparent,#211c29ad 15%,#211c29ad 85%,transparent)}
+#residents{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;fill:#372215}
+#residents text{font:italic 600 12px Georgia,'Kaiti SC',STKaiti,serif;text-anchor:middle;dominant-baseline:central;stroke:#ffedc4af;stroke-width:2.5;paint-order:stroke;stroke-linejoin:round}
+#party button:not(#ink){width:max-content;min-width:62px}
+body.history #residents{display:none}
+body[data-look=moon] #residents{fill:#ffe5b4}
+body[data-look=moon] #residents text{stroke:#211b29}
+@media(max-width:700px){#residents text{font-size:10px}}
+
+#vellum{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;overflow:hidden;border:0;padding:0;margin:0;background:#24160e;color:#372017}
+#vellum[open]{display:grid;place-items:center;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#vellum::backdrop{background:#25160e}
+#vellum img{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+@media(orientation:portrait){#vellum img{width:100dvh;height:100vw;left:50%;top:50%;transform:translate(-50%,-50%) rotate(90deg)}}
+#rule{position:absolute;inset:7% 5%;color:#592f17b3;border:1px solid;outline:1px solid #592f1773;outline-offset:5px;mix-blend-mode:multiply;pointer-events:none}
+#rule svg{position:absolute;width:min(11vw,17vh)}
+#rule svg:nth-child(even){right:0;transform:scaleX(-1)}
+#rule svg:nth-child(3){bottom:0;transform:scaleY(-1)}
+#rule svg:last-child{bottom:0;transform:scale(-1)}
+#bookplate{position:relative;text-align:center;width:min(62vw,91vh,1020px);color:#482312}
+#bookplate svg{display:block;width:100%}
+#plate{width:76%;margin:auto;mix-blend-mode:multiply}
+.imprint{display:flex;align-items:center;justify-content:center;gap:1.4em;font:600 min(1.15vw,1.68vh,23px) Georgia,serif;letter-spacing:.34em;color:#6e311f}
+.imprint:before,.imprint:after{content:"";width:10%;height:1px;background:currentColor;box-shadow:0 3px #76422666}
+#vow{display:block;width:100%;margin:6.5% auto 0;padding:0;letter-spacing:normal;color:#36190f;outline:none}
+#vellum:has(#vow:focus-visible) #rule{outline-color:#592f17b3}
+#vow:hover{background:none}
+#bookplate #vow svg{width:78%;margin:auto;fill:currentColor;transform:rotate(-1.25deg)}
+#imprints{width:76%;margin:5% auto 0;opacity:.76;pointer-events:none}
+@media(orientation:portrait){
+ #rule{inset:6% 7%}
+ #rule svg{width:18vw}
+ #bookplate{width:81vw}
+ #plate{width:96%}
+ .imprint{font-size:2.25vw}
+ #vow{margin-top:11%}
+ #bookplate #vow svg{width:98%}
+ #imprints{width:94%;margin-top:10%}
+}
+@keyframes bleed{0%{opacity:0;filter:blur(6px)}65%{opacity:.88}100%{opacity:1;filter:none}}
+@keyframes tread{from{opacity:0}to{opacity:1}}
+@media(prefers-reduced-motion:no-preference){
+ #vellum[open] #vow g{animation:bleed .58s calc(.16s + var(--n)*.145s) backwards}
+ #vellum[open] #imprints path{animation:tread .23s calc(.55s + var(--n)*.14s) both}
+}
+#excavation{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;background:radial-gradient(ellipse,#170f1a68,#0f0817af)}
+#excavation text{font:bold 15px Georgia,'Songti SC',serif;fill:#ffe1a8;stroke:#251716;stroke-width:4;paint-order:stroke;text-anchor:middle}
+body[data-below] #journey,body[data-stairs] #journey{fill:#fff2c7;stroke:#381b0c;stroke-width:.8;opacity:1;filter:drop-shadow(0 0 2px #fb9)}
+body[data-below] :is(#names,header,#residents,#floors,#section,#scale),body[data-stairs] #names,body.history #excavation{display:none}
+body[data-below] #tabs{top:6%;z-index:3}
+#route{z-index:3}
+@media(max-width:700px){#excavation text{font-size:11px}body[data-below] #tabs{top:calc(7% + 50px)}body[data-below] #looks{top:7%}}
+
+body[data-below] #hint{background:none;color:#ffe2b4;text-shadow:0 1px 4px #231008}
+body[data-below] #party button{background:linear-gradient(90deg,transparent,#2e1913da 12%,#2e1913da 88%,transparent);color:#ffe9c2;filter:none}
+body[data-below] #party svg{stroke:currentColor}
+@media(max-width:700px){body[data-mode=page] #actions{max-width:94vw;flex-wrap:wrap;justify-content:center;width:max-content}}

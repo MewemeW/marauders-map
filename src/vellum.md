@@ -1,0 +1,5 @@
+# 封面底图
+
+内置 imagegen 生成，1536 × 1024，离线资源由 sips 编码为 JPEG（93）。字形使用项目同一套笔刷轮廓，独立于底图。
+
+Photorealistic archival still life, overhead flat lay landscape 3:2 photograph. A single entirely BLANK piece of well handled, warm pale honey ivory historical writing parchment (real translucent animal vellum) laid flat on a nearly black, dimly visible old walnut desk, framed perfectly straight, all four edges visible very close to image margins, parchment fills 94% of image. Broad empty clean light center. Faint pair of vertical fold creases a quarter in from each side, faint horizontal crease nearer the bottom, softly buckled undulations, organic subtle fine skin grain, areas worn smooth, minute scattered foxing and water marks especially at edges, softly darkened natural uneven deckle edges, delicate nicks and tiny curled corners casting true contact shadows. Soft warm raking window light from upper left picks up folds, dimensional, exquisite tactile realism, high resolution, natural restrained color and contrast. No lettering, no ink whatsoever, no decorations, no border design, no other items, no burnt or rolled edges.

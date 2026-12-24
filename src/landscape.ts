@@ -1,3 +1,4 @@
+import {fleet} from './fleet'
 import {river,halfWidth} from './meadow'
 import {cut,texture,PI,random} from './bank'
 import * as T from 'three'
@@ -38,10 +39,11 @@ export function landscape(b,folds){
    const hinge=folds.create(x,0,z,.54+r()*.39)
    add(ridge,mountain,'#c5cbbb',x,.04,z,w,h,1,.24-r()*.42,0,0,hinge)
  }
+ fleet(b,folds)
  // A printed hull and two separate folded sails.
  const hull=shape('skiff',()=>cut([[-.5,.36],[-.28,0],[.31,0],[.5,.36],[0,.22]],.05))
  const sail=shape('sail',()=>cut([[0,0],[.48,0],[0,1]],.023))
- for(const [x,z,s] of [[-12,7.56,1.21],[-15.11,6.8,.84],[-8.92,9.37,.98],[-.78,4.56,.85],[-1.23,-1.41,.72]]){
+ for(const [x,z,s] of [[-.78,4.56,.85],[-1.23,-1.41,.72]]){
    const h=folds.create(x,.08,z,1.42)
    for(let k of [-1,1]){
      add(hull,paper,k===1?'#fff0cc':'#c3945a',x,.116,z+k*.085,s,s*.74,1,0,k*.19,0,h)

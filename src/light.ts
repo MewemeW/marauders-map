@@ -1,3 +1,4 @@
+import {mapScale} from './scale.js'
 import * as T from 'three'
 export const moods={
  dusk:{sky:0xffe8d1,bounce:0xf5b68b,ambient:1.32,key:0xffd4a1,strength:2.31,exposure:1.03,shade:'#752f1331',tone:'#5a2819',base:'#f5dfb6',skyline:'#a97742'},
@@ -9,13 +10,15 @@ export function light(scene,b){
  const sky=new T.HemisphereLight(),sun=new T.DirectionalLight(),fill=new T.DirectionalLight(0x80abef,.47)
  sun.castShadow=true
  sun.shadow.mapSize.set(2048,2048)
- Object.assign(sun.shadow.camera,{left:-25,right:25,top:25,bottom:-25,near:.3,far:85})
- sun.shadow.normalBias=.021;sun.shadow.bias=-.00015;sun.shadow.radius=3.1
+ const span=25*mapScale
+ Object.assign(sun.shadow.camera,{left:-span,right:span,top:span,bottom:-span,near:.3*mapScale,far:85*mapScale})
+ sun.shadow.camera.updateProjectionMatrix()
+ sun.shadow.normalBias=.021*mapScale;sun.shadow.bias=-.00015;sun.shadow.radius=3.1
  fill.position.set(3,5,-5)
  scene.add(sky,sun,fill)
  const lanterns=[]
  for(let [x,z] of [[8.1,.67],[-4.8,.7],[2.95,4.18],[-1.03,2.16]]){
-   const l=new T.PointLight(0xff9b39,0,2.54,1.65)
+   const l=new T.PointLight(0xff9b39,0,2.54*mapScale,1.65)
    l.position.set(x,z>4?.35:x< -4?1.65:.86,z);scene.add(l);lanterns.push(l)
  }
  const windows=['lancet','portal','tracery','rose','dormer'].map(key=>{
@@ -43,7 +46,7 @@ export function light(scene,b){
    if(Math.abs(hour-lastSun)>.045){
      sun.position.set(...m.sun).multiplyScalar(2.4);renderer.shadowMap.needsUpdate=true;lastSun=hour
    }
-   for(const l of lanterns)l.intensity=(l.position.z>4?.17:l.position.z>2?.187:1)*m.lamps*1.45
+   for(const l of lanterns)l.intensity=(l.position.z>4?.17:l.position.z>2?.187:1)*m.lamps*1.45*mapScale**l.decay
    mix(b.ink('folio').color,10);mix(b.ink('stream').color,11)
    mix(b.ink('shingles').color,12);mix(b.ink('woodcut').color,13)
    b.ink('lantern').emissiveIntensity=m.lamps*1.8

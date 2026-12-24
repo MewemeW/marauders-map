@@ -2,7 +2,7 @@ import {bays,wings,template} from './display.js'
 import {PI} from './bank'
 import {edge,shade,dark,timber,stone,brass,slate,red} from './joinery'
 import {portrait,fire,trunk,zodiac,water,plant,orrery} from './houses'
-import {chalk} from './lessons'
+import {classroom,teaching} from './classroom'
 
 const both=[-1,1], gold='#ffcf75'
 const houses=['#b22639','#2356a3','#107469','#e89e2d']
@@ -160,48 +160,6 @@ function lesson(t,id){
    box(brass,x,1.19,z+.89,w,.08,.08)
    box(edge,x-1,1.42,z+.18,1.19,.08,.89,-.24)
  }
- if(id==='0:A'){
-   for(const k of both){
-     box(dark,k*4,2.31,-2.87,7.13,4.6,.93)
-     for(let j=0;j<4;j++){
-       box(timber,k*4,j+ .37,-2.39,7.17,.17,1)
-       for(let i=-4;i<=4;i++){
-         const x=k*4+i*.73
-         drum([red,brass,'#639790','#ac709c'][4+i+j&3],x,j+.78,-2.26,.27,.63)
-         drum(gold,x,j+1.16,-2.26,.14,.13)
-       }
-     }
-   }
-   for(let j=-1;j<=1;j++){
-     const x=j*4.9,z=j?.4:2.11
-     desk(x,z,4.23)
-     drum('#ee7021',x,1.62,z,1.08,.5)
-     ball('#263345',x,2.64,z,1.38,1.86)
-     drum(dark,x,3.32,z,1.33,.22)
-     drum(['#91de72','#b682c3','#59cec1'][j+1],x,3.48,z,1.19,.11)
-     for(const k of both)hoop(brass,x+k*1.32,2.99,z,.81)
-     box(timber,x+.39,4.11,z,.17,2.3,.17,0,0,-.37)
-   }
-   return
- }
- if(id==='8:E'){
-   mat('#72264d',0,.43,14,6.53)
-   for(let i=-1;i<=1;i++){
-     const x=i*4.81,z=i?-.6:1.67
-     drum(dark,x,.64,z,.51,1.29)
-     drum('#832c55',x,1.32,z,2.08,.41)
-     drum(brass,x,1.64,z,.87,.27)
-     ball('#99dfe2',x,2.67,z,1.01)
-     ball(edge,x-.41,3.14,z+.79,.17)
-     for(const k of both){
-       drum(red,x+k*1.29,.53,z+1.51,.72,1.06)
-       drum(edge,x+k*1.3,1.79,z+.5,.28,.54)
-       box('#843357',x+k*1.87,3.93,-2.71,.85,7.49,.32)
-       box(brass,x+k*1.87,2.75,-2.71,1,.28,.48)
-     }
-   }
-   return
- }
  if(id==='office'){
    mat('#293862',0,.64,11,6.45)
    orrery(t,-5,-.84,0,1.71)
@@ -221,62 +179,11 @@ function lesson(t,id){
    drum('#7eced5',5.65,2.98,.48,1.29,.11)
    return
  }
- box(timber,0,3.45,-2.87,7.69,4.38,.43)
- panel(t.print('chalk diagrams',512,256,chalk),'#ffffff',0,3.45,-2.63,7.2,3.87,.14)
- if(id==='2:C'){
-   for(const k of both){
-     portrait(t,k*5.64,4,-3,2.87)
-     desk(k*4,1.64,5.57)
-     for(let j=0;j<4;j++)box(j%2?slate:red,k*4,1.53+j*.29,1.49,2.13,.26,1.28,j*.21)
-   }
-   orrery(t,0,.47,0,1.64)
- }else if(id==='2:M'){
-   mat(red,0,.54,4.23,6.7)
-   for(const k of both)for(const j of [-1,1]){
-     const x=k*(4.81+j),z=j*1.87
-     drum(dark,x,.19,z,1.21,.38);drum(timber,x,1.76,z,.21,3.52)
-     for(let a=0;a<3;a++)t.part(t.round,t.paper,[red,edge,red][a],x,2.33,z+.23+a*.11,2.45-a*.78,.16,2.45-a*.78,0,PI/2)
-   }
-   for(let j=-9;j<=9;j++){
-     const x=j*.68,y=5.23+.49*Math.sin(j*.61)
-     box(edge,x,y,1,.85,.27,.38,0,0,.41*Math.cos(j*.61))
-     if(Math.abs(j)<6)for(const k of both){
-       box(edge,x,y-.29,1+k*.59,.13,.16,1.4,0,k*.47)
-       box(stone,x,y-1.06,1+k*1.21,.16,1.02,.16)
-     }
-   }
-   ball(edge,6.34,4.89,1,.96,1.31);ball(dark,6.43,5,1.94,.25)
- }else if(id==='4:F'){
-   for(let j=0;j<3;j++)for(let k=-3;k<=3;k++){
-     const a=k*.38,r=3+j*1.92,x=r*Math.sin(a),z=-2.8+r*.89*Math.cos(a)
-     box(dark,x,.39+j*.26,z,r*.37,.78+j*.52,1.19,a)
-     box(timber,x,.85+j*.52,z,r*.39,.17,1.21,a)
-     for(const s of both)box(edge,x+s*.29,1.06+j*.52,z,.59,.097,.82,a,0,s*.28)
-     if(j===2)box('#fff8cd',x,3.61+.62*Math.cos(k*4),z,.28,.19,1.68,a,.78,.45)
-   }
- }else{
-   for(const k of both)for(const j of [-1,1]){
-     const x=k*3.65,z=j*1.91
-     desk(x,z,6.52)
-     for(const s of both)box(dark,x+s*1.52,.56,z+1.32,1.44,1.12,.67)
-     if(id==='2:A'){
-       drum(timber,x,1.51,z,.95,.26)
-       for(let l=0;l<12;l++)drum(brass,x+.86*Math.sin(l*PI/6),2.47,z+.86*Math.cos(l*PI/6),.057,1.78)
-       for(const a of [0,PI/2])hoop(gold,x,3.26,z,1.87,a)
-       ball(shade,x,2,z,.51);ball(dark,x+.36,2.21,z,.28)
-     }else{
-       for(const h of [1.57,3.89])box(dark,x,h,z,3.42,.21,.29)
-       for(let l=-2;l<=2;l++){
-         drum(brass,x+l*.69,2.69,z,.053,2.3)
-         for(let m=0;m<3;m++)ball(m===2?red:gold,x+l*.69,1.9+m*.46+.42*Math.cos(l*2)**2,z,.25,.4)
-       }
-     }
-   }
- }
 }
 // Detail, unfolded floors and the castle assembly all use this same bill of parts.
 export function sharedBay(t,id,x,y,z,size=bays[template(id)][4]){
  const [,,,,,height,house]=bays[template(id)]
+ if(teaching(id))return classroom(t,id,x,y,z,size===1?1:size*.83,height)
  stage(t,id,x,y,z,size,height,houses[house]||timber,()=>{
    if(house===undefined)lesson(t,id)
    else if(['0:D','0:H','lionBed','eagleBed'].includes(template(id)))dorm(t,house)
@@ -285,10 +192,13 @@ export function sharedBay(t,id,x,y,z,size=bays[template(id)][4]){
 }
 export function openWings(t,b,s,rear=false){
  const {box,panel,arch}=t
+ const bayHinge={'0:D':'westShore','0:F':'westShore','0:A':'westShore','0:G':'eastShore','0:H':'eastShore','2:A':'westRear','2:M':'westRear','8:E':'westRear','6:K':'westRear','4:F':'eastRear','2:C':'eastRear','office':'stairs'}
  for(const [id,x,y,z,size] of wings){
    if(rear&&z>=0)continue
+   t.fold(bayHinge[id]??0)
    sharedBay(t,id,x,y,z)
    if(y<0){
+     t.fold(0)
      box(shade,x,-13.55,z,16.82*size,7.2,8.99*size)
      for(let j=-1;j<=1;j++){
        panel(b.ink('tracery'),'#88c3bb',x+j*8.4,-13.56,z+4.49*size,8.45,7.18,.42)
@@ -299,6 +209,7 @@ export function openWings(t,b,s,rear=false){
    }
  }
  for(const [x,y,z,w] of [[-45.5,49.8,-51,54],[35.9,37.65,-52,55.6]]){
+   t.fold(x>0?'eastRear':'westRear')
    box(edge,x,y,z,w,.77,15.34)
    if(x>0){
      for(const [u,w] of [[10.6,6.3],[57.8,10.2]]){
@@ -314,4 +225,5 @@ export function openWings(t,b,s,rear=false){
    for(let j=-3;j<=3;j++)s.dormer(x+j*7.39,51,z+7.68,2.44,0)
    box(slate,x,58.46,z,55,.52,.72)
  }
+ t.fold(0)
 }

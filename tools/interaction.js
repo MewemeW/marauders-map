@@ -13,7 +13,7 @@ export async function interaction(page,r,errors,shot){
    await seek()
  }
  const hide=async p=>{
-   for(const key of ['index','hidePlaces','close'])await p.click('#'+key)
+   for(const key of ['ink','hidePlaces','close'])await p.click('#'+key)
    if(await p.locator('#names button:visible').count())errors.push('Exterior labels still visible')
  }
  await hide(page)
@@ -25,7 +25,7 @@ export async function interaction(page,r,errors,shot){
  await page.click('#home')
  await click(492,274)
  await check('vista')
- for(const key of ['index','hidePlaces','close'])await page.click('#'+key)
+ for(const key of ['ink','hidePlaces','close'])await page.click('#'+key)
  await page.click('#keys')
  await drag(490,347,542,359)
  await page.keyboard.down('Shift')
@@ -58,6 +58,7 @@ export async function interaction(page,r,errors,shot){
  try{
    p.on('pageerror',e=>errors.push(e.message))
    await p.goto(page.url());await p.waitForFunction(()=>window.atlas?.ready)
+   await p.tap('#home')
    await hide(p)
    const tap=(x,y)=>p.touchscreen.tap(x,y)
    const state=()=>p.evaluate(()=>{window.atlas.seek(5);return [window.atlas.focus,window.atlas.span]})
@@ -74,10 +75,10 @@ export async function interaction(page,r,errors,shot){
    const [,u,v]=await p.evaluate(()=>window.atlas.exhibitPoints().find(a=>a[0]==='8:D'))
    await tap(u,v)
    if((await state())[0]!=='8:D')errors.push('Touch common room')
-   await tap(28,320)
+   await tap(28,594)
    const [back,span]=await state()
    if(back!=='vista'||span!==w)errors.push('Touch wing return')
-   await tap(24,301)
+   await tap(24,220)
    if((await state())[1]!==width)errors.push('Touch overview return')
    const cdp=await p.context().newCDPSession(p)
    for(const [type,d] of [['touchStart',30],['touchMove',49],['touchMove',71],['touchEnd',0]]){
@@ -92,7 +93,7 @@ export async function interaction(page,r,errors,shot){
      const [x,y]=await point()
      await tap(x,y)
      if((await state())[0]!==id)throw Error('Touch folded room '+id)
-     await tap(28,320)
+     await tap(28,594)
      if((await state())[0])throw Error('Touch layer return '+id)
      const [u,v]=await point()
      if(Math.hypot(x-u,y-v)>.01)errors.push('Touch layer drift '+id)
@@ -104,6 +105,6 @@ export async function interaction(page,r,errors,shot){
    await p.tap('#after');await p.tap('#trailView')
    if(!await p.locator('#traceMap').isVisible()||await p.locator('nav:visible').count())errors.push('Touch chronicle controls')
    await p.tap('#leave')
-   if(await p.locator('#story').innerText()!=='1F · 折页')errors.push('Touch chronicle return')
+   if(await p.locator('#story').innerText()!=='1F')errors.push('Touch chronicle return')
  }finally{await p.close()}
 }

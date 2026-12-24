@@ -1,4 +1,5 @@
 import {brass,stone,edge,dark,timber,slate,shade,moss,red} from './joinery'
+import {chalk} from './lessons'
 import {plant,orrery} from './houses'
 import {PI} from './bank'
 const both=[-1,1]
@@ -63,9 +64,19 @@ export function services(t,n,X,Z,w,d,detail,F){
      return true
    }
    const center=name!=='盥洗室'
-   if(center){drum(shade,X,1.96,Z,.86,3.89);hoop(brass,X,4,Z,2.24,0,PI/2)}
+   const open=n.id==='3:H'&&detail
+   if(open){
+     for(let j=0;j<4;j++)drum([moss,brass,shade,'#100e13'][j],X,.04+.087*j,Z,1.43-.109*j,.091)
+     for(let i=0;i<12;i++){
+       const a=i*PI/6
+       box(i%2?brass:moss,X+1.39*Math.sin(a),.138,Z+1.39*Math.cos(a),.66,.24,.28,a)
+     }
+   }
+   if(center&&!open){drum(shade,X,1.96,Z,.86,3.89);hoop(brass,X,4,Z,2.24,0,PI/2)}
    for(let j=0;j<(center?8:5);j++){
-     const a=j*PI/4,x=X+(center?Math.sin(a)*1.63:(j-2)*1.71),z=Z+(center?Math.cos(a)*1.63:-d*.25)
+     if(open&&!j)continue
+     const r=open?2.46:1.63
+     const a=j*PI/4,x=X+(center?Math.sin(a)*r:(j-2)*1.71),z=Z+(center?Math.cos(a)*r:-d*.25)
      drum(stone,x,.56,z,.272,1.13);drum(edge,x,1.16,z,.709,.36);drum('#5a9898',x,1.353,z,.531,.067)
      drum(j?brass:moss,x,1.67,z-.42,.067,.58);box(brass,x,1.934,z-.29,.093,.081,.422)
    }
@@ -166,16 +177,52 @@ export function services(t,n,X,Z,w,d,detail,F){
        if(j%2===0)chair(x,z+1.27)
      }
      if(name==='有求必应屋'){
-       box(brass,X,3.36,back+1.21,5.2,6.71,.591);box('#8bc1bd',X,3.46,back+1.57,4.51,5.91,.24)
+       box(brass,X,3.36,back+1.21,5.2,6.71,.591);box('#1e1820',X,3.09,back+1.57,4.56,6.19,.24)
+       for(const s of both){
+         pier(X+s*2.45,back+1.88,3.88,.24)
+         candle(X+s*2.43,1.67,back+2.23,1.01)
+       }
+       arch(X,3.88,back+1.74,4.85,2.3)
+       for(let j=0;j<6;j++)box(shade,X,.14*j,back+2.96-j*.21,4.08-j*.48,.14,.26)
+       box(timber,X+3.43,3.14,back+3.35,4.01,6.28,.29,-1.06)
+       t.banner(X+3.21,3.26,back+3.43,3.28,5.22,red,-1.06)
      }
    }else{
      const copy=name==='抄写室',study=name==='自习室'
      if(study)books(X,back+1.07,Math.min(6,w*.67),3.69)
      else{box(dark,X,2.12,back+1,5.32,2.56,.24);table(X,back+2.53,3.2,1.1)}
+     if(name==='教室'){
+       t.panel(t.print('chalk diagrams',512,256,chalk),edge,X,2.12,back+1.16,5.02,2.26,.12)
+       for(const k of both){
+         t.banner(X+k*3.66,2.77,back+1.01,1.18,3.76,[moss,slate,red,brass][n.f%4])
+         for(let j=0;j<4;j++)box(j%2?red:slate,X+k*.91,.97+.19*j,back+2.53,1.04,.18,.69,.11*j)
+       }
+     }
      const cols=Math.max(2,Math.floor(w/4.2)),rows=Math.max(1,Math.floor((d-2.7)/3.37))
      for(let i=0;i<cols;i++)for(let j=0;j<rows;j++){
        const x=X+((i+.5)/cols-.5)*w,z=back+4.39+j*3.21
        table(x,z,2.73,1.37);chair(x,z+1.19)
+       if(name==='教室'){
+         // Unassigned classrooms display different practice exercises.
+         const u=x+.26
+         if(n.id==='2:H'){
+           drum(brass,u,1.12,z,.16,.45);ball('#82c6c3',u,1.45,z,.33,.31)
+           hoop(brass,u+.29,1.38,z,.29)
+         }else if(n.id==='2:L'){
+           for(let l=0;l<3;l++)box([slate,red,moss][l],u,.97+l*.14,z,.88,.13,.64,l*.18)
+           box(edge,u,1.42,z,.86,.05,.62,.39)
+         }else if(n.id==='3:K'){
+           drum('#ae6c3d',u,1.11,z,.32,.42)
+           for(let l=-1;l<=1;l++)box(moss,u+.13*l,1.61,z,.19,.71,.14,0,.14,-.5*l)
+           for(let k of both)ball(dark,u+.42*k,1.08,z+.31,.157)
+         }else if(n.id==='4:L'){
+           for(let k of both)box(edge,u+.13*k,1.74+.36*Math.sin(i+j),z,.21,.14,1.13,.35,.48,k*.46)
+         }else{
+           drum(shade,u,1.02,z,.33,.19)
+           for(let a of [0,PI/2])hoop(brass,u,1.62,z,1.02,a)
+           ball(j%2?slate:moss,u,1.62,z,.27)
+         }
+       }
        if(study){box(timber,x,1.33,z-.63,2.7,1,.12);box(timber,x-1.34,1.23,z,.09,.86,1.41)}
        for(let k=0;k<(copy?6:1);k++)box(edge,x-.13,.916+.062*k,z,.97,.061,.77,.11*k)
        candle(x+.982,.921,z,.471)

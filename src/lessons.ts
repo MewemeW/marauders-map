@@ -186,9 +186,13 @@ export function lesson(t,n,X,Z,w,d,detail,f){
        box(dark,x+k*1.96,1.85,z,1.034,3.69,.65)
        for(let l=0;l<4;l++)box(brass,x+k*1.96,.83+l*.767,z+.353,.769,.071,.091)
      }else if(runes){
+       // Dictionary, translation parchment and orange cat hairs.
+       scroll(x,.92,z+.43)
+       for(let i=0;i<3;i++)box('#c27b38',x+i*.1,.967,z+.53,.018,.012,.44,i*.4)
+       for(let k=0;k<2;k++)box(k?edge:moss,x+1.75,.97+k*.131,z,.74,.13,1.06,.09)
        for(let l=-1;l<=1;l++){
-         box(shade,x+1.03*l,1.74,z,.893,1.702,.396)
-         for(let m=0;m<4;m++)box(brass,x+1.03*l,1.275+m*.303,z+.212,.61,.054,.048,0,0,Math.sin(l*7+j*4+m))
+         box(shade,x+1.03*l,1.74,z-.34,.893,1.702,.396)
+         for(let m=0;m<4;m++)box(brass,x+1.03*l,1.275+m*.303,z-.128,.61,.054,.048,0,0,Math.sin(l*7+j*4+m))
        }
      }else{
        for(let m=0;m<4;m++){
@@ -215,6 +219,14 @@ export function lesson(t,n,X,Z,w,d,detail,f){
        if(name==='麻瓜研究'){
          for(let s of both){hoop(dark,X+s*1.38,1.01,back+2.36,1.98);box(slate,X+s*.62,1.24,back+2.36,1.84,.117,.1,0,0,-s*.53)}
          box(slate,X,1.64,back+2.36,1.42,.171,.14)
+         // Bicycle spokes, chain ring, pedals and handlebars.
+         for(const k of both){
+           for(let i=0;i<8;i++)box(shade,X+k*1.38,1.01,back+2.36,.024,1.87,.029,0,0,i*PI/8)
+           box(dark,X+k*1.17,1.45,back+2.39,.091,1.64,.085,0,0,k*.21)
+           box(dark,X+k,2.22,back+2.34,.57,.11,k>0?.87:.36)
+         }
+         hoop(brass,X,.87,back+2.42,.57)
+         box(dark,X,.87,back+2.46,.75,.09,.14,0,0,.76)
        }
      }
    }

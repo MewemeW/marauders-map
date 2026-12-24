@@ -1,11 +1,14 @@
 import * as T from 'three'
 export const PI=Math.PI
 export function random(seed=91){return ()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)}
-export function texture(name,w,h,paint,grain=12){
+export function texture(name,w,h,paint,grain=12,subscribe=null){
  const c=document.createElement('canvas');c.width=w;c.height=h
  const g=c.getContext('2d',{willReadFrequently:true})!
- paint(g,w,h)
- if(grain){
+ function redraw(){
+   g.save()
+   paint(g,w,h)
+   g.restore()
+   if(!grain)return
    const im=g.getImageData(0,0,w,h), a=im.data,rand=random()
    for(let i=0;i<a.length;i+=4){
     const n=(rand()+rand()-1)*grain
@@ -13,7 +16,9 @@ export function texture(name,w,h,paint,grain=12){
    }
    g.putImageData(im,0,0)
  }
+ redraw()
  const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.name=name;t.anisotropy=4
+ if(subscribe)subscribe(()=>{redraw();t.needsUpdate=true})
  return t
 }
 export function cut(points:number[][],thickness=.024){

@@ -6,7 +6,7 @@ import {brass,stone,edge,shade,dark,slate,timber,red,moss} from './joinery'
 import {shell} from './castle'
 import {hall} from './greatHall'
 import {well} from './section'
-import {lift,datum} from './keep.js'
+import {lift,datum,ranges,towers,bridges} from './keep.js'
 import {orrery} from './houses'
 
 // A stepped, unfolded illustration. Each cut has a room id, a pick volume and a ribbon anchor.
@@ -23,7 +23,7 @@ export const exhibits=[
  ['1:H','',[1,5,55,23,28,14],[]]
 ] as const
 const sides=[-1,1]
-export function headland(t,b,leaf=false){
+export function headland(t,b,leaf=false,hinged=false){
  const {part,box,drum,join}=t
  const rand=random(602)
  const rock=b.shape('cliff fold',()=>new T.CylinderGeometry(.36,.5,1,7))
@@ -32,6 +32,7 @@ export function headland(t,b,leaf=false){
    part(g,t.paper,c,0,y-h/2,0,1,1,h,0,-PI/2)
  }
  const shore=[[-149,-42],[-134,-56],[-94,-54],[-63,-74],[8,-79],[52,-70],[90,-57],[122,-45],[148,-23],[149,-4],[141,17],[128,23],[115,41],[100,45],[84,61],[60,67],[30,75],[4,86],[-23,82],[-32,76],[-76,71],[-99,65],[-117,46],[-141,35],[-148,19],[-144,-7]]
+ t.fold(0)
  sheet('inked bank',shore,-17.2,'#385e5a',1.35)
  sheet('inlet',shore.map(([x,z])=>[x*.991,z*.982]),-16.9,'#60aa9f',.36)
  for(let i=0;i<420;i++){
@@ -82,7 +83,11 @@ export function headland(t,b,leaf=false){
    const a=i*.81,x=i<50?-88+rand()*9:74+rand()*8,z=i<50?rand()*13+2:rand()*21-8
    part(shard,t.paper,['#aa9376','#b49e80','#7d7467'][i%3],x,-16.8,z,4+rand()*8,7+rand()*14,17+rand()*14,a,.16)
  }
- for(const [X,Z,Y] of [[-132,-28,5],[-113,-19,2],[-83,7,5],[-77,18,5],[-63,15,6],[74,13,5],[120,-4,3],[137,-12,4],[16,37,4],[-8,41,4],[-76,-31,4]]){
+ const groves=[[-132,-28,5],[-113,-19,2],[-83,7,5],[-77,18,5],[-63,15,6],[74,13,5],[120,-4,3],[137,-12,4],[16,37,4],[-8,41,4],[-76,-31,4]]
+ for(const [idx,[X,Z,Y]] of groves.entries()){
+   if(hinged){
+     t.fold(t.hinge('pine'+idx,{hy:Y-3,hz:Z,delay:.68+(idx%5)*.05,from:-1.51,pitch:1.45+(idx%4)*.08,weight:idx%3===0?.34:0,pan:X/160}))
+   }
    for(let i=0;i<4;i++){
      const x=X+rand()*6-3,z=Z+rand()*5-2,r=1.3+rand()*1.9
      drum(timber,x,Y-1,z,.24,4)
@@ -94,11 +99,13 @@ export function headland(t,b,leaf=false){
  for(const [x,z] of [[-33,9],[-34.1,10.3],[-39,-19],[-37.3,-20],[-24,12],[4,17],[5.6,16],[19,26],[20.3,28],[22,27.5],[26,-20],[28,-21],[-49,16]]){
    if(leaf&&z>0)continue
    const y=z<0?6.84:6.53,a=Math.sin(x)*1.5
+   if(hinged)t.fold(t.hinge('cloak'+x,{hy:y,hz:z,delay:z<0?.81:x<0?.71:.76}))
    part(cape,t.paper,slate,x,y,z,.82,1.51,1,a)
    drum(timber,x,y+1.62,z,.171,.32)
    box(x%2?red:brass,x,y+1.31,z,.44,.127,.29,a)
  }
- // Balustrades on the two exposed terraces
+ t.fold(0)
+ // Balustrades sit directly on top of the two lakefront cutaway wings.
  for(const [x,z,w] of [[-47,46.5,78],[45,52.65,52]]){
    box(shade,x,7.66,z,w,.27,.47)
    box(edge,x,7.88,z,w,.21,.63)
@@ -128,20 +135,27 @@ export function headland(t,b,leaf=false){
    drum(shade,x,6.94,z,.74,.91);drum(dark,x,8.66,z,.19,4.16)
    drum(brass,x,10.19,z,.67,.36);drum('#ffc965',x,10.96,z,.59,1.22);drum(slate,x,11.71,z,.66,.36)
  }
+ if(leaf)t.level(0)
  for(const [x,z,w,d] of [[-44,-22,43,37],[29,-24,47,32]]){
+   t.fold(0)
    for(let i=0;i<3;i++)box([shade,edge,'#94ae52'][i],x,6.54+i*.08,z,w-i*1.06,.12,d-i*1.06)
    for(const s of sides){
      join(x-w*.45,z+s*d*.46,x+w*.45,z-s*d*.46,6.81,.08,1.48,'#e7d49c')
+   }
+   for(const s of sides){
      for(const k of sides){
        const u=x+s*(w*.5-3),v=z+k*(d*.5-3)
+       if(hinged)t.fold(t.hinge('hedge'+x+'/'+k,{hy:6.7,hz:v,delay:x<0?.58:.64}))
        drum(shade,u,7.11,v,.93,.86);drum('#4c713b',u,8.16,v,1.28,1.98)
      }
    }
+   t.fold(x<0?'westGarden':'eastGarden')
    drum(edge,x,6.89,z,4,.18);drum(shade,x,7.18,z,2.36,.54);drum('#68b5ad',x,7.47,z,2.1,.09)
    drum(stone,x,8.25,z,.36,1.7);drum(edge,x,9.1,z,1.17,.36)
  }
+ t.fold(0)
 }
-function cloisters(t,b,shell){
+function cloisters(t,b,shell,hinged){
  const {box,part,arch,panel,pier}=t
  const roof=b.ink('shingles'),wall=b.ink('tracery')
  const tympanum=b.shape('ridge end',()=>cut([[-.5,0],[.5,0],[0,1]],1))
@@ -174,14 +188,20 @@ function cloisters(t,b,shell){
    }
    t.level(0)
  }
- gallery(-43,-51,9,57);gallery(29,-52,10,65)
- gallery(-70,-23,8,52,PI/2);gallery(59,-23,8,52,PI/2)
- gallery(-9,-30,5,33,PI/2)
- gallery(18,12,3,19,PI/2,true)
- gallery(-44,2.4,8,49,0,true);gallery(30,-1,8,55,0,true)
+ t.fold('westRear');gallery(-43,-51,9,57)
+ t.fold('spine');gallery(-9,-30,5,33,PI/2)
+ t.fold('eastRear');gallery(29,-52,10,65)
+ t.fold('westCourt');gallery(-70,-23,8,52,PI/2)
+ t.fold('westWalk');gallery(-44,2.4,8,49,0,true)
+ t.fold('eastCourt');gallery(59,-23,8,52,PI/2)
+ t.fold('eastWalk');gallery(30,-1,8,55,0,true)
+ t.fold('centerCourt');gallery(18,12,3,19,PI/2,true)
  for(const [x,z,r,y,h] of [[-77,-46,6.2,31,20],[-74,0,7,22,13],[-9,-46,6.4,37,21],[65,-45,6,29,17],[65,-2,7.4,28,19],[-24,-.1,3.3,26,16],[7,0,3.4,23,15]]){
+   if(z<-40)t.fold(x>0?'eastRear':'westRear')
+   else if(hinged)t.fold(t.hinge('spire'+x,{hy:5,hz:z,delay:.29+Math.abs(x)*.003}))
    shell.spire(x,z,r,5,y,h)
  }
+ t.fold(0)
 }
 export function stairLevel(t,b,f){
  const {box,window,panel}=t
@@ -203,14 +223,16 @@ export function stairLevel(t,b,f){
 }
 function stairs(t,b,s){
  t.origin(-9,0)
+ t.fold('stairs')
  for(let f=1;f<=7;f++){
    t.level(lift(f)+6.5)
    stairLevel(t,b,f)
  }
  t.level(0)
+ for(const k of sides)s.spire(k*13.34,-6.9,2.36,50,79,12)
  for(const y of [78.1,79.3,80.64])t.drum(y===79.3?shade:edge,0,y,0,14.21,1.32)
  s.hat(0,0,13.63,81,23,12,true)
- for(const k of sides)s.spire(k*13.34,-6.9,2.36,50,79,12)
+ t.fold(0)
  t.origin(0,0)
 }
 // The near leaf of each steep roof has been lifted, leaving the rafters, ribs and end gables.
@@ -288,19 +310,28 @@ export function vault(t,b,s,X,Z,Y,library=false,trim=false){
    for(let i=-2;i<=2;i++)panel(b.ink('tracery'),edge,X+i*7.6,15.5,Z+D,7.64,9,.59)
    s.spire(X+19,Z-5,2.69,Y,Y+H+1,15)
  }else{
+   t.fold(0)
    box(shade,X,-6,Z,L,23,D*2)
-   for(const k of sides)s.spire(X+k*20,Z-6,2.57,4.3,31,13)
+   t.fold('hallSpire')
    s.spire(X+19.6,Z+7,3.54,-11,28,14)
+   t.fold('greatHall')
+   for(const k of sides)s.spire(X+k*20,Z-6,2.57,4.3,31,13)
  }
 }
-export function crossing(t,b,s,leaf=false){
+export function crossing(t,b,s,leaf=false,drop=0,hinged=false){
  const {part,box,arch,drum,window,panel}=t
  for(const west of [true,false]){
    const [x,z,u,v,y,r]=west?[-118,-35,-74,-3,50.66,11.4]:[125,-18,65,-3,50.66,11.8]
    const start=x+(west?7:-7)
    const deck=[start/20+datum[0],(west?z-8:z)/20+datum[1],u/20+datum[0],v/20+datum[1],west?3:4]
-   s.bridge(deck,15)
    const a=Math.atan2(deck[1]-deck[3],deck[2]-deck[0])
+   // The bridge crease follows its actual line of piers, including the diagonal west span.
+   if(hinged)t.fold(t.hinge(west?'westBridge':'eastBridge',{
+     hx:u,hy:-17,hz:v,sx:Math.sin(a)*(west?1:-1),sz:Math.abs(Math.cos(a)),
+     delay:(west?bridges.west:bridges.east)[6]-ranges.vestibule[5],
+     pitch:west?1.24:1.28,weight:.62,pan:west?-.5:.5
+   }))
+   s.bridge(deck,15,drop)
    for(const [p,q,toward] of [[start,west?z-8:z,1],[u,v,-1]]){
      const cx=p+toward*10*Math.cos(a),cz=q-toward*10*Math.sin(a),Y=15
      box(stone,cx,Y-2.23,cz,8.83,4.25,6.79,a)
@@ -308,9 +339,12 @@ export function crossing(t,b,s,leaf=false){
      for(const k of sides)box(stone,cx+k*3*Math.sin(a),Y+2.56,cz+k*3*Math.cos(a),.74,5.34,.74,a)
    }
    if(leaf)continue
+   t.fold(west?'westTower':'eastTower')
    residenceTower(t,s,west,x,z,b)
    const span=r*2*Math.tan(PI/8)
+   t.fold(0)
    drum(stone,x,-4.65,z,r*1.18,22)
+   t.fold(west?'westTower':'eastTower')
    for(let i=0;i<8;i++){
      const a=PI*i/4,q=Math.sin(a),c=Math.cos(a),X=x+q*r,Z=z+c*r
      arch(X,y+4.55,Z,span,4.58,a)
@@ -340,7 +374,9 @@ export function crossing(t,b,s,leaf=false){
      s.spire(x+13.41,z-7,2.96,49,60,14)
    }
  }
+ if(leaf)t.level(-drop)
  // Clock gate and its two landings
+ t.fold('gate')
  const peak=b.shape('gate pediment',()=>cut([[-.5,0],[.5,0],[.5,.69],[0,1],[-.5,.69]],1))
  for(const z of [50,59])part(peak,t.paper,stone,1,-8,z,17,27,1)
  for(const k of sides){
@@ -353,6 +389,7 @@ export function crossing(t,b,s,leaf=false){
  arch(1,-2,60,8.54,6.81)
  panel(b.ink('dial'),'#ffffff',1,10.17,59.72,8.21,8.21,.48)
  t.hoop(brass,1,10.17,60.12,8.13)
+ t.fold(0)
  for(const [z,y,h,n] of [[35,6.49,14.49,21],[60,-8,8.73,21]]){
    for(let j=0;j<n;j++){
      const H=y-(j+1)*h/n,Z=z+j*.74
@@ -371,22 +408,55 @@ export function crossing(t,b,s,leaf=false){
    }
  }
 
+ t.fold('gate')
  drum(brass,1,10.17,60.36,.38,.72)
+ t.fold(0)
+}
+function registerCastleHinges(t){
+ // Start at the gate. Keep the exterior's offsets between matching landmarks.
+ const start=ranges.vestibule[5]
+ const card=(id,hy,hz,delay,pitch,weight,pan)=>t.hinge(id,{hy,hz,delay,pitch,weight,pan})
+ card('gate',-8,50,0,.94,.80,0)
+ // The waterfront rooms pivot on the arcade below the terrace.
+ card('westShore',-10,36.5,.08,1.06,.72,-.30)
+ card('eastShore',-10,42.5,.14,1.12,.72,.28)
+ card('stairs',6.5,0,towers.keep[6]-start,.86,.9,-.05)
+ card('hallSpire',-11,38,.23,1,0,.28)
+ card('greatHall',6.5,halls['1:T'][1],ranges.refectory[5]-start,.92,.8,.28)
+ card('westRear',6.5,-51,ranges.northWing[5]-start,1,.72,-.28)
+ card('eastRear',6.5,-52,ranges.library[5]-start,1.03,.72,.24)
+ card('westTower',6,-35,towers.west[6]-start,.90,.82,-.56)
+ card('eastTower',6,-18,towers.astronomy[6]-start,.93,.82,.56)
+ card('westWalk',6.5,-1,.21,1.08,.62,-.34)
+ card('eastWalk',6.5,-4,.25,1.15,.62,.32)
+ // Longitudinal galleries open sideways along their own footings.
+ for(const [id,hx,sx,delay] of [['westCourt',-70,-1,.28],['eastCourt',59,1,.37],['spine',-9,1,.33],['centerCourt',18,-1,.42]])
+   t.hinge(id,{hx,hy:6.5,sx,sz:0,delay})
+ card('westGarden',6.6,-22,.58,1.42,.36,-.28)
+ card('eastGarden',6.6,-24,.64,1.46,.36,.20)
 }
 export function vista(t,b,rear=false){
  const s=shell(t,b)
- headland(t,b)
- cloisters(t,b,s)
+ if(!rear)registerCastleHinges(t)
+ headland(t,b,false,!rear)
+ cloisters(t,b,s,!rear)
  if(!rear){
    stairs(t,b,s)
+   t.fold('greatHall')
    vault(t,b,s,halls['1:T'][0],halls['1:T'][1],6.5)
+   t.fold(0)
  }
+ t.fold('eastRear')
  vault(t,b,s,halls['5:A'][0],halls['5:A'][1],38,true)
+ t.fold(0)
  openWings(t,b,s,rear)
- crossing(t,b,s)
- return gateClock(t,b)
+ crossing(t,b,s,false,0,!rear)
+ t.fold('gate')
+ const clock=gateClock(t,b)
+ t.fold(0)
+ return clock
 }
-export function gateClock(t,b){
+export function gateClock(t,b,drop=0){
  // Isolate the hands so a change of minute never rebuilds the castle.
  const material=b.ink('gate hands',()=>({}))
  let mesh,shown=-1
@@ -399,7 +469,7 @@ export function gateClock(t,b){
    shown=minute
    for(let j=0;j<2;j++){
      const a=2*PI*minute/(j?60:720),L=j?3.14:2.14
-     hand.position.set(1+.5*L*Math.sin(a),10.17+.5*L*Math.cos(a),60.23+j*.09)
+     hand.position.set(1+.5*L*Math.sin(a),10.17-drop+.5*L*Math.cos(a),60.23+j*.09)
      hand.scale.set(.235,L,.08);hand.rotation.z=-a;hand.updateMatrix()
      mesh.setMatrixAt(j,hand.matrix)
    }

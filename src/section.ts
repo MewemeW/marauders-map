@@ -1,3 +1,4 @@
+import {flight} from './treads.js'
 import {hallBay,lift,rise,sectionBays} from './keep.js'
 import {hall} from './greatHall'
 import {dark,shade,stone,edge,timber,brass,slate,red} from './joinery'
@@ -6,12 +7,12 @@ import {dark,shade,stone,edge,timber,brass,slate,red} from './joinery'
 export function well(t,f){
  const {box,drum}=t
  const H=rise(f),s=f%2?1:-1
- const count=Math.ceil(H/.191),L=14.6
+ const L=14.6
  const slope=Math.atan2(H,L)
- for(let j=0;j<count;j++){
-   const x=s*((j+.5)/count-.5)*L,y=(j+1)*H/count
-   box(stone,x,y-.198,4.3,L/count+.013,.39,3.63)
-   box(red,x,y+.031,4.3,L/count+.017,.062,1.91)
+ for(const [j,{x,y:top,z,depth}] of flight(f).entries()){
+   const y=top-.062
+   box(stone,x,y-.198,z,depth+.013,.39,3.63)
+   box(red,x,top-.031,z,depth+.017,.062,1.91)
    if(j%3===0)for(const k of [-1,1])drum(timber,x,y+.52,4.3+k*1.71,.076,1.06)
  }
  for(const side of [-1,1]){

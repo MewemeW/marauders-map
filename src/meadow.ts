@@ -1,4 +1,5 @@
 import {walks,coord} from './site.js'
+import {HOLLOW_X,HOLLOW_Z} from './hollowShape.js'
 import {random,texture,cut,PI} from './bank'
 
 // All the ripples, lily pads and riverbank cutouts use the same shoreline.
@@ -60,6 +61,19 @@ export function fields(c,w,h){
  for(const [size,color] of [[.68,'#a8814338'],[.63,'#ecda98'],[.57,'#f8e5b4']] as const){
    c.lineWidth=size;c.strokeStyle=color
    for(const road of roads)c.stroke(road)
+ }
+ // Deep Forbidden Forest shade and dead-leaf litter around Spider Hollow's rim.
+ const shade=c.createRadialGradient(HOLLOW_X,HOLLOW_Z,1.25,HOLLOW_X,HOLLOW_Z,2.75)
+ shade.addColorStop(0,'#4f5a38e0')
+ shade.addColorStop(.52,'#6272469e')
+ shade.addColorStop(1,'#62724600')
+ c.fillStyle=shade
+ c.beginPath();c.ellipse(HOLLOW_X,HOLLOW_Z,2.85,2.55,0,0,tau);c.fill()
+ const hr=random(613)
+ for(let i=0;i<160;i++){
+   const a=hr()*tau,d=1.45+hr()*1.25
+   c.fillStyle=['#6b482999','#4b3624a8','#8b613688','#3b462a99'][i%4]
+   c.beginPath();c.ellipse(HOLLOW_X+Math.cos(a)*d*1.12,HOLLOW_Z+Math.sin(a)*d,.045+hr()*.06,.022+hr()*.028,hr()*PI,0,tau);c.fill()
  }
  for(let i=0;i<2100;i++){
    const x=r()*28-14,y=r()*26-13

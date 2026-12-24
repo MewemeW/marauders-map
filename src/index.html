@@ -1,18 +1,27 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>活点地图 · 纸上霍格沃茨</title><style>/*STYLE*/</style></head>
 <body>
+<dialog id="vellum"><img alt="" src="data:image/jpeg;base64,/*PAPER*/"><div id="rule" aria-hidden="true"></div>
+<div id="bookplate">
+ <div id="plate" aria-hidden="true"></div>
+ <div class="imprint">THE MARAUDER’S MAP</div>
+ <button id="vow" lang="en" autofocus>
+   <svg aria-hidden="true"></svg>
+ </button>
+ <div id="imprints" aria-hidden="true"></div>
+</div></dialog>
 <div id="frame"></div>
 <header><small>✧ &nbsp; H O G W A R T S &nbsp; ✧</small><h1>活点地图</h1><div class="line">校地卷 &nbsp; · &nbsp; 霍格沃茨全图</div></header>
 <section id="volume" hidden aria-label="魔法石编年史">
- <svg id="traceMap" hidden aria-hidden="true"><path/><path/><g id="prints"><path/></g><circle r="10"/></svg>
+ <svg id="traceMap" hidden aria-hidden="true"><g id="prints"><path/></g><circle r="10"/></svg>
  <svg id="actorInk" aria-hidden="true"><defs>
-  <path id="boot" d="M-3 -2.8L-3 2.8Q-9 3.6 -9 0Q-9 -3.2 -3 -2.8Z M-1 -2.3Q1 -4.2 5 -3.5C10 -3.3 11 2.7 6 3.8Q3 4.7 1 2.7L-1 2Z"/>
+  <path id="boot"/>
   <g id="paw"><ellipse cx="-2" rx="4" ry="4.5"/><circle cx="2" cy="-5.6" r="1.7"/><circle cx="4.9" cy="-2" r="1.7"/><circle cx="4.9" cy="2" r="1.7"/><circle cx="2" cy="5.6" r="1.7"/></g>
  </defs><g id="steps"></g></svg>
  <div id="autographs" aria-label="点击签名突出足迹"></div>
  <div id="mast">
   <div id="folioTitle"><small>H O G W A R T S　·　Ⅰ</small><strong>魔法石编年史</strong></div>
   <div id="selectors"><select id="chapters" aria-label="篇章"></select><select id="beats" aria-label="场景"></select></div>
-  <button id="leave">返回地图</button>
+  <div id="bookTools"><button class="language">EN</button><button id="leave">返回地图</button></div>
  </div>
  <div id="reader">
   <div id="legs" hidden></div>
@@ -22,27 +31,40 @@
    <div id="narrative"><div id="account"></div><button id="alternate" hidden></button></div>
   </div>
   <div id="playback"><button id="before" aria-label="上一幕">‹</button><button id="read">播放</button><button id="after" aria-label="下一幕">›</button><input id="minutes" aria-label="学年时间轴" type="range" min="0" step="1"><span id="count"></span><button id="tempo">1×</button></div>
-  <div id="edition">点签名突出足迹，再点取消　✦　钟点、行迹及未注明的房间位置为推演</div>
+  <div id="edition">点签名突出足迹，再点取消　✦　行迹及未注明的房间位置为推演</div>
  </div>
 </section>
-<nav id="looks" aria-label="光色"><button id="cycle" title="开始或停止自动昼夜循环">昼夜 <span id="time"></span></button><button data-m="day">白昼</button><button data-m="dusk">黄昏</button><button data-m="moon">月夜</button></nav>
-<svg id="thread" aria-hidden="true"><path/><path/></svg>
+<nav id="looks" aria-label="光色"><button class="language">EN</button><button id="cycle" title="开始或停止自动昼夜循环">昼夜</button><button data-m="day">白昼</button><button data-m="dusk">黄昏</button><button data-m="moon">月夜</button></nav>
+<svg id="overviewInk" hidden aria-hidden="true"></svg>
+<svg id="residents" aria-hidden="true"></svg>
+<svg id="companions" hidden aria-hidden="true"></svg>
+<svg id="excavation" hidden aria-hidden="true">
+ <defs>
+  <radialGradient id="lanternPool"><stop stop-color="#ffca58" stop-opacity=".55"/><stop offset="1" stop-color="#db7f24" stop-opacity="0"/></radialGradient>
+  <g id="archway"><path d="M-18 10V-4A18 18 0 0 1 18-4V10Z" fill="#140e13" stroke="#aa7951" stroke-width="5"/>
+   <path d="M-17 4H-12M17 4H12M-17-6H-12M17-6H12M-13-16L-10-13M13-16L10-13M0-22V-17" stroke="#483124" stroke-width="3"/>
+   <path d="M-5-25H5L3-16H-3Z" fill="#e2bf83"/></g>
+ </defs>
+ <g id="cutaway" fill="none" stroke-linejoin="round" stroke-linecap="round"></g>
+ <circle id="torch" r="49" fill="url(#lanternPool)"/>
+</svg>
+<svg id="journey" hidden aria-hidden="true"></svg>
 <div id="names"></div>
-<nav id="tabs"><button id="index">地点索引</button><button id="enter">城堡分层</button><button id="pass">密道册</button><button id="history">魔法石</button></nav>
-<nav id="section" aria-label="城堡视图" hidden><span id="story"></span><button id="plan">俯视</button><button id="cut">整堡</button><button id="vista">剖景</button><button id="front">门楼</button><button id="middle">主翼</button><button id="rear">后塔</button><button id="survey">测绘图</button><button id="keys">隐去房名</button></nav>
+<nav id="tabs"><button id="enter">城堡内部</button><button id="pass">秘密通道</button><button id="history">魔法石</button></nav>
+<nav id="section" aria-label="城堡视图" hidden><span id="story"></span><button id="plan">俯视</button><button id="cut">整堡</button><button id="vista">剖景</button><button id="keys">隐去房名</button></nav>
 <nav id="regions" aria-label="整堡局部放大" hidden></nav>
 <nav id="floors" hidden aria-label="楼层"></nav>
 <div id="scale"><span></span></div>
 <nav id="actions" hidden></nav><nav id="route" hidden><button aria-label="上一段" id="prev">‹</button><span></span><button aria-label="下一段" id="next">›</button><button id="end">×</button></nav>
 <dialog id="book">
-<button id="close" aria-label="合上索引">×</button>
+<button class="language">EN</button><button id="close" aria-label="合上索引">×</button>
 <h2>校 地 索 引</h2>
 <section id="search"><input id="query" type="search" placeholder="找房间、庭院或校外地点" aria-label="查找地点">
-<div id="options"><label><input type="checkbox" id="group">三人同行</label><label><input type="checkbox" id="track">名签沿路线移动</label><label><input type="checkbox" id="hidePlaces">隐藏地名</label></div>
-<p>校地按旧图方位推算，参见左下比例尺。剖景展开了部分翼楼，查位置与距离请在逐层页选择「测绘图」。右键拖动旋转，滚轮缩放。</p></section>
+<div id="options"><label><input type="checkbox" id="group">三人同行</label><label><input type="checkbox" id="hidePlaces">隐藏地名</label></div>
+<p>校地按旧图方位推算，参见左下比例尺。剖景展开了部分翼楼。右键拖动旋转，滚轮缩放。</p></section>
 <div id="entries"></div>
 </dialog>
-<button id="skip">跳过开场 &nbsp;›</button>
+
 <div id="instructions"><div id="party"><button id="ink"></button><button id="ranger" hidden></button><button id="patrol" hidden></button></div><div id="hint">拖动旋转 · 滚轮缩放 · 点脚印跟随</div></div>
-<nav id="controls" aria-label="地图工具"><button id="home">全景</button><button id="follow">跟随足迹</button><button id="secret">揭开密道</button><button id="pause">暂停</button><button id="replay">重播</button><button id="sound">声音关</button></nav>
+<nav id="controls" aria-label="地图工具"><button id="home">全景</button><button id="follow">跟随足迹</button><button id="replay">重播</button></nav>
 <script>/*APP*/</script></body></html>
