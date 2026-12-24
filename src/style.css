@@ -81,8 +81,6 @@ h3{font-size:15px;margin:16px 0 4px;padding:8px 0;border-top:1px solid var(--sky
 #entries .passage{display:block;white-space:normal;text-align:left;width:100%;padding:13px 0;font-weight:bold;border-top:1px solid var(--skyline)}
 .passage small{display:block;margin-top:6px;font:12px/1.6 inherit;letter-spacing:.04em}
 #query{width:100%;font:16px inherit;background:#fffbdd;color:#432813;padding:10px;border:1px solid var(--skyline);user-select:text}
-#options{margin:14px 0;display:flex;gap:14px;font-size:14px}
-#options input{accent-color:#873517}
 #book p{font-size:12px;line-height:1.6}
 #party{display:flex;pointer-events:auto}
 #party svg{display:block;width:100%;height:100%;stroke:#2e1812;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round;fill:none}
@@ -155,7 +153,6 @@ body[data-mode=page] #names.ribbons button{
 }
 #names.ribbons button:after{left:auto;right:-10px;transform:scaleX(-1)}
 @media(max-width:1050px){#section button{padding-inline:6px}}
-#options{flex-wrap:wrap}
 #regions{display:none}
 @media(max-width:949px) and (min-height:680px){
  #regions{display:flex;top:calc(6% + 119px);left:50%;transform:translateX(-50%);padding:2px}
@@ -286,8 +283,6 @@ html:lang(en) #section button{padding-inline:6px}
 html:lang(en) #narrative{font:15px/1.45 Georgia}
 html:lang(en) #episode{font-size:18px}
 html:lang(en) #book h2{margin-right:77px;font-size:18px}
-#book #options label{display:flex;align-items:center;gap:3px}
-#book #options{gap:6px}
 #ink{pointer-events:auto}
 @media(min-width:701px) and (max-width:1350px){
  body[data-mode=page] #section{top:calc(6% + 54px);left:50%}
@@ -338,31 +333,34 @@ body[data-look=moon] #residents text{stroke:#211b29}
 #rule svg:nth-child(even){right:0;transform:scaleX(-1)}
 #rule svg:nth-child(3){bottom:0;transform:scaleY(-1)}
 #rule svg:last-child{bottom:0;transform:scale(-1)}
-#bookplate{position:relative;text-align:center;width:min(62vw,91vh,1020px);color:#482312}
+#bookplate{position:relative;text-align:center;width:min(82vw,114vh,1080px);color:#482312}
 #bookplate svg{display:block;width:100%}
-#plate{width:76%;margin:auto;mix-blend-mode:multiply}
+#plate{width:62%;margin:auto;mix-blend-mode:multiply}
 .imprint{display:flex;align-items:center;justify-content:center;gap:1.4em;font:600 min(1.15vw,1.68vh,23px) Georgia,serif;letter-spacing:.34em;color:#6e311f}
 .imprint:before,.imprint:after{content:"";width:10%;height:1px;background:currentColor;box-shadow:0 3px #76422666}
-#vow{display:block;width:100%;margin:6.5% auto 0;padding:0;letter-spacing:normal;color:#36190f;outline:none}
+#vow{display:block;width:100%;margin:5.5% auto 0;padding:0;letter-spacing:normal;color:#36190f;outline:none}
 #vellum:has(#vow:focus-visible) #rule{outline-color:#592f17b3}
 #vow:hover{background:none}
-#bookplate #vow svg{width:78%;margin:auto;fill:currentColor;transform:rotate(-1.25deg)}
-#imprints{width:76%;margin:5% auto 0;opacity:.76;pointer-events:none}
+#bookplate #vow svg{width:100%;margin:auto;fill:currentColor;mix-blend-mode:multiply;transform:rotate(-1deg)}
+#vow .nib{fill:none;stroke:#fff;stroke-width:28;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1.05;stroke-dashoffset:0}
+#imprints{width:62%;margin:4.5% auto 0;opacity:.76;pointer-events:none}
 @media(orientation:portrait){
  #rule{inset:6% 7%}
  #rule svg{width:18vw}
- #bookplate{width:81vw}
+ #bookplate{width:82vw}
  #plate{width:96%}
  .imprint{font-size:2.25vw}
  #vow{margin-top:11%}
- #bookplate #vow svg{width:98%}
+ #bookplate #vow svg{width:100%}
  #imprints{width:94%;margin-top:10%}
 }
-@keyframes bleed{0%{opacity:0;filter:blur(6px)}65%{opacity:.88}100%{opacity:1;filter:none}}
+@keyframes ink{from{opacity:0}to{opacity:1}}
+@keyframes quill{from{stroke-dashoffset:1.05}to{stroke-dashoffset:0}}
 @keyframes tread{from{opacity:0}to{opacity:1}}
 @media(prefers-reduced-motion:no-preference){
- #vellum[open] #vow g{animation:bleed .58s calc(.16s + var(--n)*.145s) backwards}
- #vellum[open] #imprints path{animation:tread .23s calc(.55s + var(--n)*.14s) both}
+ #vellum[open] #vow g{animation:ink .08s var(--d,0s) both}
+ #vellum[open] #vow .nib{animation:quill var(--t,.24s) linear var(--d,0s) both}
+ #vellum[open] #imprints path{animation:tread .23s calc(.85s + var(--n)*.13s) both}
 }
 #excavation{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;background:radial-gradient(ellipse,#170f1a68,#0f0817af)}
 #excavation text{font:bold 15px Georgia,'Songti SC',serif;fill:#ffe1a8;stroke:#251716;stroke-width:4;paint-order:stroke;text-anchor:middle}

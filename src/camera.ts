@@ -1,7 +1,8 @@
 import {mapScale} from './scale.js'
 import * as T from 'three'
 export const views={
- explore:[-2.1,2.38,-.52,20.6,13.36,.92,-.105],
+ opening:[-1.2,1.4,.1,31.5,19.8,.96,-.08],
+ explore:[-2.2,2.55,-.55,17.6,11.4,.9,-.105],
  castle:[-4.66,3.28,-1.87,17.5,13.14,.65,.29],forest:[10,1,-6.3,15,10,.93],hollow:[15,-.20,-8.08,5.2,3.55,.86,.14],hut:[8.33,.51,.24,4.2,3.2,.69,.23],
  glass:[-8.56,.64,-9.72,10.48,6.7,.97,-.46],
  grove:[10.35,.72,-10.32,6.19,4.19,.83,-.065],
@@ -22,8 +23,8 @@ export function lens(){
    const near=views[mode]|| (mode==='follow'?[p.x,.38,p.z-.08,3.12,2.75,1.08]:[0,.38,1.06,46,28.75,1.03])
    // The atlas and the unfolded floor plans retain a full-sheet view.
    // Local visits use a closer lens without changing the survey scale.
-   const visit=views[mode]&&!['explore','page','memory'].includes(mode)
-   const reach=mode==='explore'&&innerWidth<=700?12.8:near[3]
+   const visit=views[mode]&&!['explore','opening','page','memory'].includes(mode)
+   const reach=mode==='explore'&&innerWidth<=700?11.2:mode==='opening'&&innerWidth<=700?20:near[3]
    const scale=Math.max(reach,near[4]*aspect)/(visit?(mode==='castle'?1.09:mode==='secret'?1.17:1.28):1)
    goal.set(near[0],near[1],near[2]).add(pan)
    center.lerp(goal,settle(mode==='follow'?4.7:6))

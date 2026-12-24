@@ -41,8 +41,7 @@ const groups=`
 打人柳下的密道|Beneath the Willow
 校地卷 · 霍格沃茨全图|HOGWARTS · SCHOOL GROUNDS
 活点地图 · 纸上霍格沃茨|Marauder’s Map · Paper Hogwarts
-活点地图之魔法石 · 第一学年|Philosopher’s Stone · Year One
-魔法石编年史|Philosopher’s Stone
+活点地图之魔法石 · 第一学年|Philosopher’s Stone
 点击签名突出足迹|Select a name to highlight its tracks
 点签名突出足迹，再点取消 ✦ 行迹及未注明的房间位置为推演|Select a name to highlight tracks. Routes and some room locations are inferred.
 篇章|Chapter
@@ -73,7 +72,7 @@ const groups=`
 走上楼梯|Climb stairs
 走下楼梯|Descend stairs
 选目的地|Destination
-魔法石|Year One
+魔法石|Philosopher’s Stone
 城堡视图|Castle views
 俯视|Plan
 斜剖|Section
@@ -90,10 +89,8 @@ const groups=`
 校 地 索 引|Places
 找房间、庭院或校外地点|Find a room, court or landmark
 查找地点|Search places
-三人同行|Party of three
 方向键行走 · / 选择目的地 · Esc 返回|Arrows to walk · / Destination · Esc to exit
-隐藏地名|Hide places
-校地按旧图方位推算，参见左下比例尺。剖景展开了部分翼楼。右键拖动旋转，滚轮缩放。|The grounds follow the old map. Some wings fold out. Right-drag to rotate and scroll to zoom.
+剖景展开了部分翼楼。右键拖动旋转，滚轮缩放。|Some wings fold out. Right-drag to rotate and scroll to zoom.
 地图工具|Map controls
 全景|Overview
 跟随足迹|Follow

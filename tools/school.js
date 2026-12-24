@@ -5,7 +5,7 @@ import {nodes} from '../src/network.js'
 import {layers,bays} from '../src/display.js'
 import {interaction} from './interaction.js'
 const samples=[['0:F', '斯莱特林'], ['0:G', '赫奇帕奇'], ['8:D', '拉文克劳'], ['lionBed', '格兰芬多宿舍'], ['eagleBed', '拉文克劳宿舍'], ['0:D', '斯莱特林宿舍'], ['0:H', '赫奇帕奇宿舍'], ['office', '校长室'], ['2:C','魔法史'],['6:K','算术占卜'],['6:M','古代如尼文'],['2:I','麻瓜研究'],['0:A', '魔药课'], ['2:M', '黑魔法防御'], ['2:A', '变形术'], ['4:F', '魔咒课'], ['8:E', '占卜教室']]
-export const extra=['草药温室','马人营地','手机密道','地下穿行','暗道','全员登岸','英文地图', '掠夺者抵达', '英文编年史', '入城远景',...Object.values(pictures),'手机渡湖','关卡行迹','手机编年史','湖岸分层','塔楼分层','教学分层','西塔内景','东塔内景','教室连廊','校长室与书库','湖岸剖景','手机整堡','手机西塔',...samples.map(s=>s[1]),'大楼梯','月夜剖景','城堡剖景','白昼剖景','门厅','天文塔桥门','白昼前厅','月夜礼堂','楼层俯视','挑空','西廊','双桥','前厅','校医院','公共休息室','厨房','图书馆','礼堂','球场','湖畔','村庄','蜘蛛谷','同行','地底','跨层','手机分层']
+export const extra=['草药温室','马人营地','手机密道','地下穿行','暗道','全员登岸','英文地图', '掠夺者抵达', '英文编年史', '入城远景',...Object.values(pictures),'手机渡湖','关卡行迹','手机编年史','湖岸分层','塔楼分层','教学分层','西塔内景','东塔内景','教室连廊','校长室与书库','湖岸剖景','手机整堡','手机西塔',...samples.map(s=>s[1]),'大楼梯','月夜剖景','城堡剖景','白昼剖景','门厅','天文塔桥门','白昼前厅','月夜礼堂','楼层俯视','挑空','西廊','双桥','前厅','校医院','公共休息室','厨房','图书馆','礼堂','球场','湖畔','村庄','蜘蛛谷','地底','跨层','手机分层']
 export async function school(page,r,errors){
  const click=s=>page.locator(s).first().click()
  const shot=file=>page.screenshot({path:'.cache/'+file+'.png'})
@@ -272,24 +272,9 @@ export async function school(page,r,errors){
  r.walkedDestinations=ids.length-unreachable.length
  if(unreachable.length)errors.push('Unreachable destinations '+unreachable.join(', '))
  await click('#home')
- await page.keyboard.press('i');await click('#group');await click('#close')
- for(const [style,w] of [['moon',1280],['day',390]]){
-   await page.setViewportSize({width:w,height:w===390?844:800})
-   await click('[data-m="'+style+'"]')
-   const before=await page.evaluate(()=>window.atlas.span)
-   await page.mouse.move(w/2,406);await page.mouse.wheel(0,-320)
-   await page.waitForFunction(previous=>{window.atlas.seek(4);return window.atlas.span<previous*.85},before)
-   for(const t of [4,5.5,7,12,19]){
-     await seek(t)
-     await verify('group '+style+' '+t)
-     if(await page.locator('#party button:visible').count()!==3)errors.push('Missing name')
-     if(t===5.5&&w===1280)await shot('同行')
-   }
-   await click('#home')
- }
- await seek(7)
- await verify('moving group')
- await page.keyboard.press('i');await click('#group');await click('#close')
+ await page.setViewportSize({width:390,height:844})
+ await click('[data-m="day"]')
+ await click('#home')
  await click('#pass');await click('.passage:nth-child(2)')
  await walk(4);await walk(2.4)
  await verify('mobile underground')

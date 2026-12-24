@@ -39,7 +39,6 @@ const overlap=(a,b)=>a.left<b.right+4&&a.right>b.left-4&&a.top<b.bottom+4&&a.bot
 const titleOf=f=>t(titles[f]||'校地')
 export function guide(camera,save,move,refresh,scene){
  const book=$('book') as HTMLDialogElement,query=$('query') as HTMLInputElement
- const group=$('group') as HTMLInputElement
  const names=$('names'),entries=$('entries'),floors=$('floors'),route=$('route')
  const pupils=schoolLife()
  const party=[...$('party').children] as HTMLElement[]
@@ -364,8 +363,6 @@ export function guide(camera,save,move,refresh,scene){
  $('vista').onclick=()=>open(floor,'vista')
  $('plan').onclick=()=>{overhead=!overhead;open(floor,focus)}
  $('keys').onclick=()=>{showNames=!showNames;$('keys').textContent=t(showNames?'隐去房名':'标注房名');refresh()}
- const hidePlaces=$('hidePlaces') as HTMLInputElement
- hidePlaces.onchange=group.onchange=refresh
  function set(next,keep){
    if((next!==mode||floor>=0&&focus!==origin)&&manual.point)stop()
    if(mode&&next!==mode&&next!=='page')previous=mode==='page'?null:{mode,pose:save()}
@@ -473,8 +470,8 @@ export function guide(camera,save,move,refresh,scene){
    const length=[.1,.2,.5,1,2,5,10,20,50,100,200].filter(i=>i/unit<=(narrow?63:104)).at(-1)||.1
    scale.style.width=length/unit+'px';scale.firstElementChild.textContent=english?'≈ '+length+' m':'约 '+length+' 米'
    const busy=[...document.querySelectorAll('nav,header,#hint,#scale')].map(el=>el.getBoundingClientRect()).filter(r=>r.width)
-   const together=group.checked&&float&&floor<0&&!manual.point&&!target&&mode!=='secret'
-   $('companions').toggleAttribute('hidden',!together)
+   const together=false
+   $('companions').toggleAttribute('hidden',true)
    for(const [i,el] of party.entries()){
      if(!float&&el.style.left){el.style.left='';el.style.top=''}
      el.hidden=opening||i>0&&!together
@@ -511,7 +508,7 @@ export function guide(camera,save,move,refresh,scene){
      const sparse=!focus&&floor>=0&&!overhead&&camera.right-camera.left>9&&!legs.length
      const primary=node&&(/礼堂|前厅|塔|教工室|庭院|大门|中央楼梯|接待|厨房|药课|魔法|禁廊|图书馆|禁书|浴室|格兰|校长|盥洗|医院|拉文|赫奇|斯莱|黑魔|占卜|变形|魔咒|工程|入口|星图|肖像|书房|储藏|自习|研究|镜后|密室/.test(node.title))
      const hiddenRibbon=focus==='vista'&&(detail!==detailed||!detailed&&innerWidth<950)
-     el.hidden=opening||hiddenRibbon||floor<0&&hidePlaces.checked||floor>=0&&(!showNames||sparse&&!primary)
+     el.hidden=opening||hiddenRibbon||floor>=0&&(!showNames||sparse&&!primary)
      if(el.hidden)continue
      if(mode==='home'&&camera.right-camera.left>36&&['grove','hollow','dock','gate','court','field'].includes(el.id)){el.hidden=true;continue}
      const [x,y]=project(v)

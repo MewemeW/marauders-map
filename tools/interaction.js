@@ -12,11 +12,6 @@ export async function interaction(page,r,errors,shot){
    await page.mouse.move(x,y);await page.mouse.down();await page.mouse.move(u,v,{steps:3});await page.mouse.up()
    await seek()
  }
- const hide=async p=>{
-   for(const key of ['ink','hidePlaces','close'])await p.click('#'+key)
-   if(await p.locator('#names button:visible').count())errors.push('Exterior labels still visible')
- }
- await hide(page)
  await click(858,387) // hut
  await click(1038,524) // village
  await check('')
@@ -25,7 +20,6 @@ export async function interaction(page,r,errors,shot){
  await page.click('#home')
  await click(492,274)
  await check('vista')
- for(const key of ['ink','hidePlaces','close'])await page.click('#'+key)
  await page.click('#keys')
  await drag(490,347,542,359)
  await page.keyboard.down('Shift')
@@ -59,7 +53,6 @@ export async function interaction(page,r,errors,shot){
    p.on('pageerror',e=>errors.push(e.message))
    await p.goto(page.url());await p.waitForFunction(()=>window.atlas?.ready)
    await p.tap('#home')
-   await hide(p)
    const tap=(x,y)=>p.touchscreen.tap(x,y)
    const state=()=>p.evaluate(()=>{window.atlas.seek(5);return [window.atlas.focus,window.atlas.span]})
    await tap(150,384)

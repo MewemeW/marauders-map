@@ -86,7 +86,7 @@ function draw(snap=false,force=false){
    const p=map.manual
    point=new T.Vector3(p.x,p.y,p.z)
  }
- const moving=cam.aim(book.active?'memory':mode,point,snap||changePage||reduced.matches&&map.underground,dt)
+ const moving=cam.aim(book.active?'memory':opening?'opening':mode,point,snap||changePage||reduced.matches&&map.underground,dt)
  changePage=false
  const wasRising=rising
  if(castleFold.active)rising=castleFold.apply(test)
@@ -113,12 +113,17 @@ function go(dest,keep=false,pose=null){
 $('home').onclick=()=>go('home')
 $('follow').onclick=()=>map.travelling||map.floor>=0?map.choose():go(mode==='follow'?'home':'follow')
 $('ink').onclick=map.choose
-const showCover=cover(()=>{
+function beginOpening(){
  sealed=false;last=0;go('explore')
  opening=!reduced.matches;time=opening?0:5.7;paused=false;mark();draw(true,true)
+ cancelAnimationFrame(loopId)
  loopId=requestAnimationFrame(loop)
+}
+const showCover=cover(()=>{
+ hour=presets.dusk;auto=true;sunlight(true)
+ beginOpening()
 })
-$('replay').onclick=()=>{commands.release();cancelAnimationFrame(loopId);sealed=true;showCover()}
+$('replay').onclick=()=>{commands.release();beginOpening()}
 for(const id of ['ranger','patrol'])$(id).onclick=$('ink').onclick
 const commands=keyboard((dx,dz)=>{
  if(opening){opening=false;time=4}
