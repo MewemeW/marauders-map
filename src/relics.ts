@@ -1,4 +1,5 @@
 import {brass,edge,timber,red,dark,moss,slate} from './joinery'
+import {jewel} from './trialProps'
 import {nodes} from './network.js'
 
 // Add transient pieces to the room's existing batches. Leaving the event
@@ -60,6 +61,6 @@ export function relics(t,prop){
    box('#78acae',x,3.27,z+.48,3.56,5.76,.27)
    t.arch(x,5.94,z+.32,4.45,2.27)
    for(let j=-1;j<=1;j++)box('#c1e0db',x+j*.76,3.51,z+.64,.09,3.23,.044,0,0,-.38)
-   if(prop==='trial5')box(red,x,1.3,z+.81,.66,.77,.47,0,0,.71)
+   if(prop==='trial5')jewel(t,x,z)
  }
 }

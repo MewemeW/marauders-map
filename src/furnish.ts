@@ -1,3 +1,4 @@
+import {chessman} from './trialProps'
 import {services} from './services'
 import {lesson} from './lessons'
 import {stone,edge,shade,dark,timber,brass,slate,red,moss,houses} from './joinery'
@@ -294,7 +295,7 @@ export function furnish(t,n,X,Z,w,d,detail){
      for(let j=0;j<8;j++)for(let k=0;k<8;k++){
        const x=X+j-3.5,z=Z+k-3.5
        box((j+k)%2?slate:edge,x,.098,z,1,.18,1)
-       if(k<2||k>5){drum(k<2?dark:stone,x,.75,z,.27,1.12);drum(k<2?dark:stone,x,1.21,z,.342,.29)}
+       if(k<2||k>5)chessman(t,j,k,x,z)
      }
    }else if(name==='厄里斯魔镜'){
      box(brass,X,2.6,Z,3.58,5.2,.41);box('#91b4ba',X,2.6,Z+.24,3.16,4.89,.18)

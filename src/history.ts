@@ -1,3 +1,4 @@
+import {ease} from './motion'
 import {t,english} from './language.js'
 import {inkScale} from './scale.js'
 import {traces} from './traces'
@@ -25,12 +26,14 @@ function sceneView(id,stairOnly=false){
  if(bays[template(id)])return [0,.16,0,1.32,1.02,.56,-.23]
  if(halls[id])return [0,.61,0,3.14,2.85,.54,-.27]
  if(id==='1:H')return [0,.44,1.57,3.74,3.47,.84,-.34]
+ if(id==='trial2')return [n.x,.036,n.z,.655,.738,1.32,-.16]
+ if(id==='trial5')return [n.x,.103,n.z+.035,.615,.615,.36,-.17]
  if(id==='5:F')return [n.x,.12,n.z-.12,1.61,1.69,.59,-.29]
  if(id.endsWith(':S'))return [0,.19,.215,1.1,.85,.98,-.09]
  if(stairOnly&&id.includes(':@'))return [n.x,.19,n.z,1.14,1.2,1.6,-.28]
  const tower=drums[n.zone]||drums[stairTower[id.split(':')[1]]]
  const w=tower?tower.r*.106:Math.max(n.w||17,n.d||14)/20
- return [tower?tower.at[0]/20:n.x,.13,tower?tower.at[1]/20:n.z,w*1.63,w*1.72,id==='trial5'?.52:.91,-.29]
+ return [tower?tower.at[0]/20:n.x,.13,tower?tower.at[1]/20:n.z,w*1.63,w*1.72,.91,-.29]
 }
 export function chronicle(camera,scene,change,leave){
  let current=0,branch=false,leg=-1,parts=[],running=false,elapsed=0,speed=1,active=false,stamp=-1
@@ -150,7 +153,15 @@ export function chronicle(camera,scene,change,leave){
  flip.onclick=()=>{branch=!branch;leg=-1;show()}
  $('trailView').onclick=()=>{leg=leg<0?parts.length-1:-1;show()}
  return {
-   get active(){return active},get sailing(){return current===0?phase():current===1?1:0},pause,
+   get active(){return active},
+   get chess(){
+     if(leg>=0||quiet.matches)return null
+     if(branch&&events[current].other==='trial2')return [1,1]
+     if(events[current].id!=='trial2')return null
+     const u=phase()
+     return [ease((u-.27)/.28),ease((u-.61)/.16)]
+   },
+   get sailing(){return current===0?phase():current===1?1:0},pause,
    start(){
      active=true;stamp=-1;document.body.classList.add('history');$('volume').hidden=false
      chapterLabels();beat.replaceChildren();running=true;go(finished?0:current)
@@ -168,7 +179,8 @@ export function chronicle(camera,scene,change,leave){
      let redraw=false
      if(running&&stamp>=0&&!document.hidden){
        elapsed+=Math.max(0,Math.min(120,t-stamp))*speed
-       redraw=signatures.advance(phase())
+       const u=phase()
+       redraw=signatures.advance(u)||(!quiet.matches&&leg<0&&events[current].id==='trial2'&&u>.26&&u<.82)
        if(elapsed>=duration()){
          const remainder=elapsed-duration()
          if(current===events.length-1){finished=true;pause()}

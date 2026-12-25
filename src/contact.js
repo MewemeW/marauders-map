@@ -122,6 +122,8 @@ export function standing(id,i,count){
    return {x:x+(i%2?1:-1)*.122,y,z:5.76+Math.floor((i-1)/2)*.35,dx:0,dz:-1}
  }
  if(id==='1:T'||id==='5:A')return {x:x+row*.082,y,z,dx:1,dz:0}
+ // Leave the central files clear for the moving pawn and its landing.
+ if(id==='trial2')return {x:x+[-.141,.107,.153][i],y,z:z+[-.049,-.067,.028][i],dx:0,dz:-1}
  if(id==='lionBed')return {x:i?-.125:.125,y,z,dx:0,dz:-1}
  if(id==='8:K')return {x:(i%2?1:-1)*.116,y,z:.058+Math.floor(i/2)*.077,dx:i%2?-1:1,dz:0}
  if(id==='8:@A')return {x:x+.062*row,y,z:z+.069*row,dx:1,dz:0}

@@ -29,13 +29,16 @@ export function world(){
  const step=footsteps(scene,b),illuminate=light(scene,b)
  const outside=scene.children.filter(o=>o.isMesh),tray=rooms(scene,b)
  let indoors=false
- function update(t,secret,follow,cam,hour,floor=-1,focus='',prop='',sailing=0){
+ function update(t,secret,follow,cam,hour,floor=-1,focus='',prop='',sailing=0,chess=null){
    const switched=tray(floor,focus,scene.userData.glow,hour,prop)
    if(indoors!==(floor>=0)){
      indoors=floor>=0
      for(const o of outside)o.visible=!indoors
    }
-   if(indoors)return {point:null,dirty:switched}
+   if(indoors){
+     const played=focus==='trial2'&&scene.getObjectByName('castle section').userData.playPawn?.(chess?.[0]??0,chess?.[1]??0)
+     return {point:null,dirty:switched||!!played}
+   }
 
    const state=step(t,secret>.7)
    const dirty=hinges.update(t,secret,follow?state.point:null,cam,sailing)

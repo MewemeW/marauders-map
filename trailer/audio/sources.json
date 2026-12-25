@@ -1,0 +1,14 @@
+[
+  {
+    "file": "film/sound/music-30s-092789b58af3.wav",
+    "sha256": "786163a9985ce27db4bc3a8f3051d00e99e745008f835d2360ef2c70999c514d"
+  },
+  {
+    "file": "trailer/audio/music-24s-09c8ac9aae5f.wav",
+    "sha256": "7552c545bf607aa90d64235dea12db4a3596b1ecb0c27bcde6d180d5341eb5d5"
+  },
+  {
+    "file": "trailer/audio/music-5s-ea433e1a9f9a.wav",
+    "sha256": "e89538cbd6fe251a7c8d48467eccf2f1fe2bfbb37b1d5b30f119b2b74df42788"
+  }
+]

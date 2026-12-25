@@ -79,7 +79,7 @@ function draw(snap=false,force=false){
  const dest=!book.active&&mode==='secret'?1:0
  if(!paused||snap||!map.underground)amount=snap||reduced.matches?dest:T.MathUtils.lerp(amount,dest,.17)
  if(Math.abs(amount-dest)<.001)amount=dest
- const f=book.active?update(time,0,false,camera.position,hour,frame.floor,frame.model,frame.prop,book.sailing):
+ const f=book.active?update(time,0,false,camera.position,hour,frame.floor,frame.model,frame.prop,book.sailing,book.chess):
    update(time,amount,mode==='follow',camera.position,hour,map.floor,map.model)
  point=f.point;lastContact=f.label
  if(!book.active&&map.manual){
@@ -293,6 +293,7 @@ if(test){
    for(let t=0;t<milliseconds;t+=100)book.tick(Math.min(t+100,milliseconds))
    draw(false,true)
  },
+ get pawn(){return scene.getObjectByName('castle section').userData.pawnPose?.()??null},
  get decks(){
    const hull=scene.getObjectByName('lake punt card'),m=new T.Matrix4()
    return Array.from({length:hull.count},(_,i)=>{

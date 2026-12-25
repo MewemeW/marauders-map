@@ -25,7 +25,7 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: node tools/bundle.js dist
+      - run: node tools/bundle.js dist && cp media/welcome-back-mr-potter.mp4 media/welcome-back-mr-potter.jpg media/trailer.html dist/
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist

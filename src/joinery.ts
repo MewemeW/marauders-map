@@ -101,7 +101,7 @@ export function workshop(scene,b){
    const key=g.id+'/'+m.id
    let mesh=batches.get(key)
    if(!mesh){
-     const capacity=m.name==='gate hands'?2:g.name==='rock strata'?1024:g===b.box&&m===interior?4096:g===round&&m===interior?3072:g===b.box&&m===b.paper?36864:g===round&&m===b.paper?16384:g===rib?1280:g===crown||m===tile||m.name==='tracery'||g===orb?1536:512
+     const capacity=m.name==='ruby foil'?1:m.name==='gate hands'?2:g.name==='rock strata'?1024:g===b.box&&m===interior?4096:g===round&&m===interior?3072:g===b.box&&m===b.paper?36864:g===round&&m===b.paper?16384:g===rib?1280:g===crown||m===tile||m.name==='tracery'||g===orb?1536:512
      mesh=new T.InstancedMesh(g,m,capacity)
      mesh.name='section '+(g.name||'board')+' / '+m.name;mesh.frustumCulled=false
      mesh.castShadow=m!==glow;mesh.receiveShadow=true;mesh.count=0
@@ -173,7 +173,7 @@ export function workshop(scene,b){
        hingeId=0 // The same builders also supply the static floor plans.
      }
    },
-   tag(id){groupId=id},origin(x,z,s=1,id=""){room=id;scale=s;offsetX=x;offsetZ=z},level(y){offsetY=y},start(){room=groupId='';scale=1;offsetY=offsetX=offsetZ=0;hingeId=0;hingeSpecs.length=1;hingeByName.clear();hingeByName.set('page',0);for(const m of batches.values()){m.count=0;if(m.userData.rooms)m.userData.rooms.length=0;if(m.userData.hinges)m.userData.hinges.length=0}},
+   tag(id){groupId=id},origin(x,z,s=1,id=""){room=id;scale=s;offsetX=x;offsetZ=z},level(y){offsetY=y},start(){delete group.userData.playPawn;delete group.userData.pawnPose;room=groupId='';scale=1;offsetY=offsetX=offsetZ=0;hingeId=0;hingeSpecs.length=1;hingeByName.clear();hingeByName.set('page',0);for(const m of batches.values()){m.count=0;if(m.userData.rooms)m.userData.rooms.length=0;if(m.userData.hinges)m.userData.hinges.length=0}},
    finish(){
      group.userData.buildId=++buildId
      group.userData.hinges=hingeSpecs.slice()

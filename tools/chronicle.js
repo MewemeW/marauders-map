@@ -72,6 +72,24 @@ export async function readBook(page,r,errors,shot){
      if(await page.locator('#steps .chosen').count()!==1||await page.locator('#steps .muted').count()!==12)errors.push('Signature highlight')
      await click('#autographs button:first-child')
    }
+   if(e.id==='trial2'){
+     const pawn=()=>page.evaluate(()=>window.atlas.pawn)
+     const initial=await pawn()
+     const sample=ms=>page.evaluate(t=>window.atlas.sampleStory(t),ms)
+     const restart=()=>page.evaluate(()=>document.getElementById('minutes').dispatchEvent(new Event('input')))
+     await click('#read');await sample(3200);const mid=await pawn()
+     await sample(2700);const fallen=await pawn()
+     await click('#read');await sample(300)
+     if(initial?.[2]!==7||!(mid[0]<initial[0]&&fallen[0]<mid[0]&&Math.abs(fallen[1])<1e-6)
+       ||String(await pawn())!==String(fallen))errors.push('Chess movement or pause')
+     await restart()
+     if(String(await pawn())!==String(initial))errors.push('Chess replay failed')
+     await page.emulateMedia({reducedMotion:'reduce'})
+     await click('#read');await sample(5600);await click('#read')
+     if(String(await pawn())!==String(initial))errors.push('Reduced motion chess')
+     await page.emulateMedia({reducedMotion:'no-preference'})
+     await restart()
+   }
    if(pictures[i])await shot(pictures[i])
    if(i===1)await page.evaluate(checkDecks,true)
    {

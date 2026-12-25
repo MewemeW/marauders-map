@@ -1,0 +1,72 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>活点地图 · 夜游</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#181a1b;color:#efe1c8;font-family:"Songti SC",serif}body>canvas{display:none!important}
+main{width:min(1460px,94%);margin:auto}header,footer,.bar{display:flex;align-items:center;gap:18px}
+header{justify-content:space-between;border-bottom:1px solid #655542;margin:2vh 0 3vh;padding:0 0 1.6vh}
+h1{font-size:clamp(21px,2.2vw,35px);font-weight:600;letter-spacing:.15em;margin:0}small,output,header span{font:12px Georgia,serif;color:#caab7b;letter-spacing:.08em}
+article{display:grid;grid-template-columns:minmax(0,1fr) 242px;gap:2vw}
+#stage{display:grid;place-items:center;background:#0d0e0f;cursor:pointer;aspect-ratio:16/9;position:relative}
+#stage:fullscreen{width:100vw;height:100vh}canvas{width:100%;height:auto;display:block}#stage:fullscreen canvas{object-fit:contain;max-height:100vh}
+button{font:inherit;cursor:pointer;color:inherit;border:0;background:none}button:hover,button:focus-visible{color:#ffdb98}
+nav{display:grid;gap:3px;align-content:start}nav button{text-align:left;padding:5px;display:flex;gap:12px;align-items:center;font-size:15px;border-left:2px solid transparent}
+img{width:40%;display:block}small{display:block;font-size:11px;margin-bottom:4px}
+button[aria-current=true]{border-color:#f0c786;background:#35302a;color:#ffd699}
+.bar{padding:14px 0;border-bottom:1px solid #655542}.bar button{font-size:15px;white-space:nowrap;padding:5px}
+#play{background:#edcb98;color:#291c16;min-width:78px;font-weight:bold}
+input{flex:1;min-width:28px;accent-color:#edcb98}output{white-space:nowrap}
+footer{margin:18px 0 24px;align-items:baseline;line-height:1.7}b{white-space:nowrap;color:#e5bc81}#desc{color:#d2c7b5;font-size:15px}
+@media(max-width:930px){footer b{display:block;margin-bottom:4px}article{grid-template-columns:1fr}nav{grid-template-columns:repeat(3,1fr)}nav button{display:block;border-left:0;border-bottom:2px solid transparent}img{width:100%;margin-bottom:7px}small{font-size:10px}nav button{font-size:13px}footer{display:block;margin-bottom:10px}.bar{gap:5px}header span{font-size:10px}main{padding-bottom:20px}}
+</style>
+<body><div hidden><div id="plate"></div><div id="rule"></div><div id="imprints"></div></div>
+<main><header><h1>活点地图 · 夜游</h1><span>九镜分镜台　/　30 s</span></header>
+<article><section><div id="stage">正在打开地图…</div>
+<div class="bar"><button id="play" disabled>播放</button><input aria-label="影片进度" id="scrub" type="range" min="0" max="719" value="0"><output id="stamp">00.0 / 30 s</output><button id="expand">全屏</button></div>
+<footer><b id="name"></b><span id="desc"></span></footer></section>
+<nav aria-label="选择镜头"><!--panels--></nav></article></main>
+<audio preload="auto" src="data:audio/mpeg;base64,/*score*/"></audio>
+<script>/*camera*/</script>
+<script>
+const $=s=>document.querySelector(s),buttons=[...document.querySelectorAll('nav button')]
+const track=$('audio'),stage=$('#stage'),scrub=$('#scrub'),play=$('#play')
+let last=-1,active,raf
+function show(i){
+ i=Math.min(719,Math.max(0,i))
+ if(i===last||!window.capture)return
+ const canvas=window.capture(i,true)
+ if(!stage.contains(canvas))stage.replaceChildren(canvas)
+ last=i;scrub.value=i
+ $('#stamp').textContent=(i/24).toFixed(1).padStart(4,'0')+' / 30 s'
+ const k=buttons.findLastIndex(b=>+b.dataset.start<=i)
+ if(active!==k){
+  active=k
+  buttons.forEach((b,n)=>b.setAttribute('aria-current',String(n===k)))
+  $('#name').textContent=buttons[k].querySelector('span').lastChild.textContent
+  $('#desc').textContent=buttons[k].dataset.desc
+ }
+}
+function tick(){
+ if(track.paused)return
+ show(Math.floor(track.currentTime*24))
+ if(track.currentTime>=30){track.pause();show(719);return}
+ raf=requestAnimationFrame(tick)
+}
+function seek(n){track.currentTime=n/24;show(n)}
+function toggle(){if(!window.capture)return
+ if(!track.paused){track.pause();return}
+ if(last===719)seek(0)
+ track.play()
+}
+track.onplaying=()=>{play.textContent='暂停';cancelAnimationFrame(raf);tick()}
+track.onpause=()=>{play.textContent=last===719?'重播':'播放';cancelAnimationFrame(raf)}
+stage.onclick=play.onclick=toggle
+$('#expand').onclick=()=>stage.requestFullscreen()
+scrub.oninput=()=>seek(+scrub.value)
+buttons.forEach(b=>b.onclick=()=>seek(+(track.paused?b.dataset.still:b.dataset.start)))
+document.onkeydown=e=>{if(e.code==='Space'&&e.target.tagName!=='BUTTON'){e.preventDefault();toggle()}}
+function ready(){
+ if(!window.capture)return requestAnimationFrame(ready)
+ show(0);play.disabled=false
+}
+ready()
+</script></body></html>
