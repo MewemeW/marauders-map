@@ -31,11 +31,26 @@ export function fields(c,w,h){
  field('#a3b777','M33 4 C14 4 12 7 8 5 S4 2 2 5 S5 10 1 12 L1 33 H33Z')
  field('#dcc66f','M-33 8 Q-10 3 -7 8 T-1 12 V25 H-33Z')
  // Pressed fibres and clusters of tiny flecks in the pulp, never a grid.
- for(let j=0;j<23500;j++){
-   const x=r()*58-29,y=r()*58-29
-   c.fillStyle=j%3?'#6c713121':'#fff8d439'
-   c.beginPath();c.ellipse(x,y,.016+r()*.08,.007+r()*.013,r()*PI,0,tau);c.fill()
+ // Two coprime seamless tiles match the original fibre density without a repeating grid
+ // or tessellating 23,500 ellipses into one path on startup.
+ const pulp=(size:number,count:number,seed:number)=>{
+   const tile=document.createElement('canvas');tile.width=tile.height=size
+   const g=tile.getContext('2d')!,q=random(seed),px=w/64
+   for(let j=0;j<count;j++){
+     const x=q()*size,y=q()*size,rx=(.016+q()*.08)*px,ry=(.007+q()*.013)*px,rot=q()*PI
+     g.fillStyle=j%3?'#6c713121':'#fff8d439'
+     for(const dx of x<rx?[0,size]:x>size-rx?[0,-size]:[0])
+       for(const dy of y<rx?[0,size]:y>size-rx?[0,-size]:[0]){
+         g.beginPath();g.ellipse(x+dx,y+dy,rx,ry,rot,0,tau);g.fill()
+       }
+   }
+   return tile
  }
+ c.save();c.setTransform(1,0,0,1,0,0)
+ for(const tile of [pulp(512,400,81),pulp(487,360,173)]){
+   c.fillStyle=c.createPattern(tile,'repeat')!;c.fillRect(0,0,w,h)
+ }
+ c.restore()
  for(let i=0;i<1490;i++){
    const x=r()*58-29,y=r()*44-22,s=.038+.067*r()
    c.fillStyle=['#f8f1c1bb','#858f438f','#faf1ba8c','#71894993'][i%4]

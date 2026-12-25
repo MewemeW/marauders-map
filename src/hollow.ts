@@ -434,7 +434,7 @@ export function hollow(b,folds){
         c.quadraticCurveTo(x0+(q()-.5)*34,y0+14+q()*22,x0+(q()-.5)*58,y0+q()*18)
         c.stroke()
       }
-    },10),
+    },10,null,true),
     transparent:true,
     depthWrite:false,
     side:T.DoubleSide

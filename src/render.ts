@@ -13,7 +13,7 @@ export function render(){
    lens.resize()
  }
  size()
- return {renderer,size,paint(scene,camera,dirty){
+ return {renderer,size,samples:lens.samples,paint(scene,camera,dirty){
     renderer.info.reset()
     if(dirty)renderer.shadowMap.needsUpdate=true
     lens.draw(scene,camera)

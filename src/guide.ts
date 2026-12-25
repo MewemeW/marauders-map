@@ -391,7 +391,7 @@ export function guide(camera,save,move,refresh,scene){
    route.hidden=!legs.length
    const item=(id,text,pos,click,detail=false)=>{
      const el=button(names,text,click)
-     el.id=id;anchors.push([el,new T.Vector3(...pos),detail])
+     el.id=id;anchors.push([el,new T.Vector3(...pos),detail,0,0,NaN,NaN])
    }
    if(floor>=0){
      for(let f=0;f<9;f++){
@@ -452,30 +452,49 @@ export function guide(camera,save,move,refresh,scene){
    }
    actions.hidden=!actions.children.length
  }
+ const projV=new T.Vector3()
  function project(v){
-   const p=v.clone().project(camera)
-   return [(1+p.x)*innerWidth/2,(1-p.y)*innerHeight/2]
+   projV.copy(v).project(camera)
+   return [(1+projV.x)*innerWidth/2,(1-projV.y)*innerHeight/2]
  }
+ const chromeEls=[...document.querySelectorAll('nav,header,#hint,#scale')]
+ let sizeStamp='',lastScaleW='',lastScaleT='',partySize:[number,number]|null=null
+ let chromeKey='',chromeRects:DOMRect[]=[]
  function layout(point,opening,time,state){
    if(mode==='follow')followPoint=point
    const narrow=innerWidth<=700
-   document.body.classList.toggle('enlarged',narrow&&camera.right-camera.left<37)
+   const enlarged=narrow&&camera.right-camera.left<37
+   if(document.body.classList.contains('enlarged')!==enlarged)document.body.classList.toggle('enlarged',enlarged)
    const center=target||manual.point?walker.draw(project,arrived&&!sheet?nodes[target]:null,legs[index]?.stage,fromAbove):point&&project(point)
    cutaway(legs[index],legs[index]?.source?[legs[index].source,target]:caption,project,center)
    const float=(!!target||!!manual.point||floor<0)&&center&&center[0]>0&&center[0]<innerWidth&&center[1]>0&&center[1]<innerHeight
-   $('party').classList.toggle('floating',!!float)
-   if(float&&$('party').parentElement!==document.body)document.body.append($('party'))
-   if(!float&&$('party').parentElement!==$('instructions'))$('instructions').prepend($('party'))
+   const partyEl=$('party')
+   if(partyEl.classList.contains('floating')!==!!float)partyEl.classList.toggle('floating',!!float)
+   if(float&&partyEl.parentElement!==document.body)document.body.append(partyEl)
+   if(!float&&partyEl.parentElement!==$('instructions'))$('instructions').prepend(partyEl)
    const scale=$('scale'),unit=(camera.right-camera.left)*20/innerWidth
    const length=[.1,.2,.5,1,2,5,10,20,50,100,200].filter(i=>i/unit<=(narrow?63:104)).at(-1)||.1
-   scale.style.width=length/unit+'px';scale.firstElementChild.textContent=english?'≈ '+length+' m':'约 '+length+' 米'
-   const busy=[...document.querySelectorAll('nav,header,#hint,#scale')].map(el=>el.getBoundingClientRect()).filter(r=>r.width)
+   const scaleW=length/unit+'px',scaleT=english?'≈ '+length+' m':'约 '+length+' 米'
+   if(scaleW!==lastScaleW){lastScaleW=scaleW;scale.style.width=scaleW}
+   if(scaleT!==lastScaleT){lastScaleT=scaleT;scale.firstElementChild.textContent=scaleT}
+   const cKey=innerWidth+'|'+innerHeight+'|'+english+'|'+document.body.dataset.mode+'|'+opening+'|'+enlarged+'|'+scaleW+'|'+$('hint').textContent+'|'+$('actions').children.length+'|'+route.hidden+'|'+floors.hidden+'|'+$('section').hidden+'|'+$('regions').hidden+'|'+document.body.hasAttribute('data-below')+'|'+document.body.hasAttribute('data-stairs')
+   if(cKey!==chromeKey){
+     chromeKey=cKey
+     chromeRects=chromeEls.map(el=>el.getBoundingClientRect()).filter(r=>r.width)
+   }
+   const busy:Array<{left:number,right:number,top:number,bottom:number}>=chromeRects.slice()
    const together=false
-   $('companions').toggleAttribute('hidden',true)
+   if(!$('companions').hasAttribute('hidden'))$('companions').setAttribute('hidden','')
+   const stamp=innerWidth+'/'+innerHeight+'/'+english+'/'+names.className+'/'+document.body.dataset.mode
+   if(stamp!==sizeStamp){
+     sizeStamp=stamp;partySize=null
+     for(const a of anchors){a[3]=0;a[4]=0}
+   }
    for(const [i,el] of party.entries()){
      if(!float&&el.style.left){el.style.left='';el.style.top=''}
-     el.hidden=opening||i>0&&!together
-     if(el.hidden)continue
+     const hide=opening||i>0&&!together
+     if(el.hidden!==hide)el.hidden=hide
+     if(hide)continue
      if(float){
        let [x,y]=center
        if(i){
@@ -486,36 +505,63 @@ export function guide(camera,save,move,refresh,scene){
          const angle=Math.atan2(b-y,a-x)*180/Math.PI
          companions[i-1].setAttribute('transform','translate('+x+' '+y+') rotate('+angle+')')
        }
-       const w=el.offsetWidth/2,h=el.offsetHeight
+       if(!partySize||!partySize[0]){
+         const br=el.getBoundingClientRect()
+         if(br.width)partySize=[br.width/2,br.height]
+       }
+       const [w,h]=partySize||[0,0]
        const left=Math.max(w+10,Math.min(innerWidth-w-10,x))
-       let placed=false
+       let placed=false,placedTop=Math.max(14,y-h-10)
        for(const sign of [-1,1]){
          for(let j=0;j<9;j++){
            const top=y+sign*(10+(h+5)*j)-(sign<0?h:0)
            const r={left:left-w,right:left+w,top,bottom:top+h}
            if(r.top<14||r.bottom>innerHeight-14||busy.some(b=>overlap(r,b)))continue
-           el.style.left=left+'px';el.style.top=top+'px';placed=true;break
+           placedTop=top;placed=true;break
          }
          if(placed)break
        }
-       if(!placed){el.style.left=left+'px';el.style.top=Math.max(14,y-h-10)+'px'}
+       el.style.left=left+'px';el.style.top=placedTop+'px'
+       busy.push({left:left-w,right:left+w,top:placedTop,bottom:placedTop+h})
+     }else{
+       busy.push(el.getBoundingClientRect())
      }
-     busy.push(el.getBoundingClientRect())
    }
    const detailed=focus==='vista'&&innerWidth/(camera.right-camera.left)>137
-   for(const [el,v,detail] of anchors){
-     const node=nodes[el.id]
-     const sparse=!focus&&floor>=0&&!overhead&&camera.right-camera.left>9&&!legs.length
+   const sparse=!focus&&floor>=0&&!overhead&&camera.right-camera.left>9&&!legs.length
+   const homeWide=mode==='home'&&camera.right-camera.left>36
+   const want:boolean[]=new Array(anchors.length)
+   let needMeasure=false
+   for(let i=0;i<anchors.length;i++){
+     const [el,,detail,hw]=anchors[i],node=nodes[el.id]
      const primary=node&&(/礼堂|前厅|塔|教工室|庭院|大门|中央楼梯|接待|厨房|药课|魔法|禁廊|图书馆|禁书|浴室|格兰|校长|盥洗|医院|拉文|赫奇|斯莱|黑魔|占卜|变形|魔咒|工程|入口|星图|肖像|书房|储藏|自习|研究|镜后|密室/.test(node.title))
      const hiddenRibbon=focus==='vista'&&(detail!==detailed||!detailed&&innerWidth<950)
-     el.hidden=opening||hiddenRibbon||floor>=0&&(!showNames||sparse&&!primary)
-     if(el.hidden)continue
-     if(mode==='home'&&camera.right-camera.left>36&&['grove','hollow','dock','gate','court','field'].includes(el.id)){el.hidden=true;continue}
+     const ok=!(opening||hiddenRibbon||floor>=0&&(!showNames||sparse&&!primary)||(homeWide&&['grove','hollow','dock','gate','court','field'].includes(el.id)))
+     want[i]=ok
+     if(ok&&!hw){
+       if(el.hidden)el.hidden=false
+       needMeasure=true
+     }
+   }
+   if(needMeasure){
+     for(let i=0;i<anchors.length;i++){
+       if(!want[i]||anchors[i][3])continue
+       const br=anchors[i][0].getBoundingClientRect()
+       if(br.width){anchors[i][3]=br.width/2;anchors[i][4]=br.height/2}
+     }
+   }
+   for(let i=0;i<anchors.length;i++){
+     const a=anchors[i],[el,v,,hw,hh]=a
+     if(!want[i]){if(!el.hidden)el.hidden=true;continue}
      const [x,y]=project(v)
-     el.style.left=x+'px';el.style.top=y+'px'
-     const r=el.getBoundingClientRect()
-     el.hidden=r.left<13||r.right>innerWidth-13||r.bottom>innerHeight-45||r.top<21||busy.some(b=>overlap(r,b))
-     if(!el.hidden)busy.push(r)
+     const r={left:x-hw,right:x+hw,top:y-hh,bottom:y+hh}
+     const hide=r.left<13||r.right>innerWidth-13||r.bottom>innerHeight-45||r.top<21||busy.some(b=>overlap(r,b))
+     if(el.hidden!==hide)el.hidden=hide
+     if(!hide){
+       if(a[5]!==x){a[5]=x;el.style.left=x+'px'}
+       if(a[6]!==y){a[6]=y;el.style.top=y+'px'}
+       busy.push(r)
+     }
    }
    pupils(time,project,busy,!legs[index]?.stage&&!opening&&floor<0&&mode!=='secret'&&mode!=='follow',together)
  }

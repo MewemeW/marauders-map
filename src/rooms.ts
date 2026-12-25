@@ -364,31 +364,36 @@ function passages(t,f){
  if(f===1)for(let j=0;j<12;j++)box(edge,0,-j*.27-.27,45+j*.87,14.65,.48,.91)
 }
 export function rooms(scene,b){
- const t=workshop(scene,b)
- const backdrop=new T.Mesh(b.box,b.ink('vellum',()=>({map:texture('section ground',512,512,g=>{
-   g.fillStyle='#f2e2bf';g.fillRect(0,0,512,512)
-   g.strokeStyle='#97633316';g.lineWidth=1
-   for(let j=0;j<512;j+=64){
-     g.beginPath();g.moveTo(0,j);g.lineTo(512,j);g.moveTo(j,0);g.lineTo(j,512);g.stroke()
-   }
- },13)})))
- const map=backdrop.material.map
- map.wrapT=map.wrapS=T.RepeatWrapping;map.repeat.set(38,38)
- backdrop.scale.set(128,.1,128);backdrop.position.y=-.79;backdrop.receiveShadow=true;scene.add(backdrop)
- t.group.visible=backdrop.visible=false
+ const group=new T.Group();group.name='castle section';group.scale.setScalar(.05);group.visible=false;scene.add(group)
  const sun=scene.children.find(o=>o.isDirectionalLight&&o.castShadow)
  const lights=scene.children.filter(o=>o.isPointLight)
- let current='',indoor=false,clock=null
+ let t=null,backdrop=null,current='',indoor=false,clock=null
+ function ensure(){
+   if(t)return
+   t=workshop(group,b)
+   backdrop=new T.Mesh(b.box,b.ink('vellum',()=>({map:texture('section ground',512,512,g=>{
+     g.fillStyle='#f2e2bf';g.fillRect(0,0,512,512)
+     g.strokeStyle='#97633316';g.lineWidth=1
+     for(let j=0;j<512;j+=64){
+       g.beginPath();g.moveTo(0,j);g.lineTo(512,j);g.moveTo(j,0);g.lineTo(j,512);g.stroke()
+     }
+   },13)})))
+   const map=backdrop.material.map
+   map.wrapT=map.wrapS=T.RepeatWrapping;map.repeat.set(38,38)
+   backdrop.scale.set(128,.1,128);backdrop.position.y=-.79;backdrop.receiveShadow=true;backdrop.visible=false;scene.add(backdrop)
+ }
  return (f,id,glow,hour,prop="")=>{
-   t.lamps(glow)
+   if(f>=0)ensure()
+   t?.lamps(glow)
    if(indoor!==(f>=0)){
      indoor=f>=0
      const span=(indoor?9:25)*mapScale
      Object.assign(sun.shadow.camera,{left:-span,right:span,top:span,bottom:-span})
      sun.shadow.camera.updateProjectionMatrix()
      sun.shadow.normalBias=(indoor?.002:.021)*mapScale;sun.shadow.bias=indoor?-.000017:-.00015
-     for(const l of lights)l.visible=!indoor
-     t.group.visible=backdrop.visible=scene.userData.section=indoor
+     for(const l of lights)l.visible=!indoor&&l.intensity>0
+     group.visible=scene.userData.section=indoor
+     if(backdrop)backdrop.visible=indoor
    }
    const key=f+'/'+id+'/'+prop
    if(current===key){clock?.(hour);return false}

@@ -6,12 +6,16 @@ export const ease=x=>clamp(x)**2*(3-2*clamp(x))
 export function folds(){
  const hinges=[]
  const inv=new T.Matrix4(),rot=new T.Matrix4()
+ let maxDelay=0,settled=false,lastSecret=NaN,lastSailing=NaN
  function create(x,y,z,delay,angle=-Math.PI/2,axis='x'){
    const h={x,y,z,delay,angle,axis,dirty:true,matrix:new T.Matrix4(),last:NaN}
+   if(delay>maxDelay)maxDelay=delay
+   settled=false
    hinges.push(h);return h
  }
  function update(t,secret,focus,cam,sailing=0){
-   let dirty=false
+   if(settled&&!focus&&t>=maxDelay+foldDuration&&secret===lastSecret&&sailing===lastSailing)return false
+   let dirty=false,allSettled=t>=maxDelay+foldDuration&&!focus
    for(const h of hinges){
      let angle=h.axis==='secret'?h.angle*ease(secret):foldAngle(t-h.delay,h.angle)
      if(h.kind){
@@ -23,6 +27,7 @@ export function folds(){
        }
        h.lean=(h.lean||0)*.78+wanted*.22
        if(Math.abs(h.lean-wanted)<.002)h.lean=wanted
+       if(h.lean)allSettled=false
        angle+=h.lean*(h.axis==='z'?1.39:1.43)
      }
      const ferry=h.boat!==undefined
@@ -38,6 +43,8 @@ export function folds(){
        h.matrix.premultiply(rot.makeRotationY(a).setPosition(x,0,z))
      }
    }
+   settled=allSettled&&!dirty
+   lastSecret=secret;lastSailing=sailing
    return dirty
  }
  return {create,update}
@@ -83,6 +90,8 @@ export function popUp(root:T.Group,audio?:{unlock():boolean,flap(pitch?:number,w
      const arr=b.mesh.instanceMatrix.array as Float32Array
      if(b.mesh.count===b.count&&arr.length>=b.rest.length){
        arr.set(b.rest,0)
+       b.mesh.instanceMatrix.clearUpdateRanges()
+       b.mesh.instanceMatrix.addUpdateRange(0,b.count*16)
        b.mesh.instanceMatrix.needsUpdate=true
        b.mesh.boundingSphere=null
      }
@@ -163,6 +172,8 @@ export function popUp(root:T.Group,audio?:{unlock():boolean,flap(pitch?:number,w
          const off=i<<4
          mulAffine(dst,off,worldMats[h],rest,off)
        }
+       b.mesh.instanceMatrix.clearUpdateRanges()
+       b.mesh.instanceMatrix.addUpdateRange(0,b.count*16)
        b.mesh.instanceMatrix.needsUpdate=true
      }
    }

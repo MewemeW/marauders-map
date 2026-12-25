@@ -1,20 +1,63 @@
 import * as T from 'three'
 export const PI=Math.PI
 export function random(seed=91){return ()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)}
-export function texture(name,w,h,paint,grain=12,subscribe=null){
+let grainCache:[HTMLCanvasElement,HTMLCanvasElement]|null=null
+function grainTiles(){
+ if(grainCache)return grainCache
+ const n=256,rand=random(91)
+ const make=()=>Object.assign(document.createElement('canvas'),{width:n,height:n})
+ const pos=make(),neg=make()
+ const pg=pos.getContext('2d')!,ng=neg.getContext('2d')!
+ const pi=pg.createImageData(n,n),ni=ng.createImageData(n,n)
+ const pa=pi.data,na=ni.data
+ for(let i=0;i<pa.length;i+=4){
+   const v=rand()+rand()-1
+   if(v>0){pa[i]=pa[i+1]=pa[i+2]=255;pa[i+3]=Math.round(v*255)}
+   else if(v<0){na[i]=na[i+1]=na[i+2]=255;na[i+3]=Math.round(-v*255)}
+ }
+ pg.putImageData(pi,0,0);ng.putImageData(ni,0,0)
+ return grainCache=[pos,neg]
+}
+export function texture(name,w,h,paint,grain=12,subscribe=null,preserveAlpha=false){
  const c=document.createElement('canvas');c.width=w;c.height=h
- const g=c.getContext('2d',{willReadFrequently:true})!
+ const g=c.getContext('2d',preserveAlpha?{willReadFrequently:true}:undefined)!
+ let seed=0
+ for(let i=0;i<name.length;i++)seed=(seed*31+name.charCodeAt(i))|0
+ const ox=seed&255,oy=(seed>>>8)&255
  function redraw(){
    g.save()
    paint(g,w,h)
    g.restore()
    if(!grain)return
-   const im=g.getImageData(0,0,w,h), a=im.data,rand=random()
-   for(let i=0;i<a.length;i+=4){
-    const n=(rand()+rand()-1)*grain
-    a[i]+=n;a[i+1]+=n;a[i+2]+=n
+   if(preserveAlpha){
+     const im=g.getImageData(0,0,w,h), a=im.data,rand=random()
+     for(let i=0;i<a.length;i+=4){
+      const n=(rand()+rand()-1)*grain
+      a[i]+=n;a[i+1]+=n;a[i+2]+=n
+     }
+     g.putImageData(im,0,0)
+     return
    }
-   g.putImageData(im,0,0)
+   const [pos,neg]=grainTiles(),alpha=Math.min(1,grain/255)
+   g.save()
+   g.translate(ox,oy)
+   g.globalCompositeOperation='lighter'
+   g.globalAlpha=alpha
+   g.fillStyle=g.createPattern(pos,'repeat')!
+   g.fillRect(-ox,-oy,w,h)
+   g.globalCompositeOperation='difference'
+   g.globalAlpha=1
+   g.fillStyle='#fff'
+   g.fillRect(-ox,-oy,w,h)
+   g.globalCompositeOperation='lighter'
+   g.globalAlpha=alpha
+   g.fillStyle=g.createPattern(neg,'repeat')!
+   g.fillRect(-ox,-oy,w,h)
+   g.globalCompositeOperation='difference'
+   g.globalAlpha=1
+   g.fillStyle='#fff'
+   g.fillRect(-ox,-oy,w,h)
+   g.restore()
  }
  redraw()
  const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.name=name;t.anisotropy=4
@@ -66,6 +109,7 @@ export function bank(scene:T.Scene){
  }
  function block(color,x,y,z,w,h,d,ry=0,rx=0,rz=0,hinge=null){add(box,paper,color,x,y,z,w,h,d,ry,rx,rz,hinge)}
  const dynamic=[],tmp=new T.Matrix4()
+ const noShadow=new Set(['bank 0','bank 1','bank 2','lake edge','market square','lily','willow leaf'])
  function assemble(){
    for(const {g,m,items} of sets.values()){
      if(g.hasAttribute('cutRim')&&!m.userData.edged){
@@ -76,7 +120,9 @@ export function bank(scene:T.Scene){
        }
      }
      const mesh=new T.InstancedMesh(g,m,items.length)
-     mesh.name=g.name+' '+m.name;mesh.castShadow=mesh.receiveShadow=true
+     mesh.name=g.name+' '+m.name
+     mesh.castShadow=!noShadow.has(g.name)&&m.name!=='striped turf'&&m.name!=='celestial wheel'
+     mesh.receiveShadow=true
      if(items.some(o=>o.castle))mesh.userData.castle=Uint8Array.from(items,o=>Number(o.castle))
      items.forEach(({local,color,hinge},i)=>{
        mesh.setMatrixAt(i,local);mesh.setColorAt(i,color)

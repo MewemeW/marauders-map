@@ -1,7 +1,7 @@
 {
-  "objects": 105,
-  "meshes": 96,
-  "triangles": 188582,
+  "objects": 104,
+  "meshes": 95,
+  "triangles": 188570,
   "instances": 7574,
   "batches": 93,
   "duplicates": 0,
@@ -9,7 +9,7 @@
   "heavy": [],
   "uncached": [],
   "geometries": 57,
-  "materials": 54,
+  "materials": 53,
   "textures": [
     {
       "name": "meadow paper",
@@ -310,46 +310,40 @@
       "width": 128,
       "height": 80,
       "mips": true
-    },
-    {
-      "name": "section ground",
-      "width": 512,
-      "height": 512,
-      "mips": true
     }
   ],
   "bufferBytes": 1116064,
   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2 Pro, Unspecified Version)",
   "drawCalls": 97,
-  "loadMs": 1007,
-  "cycleMs": 8.9,
-  "cycleFps": 60,
-  "frameMs": 7.9,
-  "p95Ms": 11.7,
+  "loadMs": 355,
+  "cycleMs": 7.9,
+  "cycleFps": 59.99,
+  "frameMs": 7.1,
+  "p95Ms": 9.5,
   "fps": 60.01,
-  "openingMs": 9,
-  "openingFps": 60.01,
-  "followMs": 8,
-  "followFps": 59.99,
+  "openingMs": 9.7,
+  "openingFps": 60,
+  "followMs": 7,
+  "followFps": 60,
   "maxTexture": 16384,
-  "gpuEstimateMB": 140.42,
-  "heapMB": 13.02,
+  "gpuEstimateMB": 139.08,
+  "heapMB": 18.33,
   "exploreZoom": 2.52,
-  "hash": "21556ac416b44482",
+  "hash": "82f2e6c628404cee",
   "viewport": {
     "width": 1280,
     "height": 800
   },
   "chrome": "159.0.8154.113",
-  "projectMB": 5.12,
-  "htmlBytes": 1957128,
-  "volumeBytes": 1957146,
+  "projectMB": 5.15,
+  "htmlBytes": 1965163,
+  "volumeBytes": 1965181,
   "deviceMB": 16384,
-  "rssMB": 804.72,
-  "freeMB": 49506.05,
+  "rssMB": 755.31,
+  "freeMB": 44875.67,
   "requiredMB": 376.5,
   "dependenciesMB": 75,
-  "cacheMB": 1678.85,
+  "cacheMB": 7477.81,
   "footprintClick": true,
   "returnDriftPx": 0,
   "touchSpans": {
@@ -366,9 +360,9 @@
   "vistaInstances": 18740,
   "vistaTriangles": 626328,
   "vistaTiming": {
-    "median": 8.6,
-    "p95": 10.7,
-    "fps": 60.01
+    "median": 6.9,
+    "p95": 10,
+    "fps": 60
   },
   "vistaParts": {
     "0:D": 301,
@@ -413,9 +407,9 @@
     "1:H"
   ],
   "sectionTiming": {
-    "median": 8.1,
-    "p95": 10.9,
-    "fps": 60
+    "median": 6.8,
+    "p95": 8.5,
+    "fps": 60.01
   },
   "floorInstances": [
     9893,
@@ -440,8 +434,8 @@
     762652
   ],
   "cutTiming": {
-    "median": 8.1,
-    "p95": 10.4,
+    "median": 6.1,
+    "p95": 8.7,
     "fps": 60.01
   },
   "cutBatches": [
@@ -705,17 +699,17 @@
   "chronicleDriftPx": 0,
   "roomsChecked": 139,
   "withInterior": {
-    "objects": 156,
-    "meshes": 147,
+    "objects": 157,
+    "meshes": 148,
     "triangles": 814910,
     "instances": 26314,
-    "batches": 144,
+    "batches": 145,
     "duplicates": 0,
     "invalid": [],
     "heavy": [],
     "uncached": [],
-    "geometries": 76,
-    "materials": 71,
+    "geometries": 77,
+    "materials": 72,
     "textures": [
       {
         "name": "meadow paper",
@@ -1108,7 +1102,7 @@
         "mips": true
       }
     ],
-    "bufferBytes": 8364512
+    "bufferBytes": 8368044
   },
   "gpuWithInteriorEstimateMB": 157.54,
   "landmarks": {
@@ -1155,11 +1149,9 @@
     "decodedEstimateMB": 6
   },
   "willowPlayback": true,
-  "volumeHash": "eaa2e165aceb8fd2",
+  "volumeHash": "9a31fccf8a6a454f",
   "errors": [],
-  "warnings": [
-    "followMs 5.7 → 8"
-  ],
+  "warnings": [],
   "delta": {
     "objects": 0,
     "meshes": 0,
@@ -1171,29 +1163,29 @@
     "materials": 0,
     "bufferBytes": 0,
     "drawCalls": 0,
-    "loadMs": 148,
-    "cycleMs": 1.6,
-    "cycleFps": 0,
-    "frameMs": 1.3,
-    "p95Ms": 0.9,
+    "loadMs": -23,
+    "cycleMs": 0.8,
+    "cycleFps": -0.01,
+    "frameMs": -0.2,
+    "p95Ms": -0.2,
     "fps": 0.01,
-    "openingMs": 1,
-    "openingFps": 0.02,
-    "followMs": 2.3,
-    "followFps": -0.01,
+    "openingMs": 1.4,
+    "openingFps": 0,
+    "followMs": -0.5,
+    "followFps": 0,
     "maxTexture": 0,
     "gpuEstimateMB": 0,
-    "heapMB": -0.08,
+    "heapMB": -0.1,
     "exploreZoom": 0,
     "projectMB": 0,
     "htmlBytes": 0,
     "volumeBytes": 0,
     "deviceMB": 0,
-    "rssMB": -19.76,
-    "freeMB": -1877.59,
+    "rssMB": 85.95,
+    "freeMB": -46.46,
     "requiredMB": 0,
     "dependenciesMB": 0,
-    "cacheMB": 0,
+    "cacheMB": 1.39,
     "returnDriftPx": 0,
     "castleHinges": 0,
     "vistaInstances": 0,
@@ -1210,5 +1202,5 @@
     "keyboardShift": 0,
     "labelDistancePx": 0
   },
-  "compared": "21556ac416b44482"
+  "compared": "82f2e6c628404cee"
 }

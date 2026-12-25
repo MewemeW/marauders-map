@@ -58,12 +58,16 @@ function ribs(){
  return cut(points,1)
 }
 // All workshop dimensions are metres. Batches are created on first use and reused across floors.
-export function workshop(scene,b){
- const group=new T.Group();group.name='castle section';group.scale.setScalar(.05);scene.add(group)
+export function workshop(group:T.Group,b){
  let groupId="",room="",scale=1,offsetY=0,offsetX=0,offsetZ=0,hingeId=0,buildId=0
  const hingeSpecs=[{id:'page'}],hingeByName=new Map([['page',0]])
- const batches=new Map(),obj=new T.Object3D(),color=new T.Color()
+ const batches=new Map(),obj=new T.Object3D(),color=new T.Color(),palette=new Map<string|number,[number,number,number]>()
  obj.rotation.order='YXZ'
+ const rgb=(c:string|number)=>{
+   let v=palette.get(c)
+   if(!v){color.set(c);v=[color.r,color.g,color.b];palette.set(c,v)}
+   return v
+ }
  const geo=(name,make)=>b.shape(name,make)
  const round=geo('octagonal drum',()=>new T.CylinderGeometry(.5,.5,1,8,1,false,PI/8))
  const medallion=printDisc()
@@ -96,6 +100,7 @@ export function workshop(scene,b){
      'totalEmissiveRadiance *= diffuseColor.rgb;')
  }
  const glow=b.ink('beeswax light',()=>({emissive:0xffad40}))
+ const flatGeo=new Set(['inked bank','inlet']),flatMat=new Set(['beeswax light','inlaid limestone','brocade','rose pavement','star atlas'])
  function part(g,m,c,x,y,z,w,h,d,a=0,rx=0,rz=0){
    if(room&&m===b.paper)m=interior
    const key=g.id+'/'+m.id
@@ -104,14 +109,38 @@ export function workshop(scene,b){
      const capacity=m.name==='ruby foil'?1:m.name==='gate hands'?2:g.name==='rock strata'?1024:g===b.box&&m===interior?4096:g===round&&m===interior?3072:g===b.box&&m===b.paper?36864:g===round&&m===b.paper?16384:g===rib?1280:g===crown||m===tile||m.name==='tracery'||g===orb?1536:512
      mesh=new T.InstancedMesh(g,m,capacity)
      mesh.name='section '+(g.name||'board')+' / '+m.name;mesh.frustumCulled=false
-     mesh.castShadow=m!==glow;mesh.receiveShadow=true;mesh.count=0
+     mesh.castShadow=!flatGeo.has(g.name)&&!flatMat.has(m.name);mesh.receiveShadow=true;mesh.count=0
+     mesh.instanceMatrix.setUsage(T.DynamicDrawUsage)
+     mesh.instanceColor=new T.InstancedBufferAttribute(new Float32Array(capacity*3),3)
+     mesh.instanceColor.setUsage(T.DynamicDrawUsage)
      group.add(mesh);batches.set(key,mesh)
    }
-   if(mesh.count>=mesh.instanceMatrix.count)throw Error('Section capacity '+mesh.name)
-   obj.position.set(x*scale+offsetX,y*scale+offsetY,z*scale+offsetZ);obj.scale.set(w*scale,h*scale,d*scale);obj.rotation.set(rx,a,rz)
-   if(room||groupId)(mesh.userData.rooms??=[])[mesh.count]=groupId||room
-   if(hingeSpecs.length>1)(mesh.userData.hinges??=[])[mesh.count]=hingeId
-   obj.updateMatrix();mesh.setMatrixAt(mesh.count,obj.matrix);mesh.setColorAt(mesh.count++,color.set(c))
+   const idx=mesh.count
+   if(idx>=mesh.instanceMatrix.count)throw Error('Section capacity '+mesh.name)
+   const px=x*scale+offsetX,py=y*scale+offsetY,pz=z*scale+offsetZ
+   const sx=w*scale,sy=h*scale,sz=d*scale
+   if(room||groupId)(mesh.userData.rooms??=[])[idx]=groupId||room
+   if(hingeSpecs.length>1)(mesh.userData.hinges??=[])[idx]=hingeId
+   const ma=mesh.instanceMatrix.array as Float32Array,off=idx<<4
+   if(rx===0&&rz===0){
+     if(a===0){
+       ma[off]=sx;ma[off+1]=0;ma[off+2]=0;ma[off+3]=0
+       ma[off+4]=0;ma[off+5]=sy;ma[off+6]=0;ma[off+7]=0
+       ma[off+8]=0;ma[off+9]=0;ma[off+10]=sz;ma[off+11]=0
+     }else{
+       const ca=Math.cos(a),sa=Math.sin(a)
+       ma[off]=ca*sx;ma[off+1]=0;ma[off+2]=-sa*sx;ma[off+3]=0
+       ma[off+4]=0;ma[off+5]=sy;ma[off+6]=0;ma[off+7]=0
+       ma[off+8]=sa*sz;ma[off+9]=0;ma[off+10]=ca*sz;ma[off+11]=0
+     }
+     ma[off+12]=px;ma[off+13]=py;ma[off+14]=pz;ma[off+15]=1
+   }else{
+     obj.position.set(px,py,pz);obj.scale.set(sx,sy,sz);obj.rotation.set(rx,a,rz)
+     obj.updateMatrix();obj.matrix.toArray(ma,off)
+   }
+   const ca=mesh.instanceColor.array as Float32Array,col=rgb(c),co=idx*3
+   ca[co]=col[0];ca[co+1]=col[1];ca[co+2]=col[2]
+   mesh.count=idx+1
    return mesh
  }
  const box=(c,x,y,z,w,h,d,a=0,rx=0,rz=0)=>part(b.box,b.paper,c,x,y,z,w,h,d,a,rx,rz)
@@ -157,7 +186,7 @@ export function workshop(scene,b){
  const ring=geo('brass bezel',()=>new T.TorusGeometry(.475,.025,5,36))
  const ball=(c,x,y,z,r,h=2*r)=>part(orb,b.paper,c,x,y,z,2*r,h,2*r)
  const hoop=(c,x,y,z,d,a=0,p=0)=>part(ring,b.paper,c,x,y,z,d,d,d,a,p)
- return {glow,orb,ring,ball,hoop,print,geo,dodec:geo('keep drum',()=>new T.CylinderGeometry(.5,.5,1,12,1,false,PI/12)),medallion,paper:b.paper,part,panel,box,drum,mat,pier,arch,window,banner,candle,join,tile,rug,round,group,
+ return {ink:b.ink,glow,orb,ring,ball,hoop,print,geo,dodec:geo('keep drum',()=>new T.CylinderGeometry(.5,.5,1,12,1,false,PI/12)),medallion,paper:b.paper,part,panel,box,drum,mat,pier,arch,window,banner,candle,join,tile,rug,round,group,
    hinge(id,spec){
      if(hingeByName.has(id))return hingeByName.get(id)!
      const idx=hingeSpecs.length
@@ -179,7 +208,14 @@ export function workshop(scene,b){
      group.userData.hinges=hingeSpecs.slice()
      for(const m of batches.values()){
        m.visible=m.count>0;m.boundingSphere=null
-       if(m.count){m.instanceMatrix.needsUpdate=true;m.instanceColor.needsUpdate=true}
+       if(m.count){
+         m.instanceMatrix.clearUpdateRanges()
+         m.instanceMatrix.addUpdateRange(0,m.count*16)
+         m.instanceMatrix.needsUpdate=true
+         m.instanceColor.clearUpdateRanges()
+         m.instanceColor.addUpdateRange(0,m.count*3)
+         m.instanceColor.needsUpdate=true
+       }
      }
    },
    lamps(k){interior.emissiveIntensity=.09+.26*k;lead.emissiveIntensity=.24+k*.95;glow.emissiveIntensity=1+k*2}

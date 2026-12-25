@@ -19,12 +19,22 @@ import {setupLanguage,t} from './language.js'
 import {grade} from './post'
 import {inspect} from './inspect'
 const $=id=>document.getElementById(id)!, test=location.search.includes('test=1')
-const {renderer,size,paint}=render(),{scene,update,illuminate}=world(),cam=lens(),audio=sound()
+let sealed=!test&&!document.body.hasAttribute('data-volume')&&needsOath()
+let booted=false,startAfterSeal:null|(()=>void)=null
+if(sealed){
+ cover(()=>{boot();startAfterSeal?.()})()
+ const warm=()=>requestAnimationFrame(()=>setTimeout(boot,220))
+ if(document.readyState==='complete')warm()
+ else window.addEventListener('load',warm,{once:true})
+}
+function boot(){
+ if(booted)return
+ booted=true
+const {renderer,size,paint,samples}=render(),{scene,update,illuminate}=world(),cam=lens(),audio=sound()
 const {camera}=cam,canvas=renderer.domElement
 const castleFold=popUp(scene.getObjectByName('castle section') as T.Group,audio)
 const ink=scene.getObjectByName('ink'),distant=overviewInk()
 const reduced=matchMedia('(prefers-reduced-motion: reduce)')
-let sealed=!test&&!document.body.hasAttribute('data-volume')&&needsOath()
 let time=sealed?0:5.7,opening=false,mode='explore',amount=0,paused=false,mood='dusk',redraw=true
 let loopId=0,dt=1/60,last=0,point=new T.Vector3(),lastContact=null
 let rising=false,updateLabels=true,changePage=false
@@ -119,10 +129,10 @@ function beginOpening(){
  cancelAnimationFrame(loopId)
  loopId=requestAnimationFrame(loop)
 }
-const showCover=cover(()=>{
+startAfterSeal=()=>{
  hour=presets.dusk;auto=true;sunlight(true)
  beginOpening()
-})
+}
 $('replay').onclick=()=>{commands.release();beginOpening()}
 for(const id of ['ranger','patrol'])$(id).onclick=$('ink').onclick
 const commands=keyboard((dx,dz)=>{
@@ -212,7 +222,6 @@ window.onresize=()=>{size();mark();if(book.active)book.resize();else draw(true,t
 
 map.set(mode,false);cam.reset(mode);sunlight(true);mark();draw(true,true)
 if(!test&&document.body.hasAttribute('data-volume'))$('history').click()
-if(sealed)showCover()
 let lastStep=-1,ambientTick=-1
 function loop(t){
  if(sealed)return
@@ -392,9 +401,11 @@ if(test){
    if(!renderer.info.render.calls||!renderer.info.render.triangles)r.invalid.push('Empty frame')
    const tex=r.textures.reduce((v,t)=>v+t.width*t.height*4*(t.mips?4/3:1),0)
    const mb=x=>+(x/1048576).toFixed(2)
-   const gpuEstimateMB=mb(r.bufferBytes+tex+2048**2*8+canvas.width*canvas.height*(8*5+4))
+   const gpuEstimateMB=mb(r.bufferBytes+tex+2048**2*8+canvas.width*canvas.height*(8*(samples+1)+4))
    return {...r,renderer:ext?gl.getParameter(ext.UNMASKED_RENDERER_WEBGL):'WebGL',drawCalls:renderer.info.render.calls,loadMs,
      cycleMs:cycle.median,cycleFps:cycle.fps,frameMs:stable.median,p95Ms:stable.p95,fps:stable.fps,openingMs:openingSample.median,openingFps:openingSample.fps,followMs:chase.median,followFps:chase.fps,
      maxTexture:gl.getParameter(gl.MAX_TEXTURE_SIZE),gpuEstimateMB,heapMB:mb(performance.memory.usedJSHeapSize)}
  }}
 }
+}
+if(!sealed)boot()

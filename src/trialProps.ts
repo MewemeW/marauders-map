@@ -42,6 +42,7 @@ export function chessman(t,j,k,x,z){
        .multiply(rot.makeRotationZ(a)).multiply(origin)
      for(const {mesh,index,base} of pieces){
        mesh.setMatrixAt(index,tmp.multiplyMatrices(pivot,base))
+       mesh.instanceMatrix.addUpdateRange(index*16,16)
        mesh.instanceMatrix.needsUpdate=true;mesh.boundingSphere=null
      }
      return true

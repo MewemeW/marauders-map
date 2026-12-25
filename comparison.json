@@ -1,6 +1,6 @@
 {
-  "from": "fb88e59c9cdd2194",
-  "to": "77d996badd9f4e7c",
+  "from": "709e37fac9f6c85c",
+  "to": "82f2e6c628404cee",
   "viewport": {
     "width": 1280,
     "height": 800
@@ -8,80 +8,128 @@
   "chrome": "159.0.8154.113",
   "median": {
     "before": {
+      "coverOpenMs": 823,
       "loadMs": 807,
-      "frameMs": 8.7,
-      "cycleMs": 9.2,
-      "openingMs": 10.6,
-      "followMs": 7,
+      "frameMs": 7.6,
+      "p95Ms": 9.5,
+      "cycleMs": 7.7,
+      "openingMs": 8.6,
+      "followMs": 6.8,
+      "vistaMs": 7.4,
+      "groundFloorMs": 6.6,
+      "towerFloorMs": 7.5,
+      "all9FloorsMs": 99.2,
       "heapMB": 16.31,
-      "p95Ms": 14.9
+      "gpuEstimateMB": 140.42
     },
     "after": {
-      "loadMs": 873,
-      "frameMs": 10.6,
-      "cycleMs": 10.3,
-      "openingMs": 12.6,
-      "followMs": 7.9,
-      "heapMB": 17.36,
-      "p95Ms": 15.3
+      "coverOpenMs": 82,
+      "loadMs": 281,
+      "frameMs": 7.4,
+      "p95Ms": 9.7,
+      "cycleMs": 8.3,
+      "openingMs": 8.7,
+      "followMs": 7.1,
+      "vistaMs": 7.3,
+      "groundFloorMs": 6.8,
+      "towerFloorMs": 7.9,
+      "all9FloorsMs": 72.6,
+      "heapMB": 15.35,
+      "gpuEstimateMB": 139.08
     }
   },
   "before": [
     {
-      "loadMs": 812,
-      "frameMs": 8.7,
-      "cycleMs": 9.2,
-      "openingMs": 11.6,
-      "followMs": 7.3,
+      "coverOpenMs": 971,
+      "loadMs": 785,
+      "frameMs": 5.8,
+      "p95Ms": 7.6,
+      "cycleMs": 6.5,
+      "openingMs": 7.4,
+      "followMs": 6.2,
+      "vistaMs": 7.4,
+      "groundFloorMs": 6.3,
+      "towerFloorMs": 6.8,
+      "all9FloorsMs": 99.2,
       "heapMB": 17.36,
-      "p95Ms": 14.9
+      "gpuEstimateMB": 140.42
     },
     {
+      "coverOpenMs": 787,
+      "loadMs": 924,
+      "frameMs": 7.9,
+      "p95Ms": 9.5,
+      "cycleMs": 8.5,
+      "openingMs": 9.5,
+      "followMs": 7.8,
+      "vistaMs": 6.9,
+      "groundFloorMs": 6.6,
+      "towerFloorMs": 7.5,
+      "all9FloorsMs": 88.6,
+      "heapMB": 15.35,
+      "gpuEstimateMB": 140.42
+    },
+    {
+      "coverOpenMs": 823,
       "loadMs": 807,
-      "frameMs": 11.2,
-      "cycleMs": 10.1,
-      "openingMs": 10.6,
-      "followMs": 7,
-      "heapMB": 16.31,
-      "p95Ms": 15.2
-    },
-    {
-      "loadMs": 777,
       "frameMs": 7.6,
-      "cycleMs": 8.1,
-      "openingMs": 8.2,
-      "followMs": 6.1,
-      "heapMB": 12.78,
-      "p95Ms": 12.6
+      "p95Ms": 10.4,
+      "cycleMs": 7.7,
+      "openingMs": 8.6,
+      "followMs": 6.8,
+      "vistaMs": 7.6,
+      "groundFloorMs": 7.4,
+      "towerFloorMs": 8,
+      "all9FloorsMs": 104,
+      "heapMB": 16.31,
+      "gpuEstimateMB": 140.42
     }
   ],
   "after": [
     {
-      "loadMs": 873,
-      "frameMs": 9,
-      "cycleMs": 10.2,
-      "openingMs": 12.6,
+      "coverOpenMs": 82,
+      "loadMs": 326,
+      "frameMs": 7,
+      "p95Ms": 9.7,
+      "cycleMs": 8.9,
+      "openingMs": 8.7,
+      "followMs": 7.1,
+      "vistaMs": 7.3,
+      "groundFloorMs": 6.8,
+      "towerFloorMs": 7.9,
+      "all9FloorsMs": 72.6,
+      "heapMB": 15.35,
+      "gpuEstimateMB": 139.08
+    },
+    {
+      "coverOpenMs": 83,
+      "loadMs": 281,
+      "frameMs": 7.7,
+      "p95Ms": 10.3,
+      "cycleMs": 8.3,
+      "openingMs": 8.7,
       "followMs": 7.8,
-      "heapMB": 17.36,
-      "p95Ms": 15.3
+      "vistaMs": 8.2,
+      "groundFloorMs": 6.4,
+      "towerFloorMs": 7.9,
+      "all9FloorsMs": 74,
+      "heapMB": 15.35,
+      "gpuEstimateMB": 139.08
     },
     {
-      "loadMs": 847,
-      "frameMs": 10.6,
-      "cycleMs": 10.3,
-      "openingMs": 10.7,
-      "followMs": 8.9,
-      "heapMB": 17.36,
-      "p95Ms": 13.3
-    },
-    {
-      "loadMs": 1060,
-      "frameMs": 12.7,
-      "cycleMs": 10.4,
-      "openingMs": 13.3,
-      "followMs": 7.9,
-      "heapMB": 14.5,
-      "p95Ms": 16.7
+      "coverOpenMs": 77,
+      "loadMs": 276,
+      "frameMs": 7.4,
+      "p95Ms": 9.7,
+      "cycleMs": 8.2,
+      "openingMs": 8.6,
+      "followMs": 7,
+      "vistaMs": 7,
+      "groundFloorMs": 7.7,
+      "towerFloorMs": 8.6,
+      "all9FloorsMs": 68.9,
+      "heapMB": 15.35,
+      "gpuEstimateMB": 139.08
     }
   ]
 }

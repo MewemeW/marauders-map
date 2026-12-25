@@ -25,7 +25,7 @@ export function light(scene,b){
    const mat=b.ink(key)
    const source=mat.map.image,c=document.createElement('canvas')
    c.width=source.width;c.height=source.height
-   const g=c.getContext('2d');g.drawImage(source,0,0)
+   const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(source,0,0)
    const pixels=g.getImageData(0,0,c.width,c.height),data=pixels.data
    for(let i=0;i<data.length;i+=4){
      const lit=data[i]>180&&data[i+1]>90&&data[i+2]<145&&data[i]-data[i+2]>112
@@ -43,10 +43,13 @@ export function light(scene,b){
    const mix=(target,j)=>target.setHex(m.a[j]).lerp(end.setHex(m.b[j]),m.t)
    mix(sky.color,1);mix(sky.groundColor,2);sky.intensity=m.ambient
    mix(sun.color,4);sun.intensity=m.key
-   if(Math.abs(hour-lastSun)>.045){
+   if(Math.abs(hour-lastSun)>.075){
      sun.position.set(...m.sun).multiplyScalar(2.4);renderer.shadowMap.needsUpdate=true;lastSun=hour
    }
-   for(const l of lanterns)l.intensity=(l.position.z>4?.17:l.position.z>2?.187:1)*m.lamps*1.45*mapScale**l.decay
+   for(const l of lanterns){
+     l.intensity=(l.position.z>4?.17:l.position.z>2?.187:1)*m.lamps*1.45*mapScale**l.decay
+     l.visible=!scene.userData.section&&l.intensity>0
+   }
    mix(b.ink('folio').color,10);mix(b.ink('stream').color,11)
    mix(b.ink('shingles').color,12);mix(b.ink('woodcut').color,13)
    b.ink('lantern').emissiveIntensity=m.lamps*1.8
